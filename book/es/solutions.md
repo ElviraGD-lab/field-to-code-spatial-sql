@@ -104,3 +104,37 @@ title: "Respuestas a los ejercicios"
 
 [Volver a la lección](#es-ch03-l01-lesson)
 
+(es-ch03-l02)=
+## Lección 3.2. A qué altitud sobre el nivel del mar está la parte de arriba de un apoyo
+
+1. **Recordar.** ¿Con qué palabra de la consulta le damos nombre a una columna calculada?
+
+   **Respuesta:** `AS`.
+
+2. **Corregir.** Un compañero escribe `SELECT label, ground_z_m + height_m AS top_z_m FROM towers WHERE top_z_m > 1400;` y le sale un error. ¿Cómo hay que corregir la condición?
+
+   **Respuesta:** escribiendo en el `WHERE` la propia expresión: `WHERE ground_z_m + height_m > 1400`.
+
+3. **Recordar lo anterior.** ¿Qué palabra deja una fila en la respuesta solo si se cumplen las dos condiciones a la vez?
+
+   **Respuesta:** `AND`.
+
+[Volver a la lección](#es-ch03-l02-lesson)
+
+(es-ch03-l03)=
+## Lección 3.3. Qué apoyos están en una pendiente fuerte
+
+1. **Recordar.** ¿Con qué palabra se cierra un `CASE`?
+
+   **Respuesta:** `END`.
+
+2. **Completar.** Completamos la consulta para que los apoyos de más de 35 metros reciban la clase `tall`, y los demás, `normal`: `SELECT label, height_m, CASE WHEN height_m > 35 THEN 'tall' ____ 'normal' END AS height_class FROM towers;`
+
+   **Respuesta:** `ELSE`.
+
+3. **Recordar lo anterior.** ¿Con qué comando de psql cargamos en la tabla el archivo de los apoyos?
+
+   **Respuesta:** `\copy`.
+
+[Volver a la lección](#es-ch03-l03-lesson)
+

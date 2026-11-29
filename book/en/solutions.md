@@ -104,3 +104,37 @@ title: "Answers to the exercises"
 
 [Back to the lesson](#en-ch03-l01-lesson)
 
+(en-ch03-l02)=
+## Lesson 3.2. How high above sea level is the top of a tower
+
+1. **Recall.** Which word in a query gives a calculated column its name?
+
+   **Answer:** `AS`.
+
+2. **Fix.** A colleague writes `SELECT label, ground_z_m + height_m AS top_z_m FROM towers WHERE top_z_m > 1400;` and gets an error. How should the condition be fixed?
+
+   **Answer:** write the expression itself in `WHERE`: `WHERE ground_z_m + height_m > 1400`.
+
+3. **Look back.** Which word keeps a row in the answer only if both conditions are met at once?
+
+   **Answer:** `AND`.
+
+[Back to the lesson](#en-ch03-l02-lesson)
+
+(en-ch03-l03)=
+## Lesson 3.3. Which towers stand on a steep slope
+
+1. **Recall.** Which word closes a `CASE`?
+
+   **Answer:** `END`.
+
+2. **Complete.** Let's finish the query so that towers taller than 35 metres get the class `tall` and the rest get `normal`: `SELECT label, height_m, CASE WHEN height_m > 35 THEN 'tall' ____ 'normal' END AS height_class FROM towers;`
+
+   **Answer:** `ELSE`.
+
+3. **Look back.** Which psql command did we use to load the towers file into the table?
+
+   **Answer:** `\copy`.
+
+[Back to the lesson](#en-ch03-l03-lesson)
+

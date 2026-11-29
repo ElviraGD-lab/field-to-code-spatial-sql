@@ -182,7 +182,7 @@ El texto de una condición lo escribimos entre **comillas simples**: `'S'`. La r
 (5 rows)
 ```
 
-Cinco apoyos. Pero ¿dónde está S01? También está en la línea S, pero en su columna `lines` pone `S,A,B,C`. Y `=` busca una coincidencia exacta, letra por letra, y `'S,A,B,C'` no es igual a `'S'`. Cómo encontrar un texto que simplemente **contiene** la S lo vemos en la lección 3.3.
+Cinco apoyos. Pero ¿dónde está S01? También está en la línea S, pero en su columna `lines` pone `S,A,B,C`. Y `=` busca una coincidencia exacta, letra por letra, y `'S,A,B,C'` no es igual a `'S'`. Cómo encontrar un texto que simplemente **contiene** la S lo vemos al final de este capítulo.
 
 ## Qué ha salido
 

@@ -43,6 +43,8 @@ project:
         - file: es/03-queries/index.md
           children:
             - file: es/03-queries/01-where.md
+            - file: es/03-queries/02-top-height.md
+            - file: es/03-queries/03-slope-class.md
         - file: es/solutions.md
     - title: English
       children:
@@ -61,6 +63,8 @@ project:
         - file: en/03-queries/index.md
           children:
             - file: en/03-queries/01-where.md
+            - file: en/03-queries/02-top-height.md
+            - file: en/03-queries/03-slope-class.md
         - file: en/solutions.md
 site:
   template: book-theme
