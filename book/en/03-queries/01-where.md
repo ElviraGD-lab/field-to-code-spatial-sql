@@ -182,7 +182,7 @@ We write text in a condition in **single quotes**: `'S'`. The reply:
 (5 rows)
 ```
 
-Five towers. But where's S01? It stands on line S too, but its `lines` column says `S,A,B,C`. And `=` looks for an exact match, letter for letter, and `'S,A,B,C'` isn't equal to `'S'`. We'll see how to find text that only **contains** S in Lesson 3.3.
+Five towers. But where's S01? It stands on line S too, but its `lines` column says `S,A,B,C`. And `=` looks for an exact match, letter for letter, and `'S,A,B,C'` isn't equal to `'S'`. We'll see how to find text that only **contains** S at the end of this chapter.
 
 ## What we found
 

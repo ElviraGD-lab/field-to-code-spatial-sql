@@ -222,7 +222,7 @@ Ya tenemos 33 apoyos en la base de datos. Ahora podemos hacerles preguntas. ¿Qu
 
 ## Fuentes
 
-- PostgreSQL 18 Documentation, COPY — https://www.postgresql.org/docs/18/sql-copy.html
-- PostgreSQL 18 Documentation, psql — https://www.postgresql.org/docs/18/app-psql.html
-- PostgreSQL 18 Documentation, Aggregate Functions — https://www.postgresql.org/docs/18/functions-aggregate.html
+- PostgreSQL 18 Documentation, COPY — https://www.postgresql.org/docs/18/sql-copy.html (consultado el 29.11.2026)
+- PostgreSQL 18 Documentation, psql — https://www.postgresql.org/docs/18/app-psql.html (consultado el 29.11.2026)
+- PostgreSQL 18 Documentation, Aggregate Functions — https://www.postgresql.org/docs/18/functions-aggregate.html (consultado el 29.11.2026)
 - Datos: `data/towers.csv`, proyecto Pajares; © colaboradores de OpenStreetMap, ODbL 1.0; «PNOA cedido por © IGN».

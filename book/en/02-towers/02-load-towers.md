@@ -222,7 +222,7 @@ There are 33 towers in the database. Now we can start asking them questions. Whi
 
 ## Sources
 
-- PostgreSQL 18 Documentation, COPY – https://www.postgresql.org/docs/18/sql-copy.html
-- PostgreSQL 18 Documentation, psql – https://www.postgresql.org/docs/18/app-psql.html
-- PostgreSQL 18 Documentation, Aggregate Functions – https://www.postgresql.org/docs/18/functions-aggregate.html
+- PostgreSQL 18 Documentation, COPY – https://www.postgresql.org/docs/18/sql-copy.html (checked 29 November 2026)
+- PostgreSQL 18 Documentation, psql – https://www.postgresql.org/docs/18/app-psql.html (checked 29 November 2026)
+- PostgreSQL 18 Documentation, Aggregate Functions – https://www.postgresql.org/docs/18/functions-aggregate.html (checked 29 November 2026)
 - Data: `data/towers.csv`, Pajares project; © OpenStreetMap contributors, ODbL 1.0; 'PNOA cedido por © IGN'.

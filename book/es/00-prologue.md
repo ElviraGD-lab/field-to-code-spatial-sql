@@ -18,7 +18,7 @@ Pero para responder con honestidad, la distancia sola no basta. También necesit
 
 - qué bosque hay a lo largo del vano y qué altura tiene;
 - qué pendiente tiene la ladera que hay debajo;
-- si ese bosque ha ardido en los últimos años: los árboles quemados se parten y caen con el primer viento fuerte [4];
+- si ese bosque ha ardido en los últimos años: los árboles quemados se rompen con más facilidad y pueden caer sobre las líneas [4];
 - si hay cerca una carretera por la que la brigada pueda llegar al apoyo;
 - en qué municipio está el vano y qué ha pasado allí con los cortes de suministro.
 
@@ -82,8 +82,8 @@ Vamos a responder paso a paso, uno por lección. Y empezamos por el principio: c
 
 ## Fuentes
 
-1. OKDiario, 30.10.2018. https://okdiario.com/espana/temporal-deja-sin-luz-tres-dias-mas-4-500-personas-asturias-3291859
-2. La Voz del Trubia, 29.10.2018. https://lavozdeltrubia.es/2018/10/29/somiedo-teverga-y-parte-de-quiros-siguen-sin-luz-por-el-temporal/
-3. ITC-LAT 07 (RD 223/2008), apartado 5.12.1. https://normatia.com/es/normativa/reglamento-lineas-alta-tension/2025/instruccion-tecnica-complementaria-itc-lat-07-lineas-aereas-con-conductores/
-4. BPA, How wildfires can contribute to power outages. https://www.bpa.gov/learn-and-participate/community-education/wildfires-and-public-safety
-5. NASA FIRMS, archivo VIIRS S-NPP 375 m, Asturias, 2012–2025; campo TYPE = 2 (fuente de calor persistente). https://firms.modaps.eosdis.nasa.gov/download/
+1. OKDiario, 30.10.2018. https://okdiario.com/espana/temporal-deja-sin-luz-tres-dias-mas-4-500-personas-asturias-3291859 (consultado el 29.11.2026)
+2. La Voz del Trubia, 29.10.2018. https://lavozdeltrubia.es/2018/10/29/somiedo-teverga-y-parte-de-quiros-siguen-sin-luz-por-el-temporal/ (consultado el 29.11.2026)
+3. ITC-LAT 07 (RD 223/2008), apartado 5.12.1. https://normatia.com/es/normativa/reglamento-lineas-alta-tension/2025/instruccion-tecnica-complementaria-itc-lat-07-lineas-aereas-con-conductores/ (consultado el 29.11.2026)
+4. BPA (Bonneville Power Administration), Wildfires & Public Safety. https://www.bpa.gov/learn-and-participate/community-education/wildfires-and-public-safety (consultado el 29.11.2026)
+5. NASA FIRMS, archivo VIIRS S-NPP 375 m, Asturias, 2012–2025; campo TYPE = 2 (fuente de calor persistente). https://firms.modaps.eosdis.nasa.gov/download/ (consultado el 29.11.2026)
