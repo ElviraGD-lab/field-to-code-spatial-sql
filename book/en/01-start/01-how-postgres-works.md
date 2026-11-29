@@ -5,48 +5,60 @@ title: "Lesson 1.1. How PostgreSQL works"
 (en-ch01-l01-lesson)=
 ## Where we left off
 
-This is the first lesson, so we're starting from zero. We have the Pajares project, and in it a table of the towers of the 400 kV line: 33 rows. Each tower has a label (N01, N02…), a line (N, A, B, C) and a height from the nDSM. Right now the table sits in a CSV file. We want to learn how to keep data like this in a database and ask it questions.
+We have a question: which spans of the lines on Puerto de Pajares are most at risk from forest and fire? And we have the project's first data: a table of the towers of the 400 kV lines in a CSV file, 33 rows, one per tower. We don't have a database yet.
 
 ## What we want to know
 
-What PostgreSQL is made of, and where inside it our towers table will live.
+**The key idea of this lesson: we don't open a database like a file, we ask it questions. The data is kept by a server program, and it answers anyone who asks.**
 
-Before reading on, let's think for a minute: how is a 'database' different from a folder of CSV files? We write down one sentence, and we'll compare at the end of the lesson.
+The engineer's question: what is PostgreSQL made of, and where inside it will our towers table live?
 
-## Step 1. The server: a program that runs all the time
+Our guess. We write down in one sentence how a database is different from a folder of CSV files. At the end of the lesson, we compare.
 
-A CSV file sits on the disk and does nothing by itself. A program (Excel, QGIS) opens it, reads the whole thing and closes it.
+The plan:
+
+1. who keeps the data, and who asks the questions;
+2. where the table sits inside the server;
+3. what a question and an answer look like.
+
+## The input data
+
+| What | Where | Source |
+|---|---|---|
+| Towers table: the tower label `label`, the line sections `lines`, the tower height in metres `height_m` and five more columns | the file `data/towers.csv` in the book's folder, 33 rows | Pajares project: towers from OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), heights from PNOA lidar ('PNOA cedido por © Instituto Geográfico Nacional', CC BY 4.0) |
+
+In this lesson we don't load the file yet. We only look at where it's going to go.
+
+## Step 1. Who keeps the data, and who asks the questions
+
+A CSV file sits on the disk and does nothing by itself. A program, QGIS for example, opens it, reads the whole thing and closes it.
 
 PostgreSQL works differently. It's a **server** program: it starts once and then keeps running in the background. It's the server that stores the data, looks after it and answers questions. We never touch its files directly.
 
 The server listens at a numbered 'door'. That door is called a **port**, and for PostgreSQL it's usually **5432**. Anyone who wants to ask something knocks on that door.
 
-## Step 2. The client: the one who asks the questions
+A program that knocks on the server's door is called a **client**. We'll have several:
 
-A program that knocks on the server's door is called a **client**. We'll use several in this book:
-
-- **psql**, the text client in the Terminal. This is the one we'll use most;
+- **psql**, the text client in the Terminal. This is the one we work with most;
 - **QGIS**, which shows the database tables on a map;
-- **Python**, later on, in Part IV.
+- **Python**, which reads the database tables into a program.
 
-All clients talk to the server in the same language: **SQL**.
-
-Let's look at how the conversation goes. It's always the same:
+All clients talk to the server in the same language: **SQL**. The conversation always goes the same way:
 
 ```
 client (psql)  ──  question in SQL  ──►  PostgreSQL server (port 5432)
 client (psql)  ◄──  answer: a table  ──  PostgreSQL server
 ```
 
-This diagram gives us the key idea of the lesson: we don't open a data file, we **ask** the server. That's why QGIS, psql and a script can all look at the same towers at the same time, and they all see exactly the same thing.
+**That's why QGIS, psql and a Python program can all look at the same towers at the same time, and they all see exactly the same thing.**
 
-## Step 3. Five levels: from the server down to a cell
+## Step 2. Where the table sits inside the server
 
-Inside the server, everything fits inside everything else, like Russian dolls. Let's lay out our towers level by level:
+Inside the server, everything fits inside everything else. Let's lay out our towers level by level:
 
 ```
 PostgreSQL server           (one program on the computer)
-└── database spatial_sql    (one database per book or project)
+└── database spatial_sql    (one database per project)
     └── schema public       (a folder inside the database)
         └── table towers    (the towers)
             ├── row: N01 | N | 28.6
@@ -54,88 +66,79 @@ PostgreSQL server           (one program on the computer)
             └── ... 33 rows in all
 ```
 
-Let's go through the levels from the top down:
+Let's go through it from the top down:
 
 1. **Server.** One program. A single server can hold many databases.
-2. **Database.** A world of its own: the tables in one database can't see the tables in another. For this book we'll create a database called `spatial_sql`.
-3. **Schema.** A folder inside the database. Every new database already has a schema called `public`, and for now that's the only one we work in. In Part III we'll create our own schemas, for example a separate one for storms.
+2. **Database.** A world of its own: the tables in one database can't see the tables in another. For the project we'll create a database called `spatial_sql`.
+3. **Schema.** A folder inside the database. Every new database already has a schema called `public`, and that's where we work.
 4. **Table.** A set of rows of the same kind: towers in one table, spans in another.
-5. **Row and column.** A row is one tower. A column is one attribute of all the towers, such as height. Every column has a **type**, and the server won't let us put the word 'tall' into the height column. That's our first difference from CSV, where we can write anything we like.
+5. **Row and column.** A row is one tower. A column is one attribute of all the towers, such as height. Every column has a **type**, and the server won't let us put the word 'tall' into the height column. In a CSV file, we can write anything we like.
 
 The full address of a table is written with a dot: `public.towers`. It's like a file path: first the folder, then the name.
 
-## Step 4. What a question and an answer look like
+And a word about PostGIS straight away. It's an **extension**: an add-on that teaches the server to understand geometry. Without it, a column holds numbers and text. With it, a column can also hold the point of a tower or the line of a span. PostGIS isn't a separate program or a separate server: we switch it on inside the database with a single command, `CREATE EXTENSION postgis`.
 
-We'll install the software in Lesson 1.2. For now, let's just see what a conversation in psql will look like. There's no need to memorise anything: we'll write this many more times.
+## Step 3. What a question and an answer look like
+
+We don't have a server yet, so in this lesson we don't run anything. We just read what a conversation in psql looks like. There's no need to memorise anything.
+
+The question: which towers are taller than 35 metres?
 
 ```sql
-SELECT label, height_ndsm_m
+SELECT label, height_m
 FROM towers
-WHERE height_ndsm_m > 35;
+WHERE height_m > 35;
 ```
 
 Let's read it line by line:
 
-- `SELECT label, height_ndsm_m` means 'show the label and height columns';
+- `SELECT label, height_m` means 'show the columns: label and height'. SELECT means 'choose';
 - `FROM towers` means 'from the towers table';
-- `WHERE height_ndsm_m > 35;` means 'only the rows where the height is more than 35 metres'. The semicolon means 'the question ends here'.
+- `WHERE height_m > 35;` means 'only the rows where the height is more than 35 metres'. The semicolon means 'the question ends here'.
 
-The server's answer will look something like this (the numbers are real, from our data):
+On our data, the server's answer is a table of 10 rows. Here's how it starts:
 
 ```
- label | height_ndsm_m
--------+---------------
- N02   |          36.1
- N06   |          78.9
- A02   |          36.1
- ...
-(10 rows)
+ label | height_m
+-------+----------
+ N02   |     36.1
+ N06   |     78.9
+ A02   |     36.1
 ```
 
-The server returned a table of 10 rows, and nobody opened a file.
+The server returned a table, and nobody opened a file.
 
-## Step 5. What a command does to the data
+`SELECT` only looks: the data stays as it was afterwards. But some commands do change things:
 
-It's handy to group SQL commands by what they do. These groups have names made of letters, and we'll come across them in the documentation. We don't need to learn the letters by heart. What matters is the idea: does a command only ask, or does it change something?
+- `CREATE TABLE` builds a table;
+- `INSERT`, `UPDATE` and `DELETE` add, correct and delete rows;
+- `GRANT` decides who is allowed to do what.
 
-| What the command does | Example | Group name | Where in the book |
-|---|---|---|---|
-| builds and changes the structure: databases, tables, columns | `CREATE TABLE` | DDL (Data Definition Language) | Chapter 2 |
-| adds, changes and deletes rows | `INSERT`, `UPDATE`, `DELETE` | DML (Data Manipulation Language) | Chapters 2–5 |
-| asks questions without changing anything | `SELECT` | DQL (Data Query Language) | Chapters 3–7 and beyond |
-| decides who is allowed to do what | `GRANT` | DCL (Data Control Language) | Chapter 21 |
-
-Let's get into a habit: before running a command, we ask ourselves whether it changes anything. `SELECT` is safe, because it only looks. `DELETE` changes the data, so we'll be more careful with it.
-
-## Step 6. Where PostGIS fits in
-
-PostGIS is an **extension**: an add-on that teaches the server to understand geometry. Without it, a column holds numbers and text. With it, a column can also hold the point of a tower or the line of a span. Then we can ask in SQL, for example, 'which spans are within 50 m of forest?'
-
-PostGIS isn't a separate program or a separate server. We'll switch it on inside our database with a single command (`CREATE EXTENSION postgis`) in Part II.
+In the documentation these groups have names made of letters (DDL, DML and others). We don't need to learn them by heart. What matters is the habit: before running a command, we ask ourselves whether it changes anything.
 
 ## What we found
 
-Let's pull together what we've learned:
+- The data lives inside the **server**, and we ask our questions through a **client**.
+- The nesting goes: server → database → schema → table → row and column.
+- Our future table is `public.towers` in the `spatial_sql` database.
 
-- the data lives inside the **server**, and we ask our questions through a **client**;
-- the nesting goes: server → database → schema → table → row and column;
-- our future table is `public.towers` in the `spatial_sql` database.
-
-Now let's compare this with our guess from the start. The main difference from a folder of CSV files: a database is a running program that stores the data itself, checks the types and answers many clients at once.
+Let's compare with our guess. The main difference from a folder of CSV files: a database is a running program that stores the data itself, checks the types and answers many clients at once.
 
 ## If something isn't clear
 
-- *'Is the server a separate computer?'* No, it's a program. It can run on our own computer, and that's how we'll do it in this book. In a company the server usually sits on a separate machine, but it works the same way.
-- *'Are a schema and a database the same thing?'* No. A schema is a folder *inside* a database. From one database we can read tables in different schemas, but we can't read the tables of another database like that.
+- **'Is the server a separate computer?'** No, it's a program. It can run on our own computer, and that's how we'll do it. In a company the server usually sits on a separate machine, but it works the same way.
+- **'Are a schema and a database the same thing?'** No. A schema is a folder inside a database. From one database we can read tables in different schemas, but we can't read the tables of another database like that.
 
-## Your computer
-
-There's nothing to install yet. In Lesson 1.2 we'll install PostgreSQL together with PostGIS on our computer (Mac, Windows or Linux) and connect to it with psql.
+:::{admonition} Your data
+Any table where one row is one object will do for our own project: towers, boreholes, observation points, plots. We list its columns in advance and think about what each one holds: a number, text or 'yes / no'.
+:::
 
 ## Summary
 
 **Terms:** server, client, port 5432, database, the `public` schema, table, row, column, column type, the PostGIS extension; commands that ask and commands that change.
-**Code:** so far, just the example `SELECT … FROM … WHERE …;`.
+
+**Code:** `SELECT … FROM … WHERE …;`, which we've only read so far.
+
 **Key point:** we don't open the data, we ask the server.
 
 ## Questions for an engineer
@@ -158,17 +161,18 @@ There's nothing to install yet. In Lesson 1.2 we'll install PostgreSQL together 
 
 1. **Recall.** Let's put the five levels in order, from largest to smallest: table, server, row, database, schema.
 
-2. **Complete.** For each command, we write down whether it only asks or changes something. If it changes something, what does it change: the structure, the rows or the permissions? `CREATE TABLE`, `SELECT`, `DELETE`, `GRANT`.
+2. **Write a query.** The `towers` table has a column `slope_deg`: the slope of the ground under the tower, in degrees. On paper, we write a query that shows the label and slope of the towers where the slope is more than 20 degrees. We've nowhere to run it yet, so we check the text itself.
 
-3. **Link to the project.** This is the first lesson, so there are no earlier lessons to look back on yet, and the question is about Pajares instead. We'll put the spans of the line into the database too. What will the full address of the future spans table, `spans`, be if it sits in the same schema as the towers?
+3. **Look back.** Why can't we use fire detections from the FIRMS archive without checking them?
 
 [Answers](#en-ch01-l01)
 
 ## The open question
 
-If we were running the Pajares project together with a colleague from a power utility, what would we keep in one database, and what would we split into separate schemas?
+We know how a server works, but we don't have one yet. How do we install PostgreSQL on our own computer and make sure the server is running and answering?
 
 ## Sources
 
-- PostgreSQL 18 Documentation, Chapter 1 'Getting Started', 1.2 'Architectural Fundamentals' – https://www.postgresql.org/docs/18/tutorial-arch.html (checked 27 November 2026)
-- PostGIS 3.6 Manual – https://postgis.net/docs/ (checked 27 November 2026)
+- PostgreSQL 18 Documentation, 'Architectural Fundamentals' – https://www.postgresql.org/docs/18/tutorial-arch.html (checked 29 November 2026)
+- PostgreSQL 18 Documentation, 'Connection Settings', the `port` parameter – https://www.postgresql.org/docs/18/runtime-config-connection.html (checked 29 November 2026)
+- PostGIS Manual – https://postgis.net/docs/ (checked 29 November 2026)

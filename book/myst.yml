@@ -30,41 +30,17 @@ project:
       children:
         - file: es/index.md
         - file: es/about.md
-        - file: es/00-prologue.md
         - file: es/01-start/index.md
           children:
             - file: es/01-start/01-how-postgres-works.md
-            - file: es/01-start/02-install-postgres.md
-            - file: es/01-start/03-first-database.md
-        - file: es/02-towers/index.md
-          children:
-            - file: es/02-towers/01-create-table.md
-            - file: es/02-towers/02-load-towers.md
-        - file: es/03-queries/index.md
-          children:
-            - file: es/03-queries/01-where.md
-            - file: es/03-queries/02-top-height.md
-            - file: es/03-queries/03-slope-class.md
         - file: es/solutions.md
     - title: English
       children:
         - file: en/index.md
         - file: en/about.md
-        - file: en/00-prologue.md
         - file: en/01-start/index.md
           children:
             - file: en/01-start/01-how-postgres-works.md
-            - file: en/01-start/02-install-postgres.md
-            - file: en/01-start/03-first-database.md
-        - file: en/02-towers/index.md
-          children:
-            - file: en/02-towers/01-create-table.md
-            - file: en/02-towers/02-load-towers.md
-        - file: en/03-queries/index.md
-          children:
-            - file: en/03-queries/01-where.md
-            - file: en/03-queries/02-top-height.md
-            - file: en/03-queries/03-slope-class.md
         - file: en/solutions.md
 site:
   template: book-theme
