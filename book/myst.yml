@@ -30,6 +30,7 @@ project:
       children:
         - file: es/index.md
         - file: es/about.md
+        - file: es/00-prologue.md
         - file: es/01-start/index.md
           children:
             - file: es/01-start/01-how-postgres-works.md
@@ -38,6 +39,7 @@ project:
       children:
         - file: en/index.md
         - file: en/about.md
+        - file: en/00-prologue.md
         - file: en/01-start/index.md
           children:
             - file: en/01-start/01-how-postgres-works.md
