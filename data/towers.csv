@@ -1,4 +1,4 @@
-label,lines,x,y,ground_z_m,height_m,slope_deg,anchor_candidate
+label,sections,x,y,ground_z_m,height_m,slope_deg,anchor_candidate
 N01,N,274101.61,4766898.64,1124.15,28.6,7.5,false
 N02,N,274178.44,4766662.48,1060.78,36.1,18.0,false
 N03,N,274313.17,4766250.94,1067.22,29.3,25.2,true
