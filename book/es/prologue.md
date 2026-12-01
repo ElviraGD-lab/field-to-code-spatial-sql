@@ -16,15 +16,15 @@ A finales de octubre de 2018 cayó en Asturias una nevada temprana de nieve húm
 
 Tenemos los datos del servicio 112 Asturias sobre las llamadas relacionadas con árboles y líneas. En tres días, del 27 al 29 de octubre de 2018, hay registradas 361 llamadas. Solo el 28 de octubre, 259, en 39 municipios de 78. En el municipio de Lena, donde está Puerto de Pajares, ese día hubo 20.
 
-| Qué hay registrado del 27 al 29 de octubre de 2018 | Llamadas |
+| Tipo de incidencia, del 27 al 29 de octubre de 2018 | Llamadas |
 |---|---|
-| árbol o rama en la carretera o sobre un coche | 180 |
-| árbol caído | 107 |
-| sin electricidad | 45 |
-| cable o poste caído | 25 |
-| árbol o rama sobre la línea eléctrica | 4 |
+| Árbol o rama sobre vía o vehículo | 180 |
+| Caída de árbol | 107 |
+| Falta de suministro eléctrico | 45 |
+| Caída de tendido eléctrico o poste | 25 |
+| Árbol o rama sobre tendido eléctrico | 4 |
 
-Estos números hay que leerlos con cuidado. Son llamadas, no daños comprobados. Un mismo caso puede aparecer en varias filas. «Sin electricidad» son solo los casos en que la gente llamó al 112, no todos los cortes de suministro [2].
+Estos números hay que leerlos con cuidado. Son llamadas, no daños comprobados. Un mismo caso puede aparecer en varias filas. «Falta de suministro eléctrico» son solo los casos en que la gente llamó al 112, no todos los cortes de suministro [2].
 
 ## Qué pregunta hace el proyecto
 
