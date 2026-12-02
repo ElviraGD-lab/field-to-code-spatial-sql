@@ -8,6 +8,8 @@ Run a script from the folder of the repository:
 psql -d spatial_sql -f code/chNN/NN_MM_slug.sql
 ```
 
-On Windows add `-U postgres`; on Linux run it as `sudo -u postgres psql …`. The first lines of every script give the exact command for each system.
+On Windows add `-U postgres`; on Linux run it as `sudo -u postgres psql …`. The lesson gives the exact command for each system.
+
+When the lesson itself writes the script as a file (from lesson 1.3 on), the script here is that file line for line, so the line numbers in error messages are the same as in the lesson. Scripts for lessons typed by hand (lesson 1.2) start with a short header that gives the command.
 
 Scripts are added together with their lessons.

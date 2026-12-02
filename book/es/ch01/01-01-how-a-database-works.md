@@ -115,6 +115,8 @@ Estos son los tres primeros apoyos por orden alfabético y el apoyo N06, tal com
 (3 rows)
 ```
 
+Y el apoyo N06:
+
 ```text
  label | sections | ground_z_m | height_m | slope_deg 
 -------+----------+------------+----------+-----------
@@ -146,7 +148,7 @@ La vemos palabra por palabra.
 - `'N06'` va entre comillas simples porque es un texto y no el nombre de una columna o de una tabla.
 - `;` al final es el punto de la frase. Con él el servidor entiende que el comando ha terminado.
 
-La respuesta del servidor:
+Respuesta:
 
 ```text
  height_m 
@@ -166,6 +168,8 @@ SELECT height_m
 FROM public.towers
 WHERE label = 'N06';
 ```
+
+Respuesta:
 
 ```text
  height_m 
@@ -312,6 +316,8 @@ SELECT slope_deg
 FROM towers
 WHERE label = 'S04';
 ```
+
+Respuesta:
 
 ```text
  slope_deg 
