@@ -115,6 +115,8 @@ Here are the first three towers in alphabetical order and tower N06, as the serv
 (3 rows)
 ```
 
+And tower N06:
+
 ```text
  label | sections | ground_z_m | height_m | slope_deg 
 -------+----------+------------+----------+-----------
@@ -146,7 +148,7 @@ We go through it word by word.
 - `'N06'` is in single quotes because it is text, not the name of a column or a table.
 - `;` at the end is the full stop of the sentence. It tells the server that the command has ended.
 
-The server's answer:
+Answer:
 
 ```text
  height_m 
@@ -166,6 +168,8 @@ SELECT height_m
 FROM public.towers
 WHERE label = 'N06';
 ```
+
+Answer:
 
 ```text
  height_m 
@@ -313,6 +317,8 @@ FROM towers
 WHERE label = 'S04';
 ```
 
+Answer:
+
 ```text
  slope_deg 
 -----------
@@ -344,4 +350,4 @@ Data definition: `CREATE TABLE`, `DROP TABLE`. Data manipulation: `UPDATE`, `INS
 
 Pages checked 01.12.2026. The server's answers were obtained on PostgreSQL 18.6.
 
-Data on towers: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Ground elevations and slopes: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
+Data on towers: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Ground heights and slopes: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
