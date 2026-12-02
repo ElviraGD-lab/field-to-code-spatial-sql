@@ -25,7 +25,7 @@ Para qué le sirve al proyecto: todos los pasos siguientes —crear una tabla, c
 | Filas | 33 |
 | Columnas | 8: `label`, `sections`, `x`, `y`, `ground_z_m`, `height_m`, `slope_deg`, `anchor_candidate` |
 | De dónde viene | proyecto Pajares; la posición de los apoyos es de OpenStreetMap, comprobada con la ortofoto y el LiDAR del PNOA |
-| Licencia | ODbL 1.0, © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional» |
+| Licencia | ODbL 1.0, © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» |
 
 En esta lección necesitamos cuatro columnas:
 
@@ -344,4 +344,4 @@ Definición de la estructura: `CREATE TABLE`, `DROP TABLE`. Modificación de los
 
 Páginas comprobadas el 01.12.2026. Las respuestas del servidor se han obtenido con PostgreSQL 18.6.
 
-Datos de los apoyos: proyecto Pajares; contienen información de OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional».
+Datos de los apoyos: proyecto Pajares; contienen información de OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Altitudes del terreno y pendientes: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».

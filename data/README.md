@@ -8,7 +8,7 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 
 | Dataset | Source | Licence and attribution | Downloaded | Chapters | Status |
 |---|---|---|---|---|---|
-| Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); heights and slopes derived from PNOA LiDAR and MDT02 «PNOA cedido por © Instituto Geográfico Nacional» (CC BY 4.0) | 2026-10-17 | 2– | checked |
+| Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «PNOA cedido por © Instituto Geográfico Nacional» (CC BY 4.0); ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 2– | checked |
 
 ## Files in this folder
 
@@ -26,4 +26,4 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | `slope_deg` | numeric | terrain slope at the tower, degrees |
 | `anchor_candidate` | boolean | `true` if the tower may be an anchor (dead-end) tower, e.g. at a bend of the line |
 
-Prepared from the Pajares project file `powerline_reference_east400_towers.csv` (2026-10-17): 8 of its 28 columns, renamed (the source column `lines` is called `sections` here: it is one line in five sections). Licence of this file: **ODbL 1.0** (it contains information from OpenStreetMap). Attribution: © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional».
+Prepared from the Pajares project file `powerline_reference_east400_towers.csv` (2026-10-17): 8 of its 28 columns, renamed (the source column `lines` is called `sections` here: it is one line in five sections). Licence of this file: **ODbL 1.0** (it contains information from OpenStreetMap). Attribution: © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».

@@ -25,7 +25,7 @@ Why the project needs this: all the next steps – create a table, load data, as
 | Rows | 33 |
 | Columns | 8: `label`, `sections`, `x`, `y`, `ground_z_m`, `height_m`, `slope_deg`, `anchor_candidate` |
 | Where from | the Pajares project; tower positions – OpenStreetMap, checked against the PNOA orthophoto and lidar |
-| Licence | ODbL 1.0, © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional» |
+| Licence | ODbL 1.0, © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» |
 
 In this lesson we need four columns:
 
@@ -344,4 +344,4 @@ Data definition: `CREATE TABLE`, `DROP TABLE`. Data manipulation: `UPDATE`, `INS
 
 Pages checked 01.12.2026. The server's answers were obtained on PostgreSQL 18.6.
 
-Data on towers: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional».
+Data on towers: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Ground elevations and slopes: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
