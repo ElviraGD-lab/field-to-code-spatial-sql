@@ -12,7 +12,7 @@ The tool of this book is the database: the SQL language, the PostgreSQL server a
 
 ## One day: 28 October 2018
 
-At the end of October 2018 early wet snow fell in Asturias. The trees were still in leaf. The snow settled on the crowns, and trees bent, broke and were uprooted. Fallen trees blocked roads and hampered the crews repairing the power lines [1].
+At the end of October 2018 early wet snow fell in Asturias. The trees were still in leaf. The snow settled on the crowns, and trees bent, broke and were uprooted. Fallen trees blocked the roads and got in the way of the crews who were repairing the lines [1].
 
 We have data from the 112 Asturias service on calls related to trees and power lines. For the three days from 27 to 29 October 2018, they record 361 calls. On 28 October alone there were 259, in 39 municipalities out of 78. In the municipality of Lena, where Puerto de Pajares is, there were 20 on that day.
 
@@ -28,25 +28,25 @@ These numbers must be read with care. They are calls, not verified damage. One i
 
 ## The question the project asks
 
-A 400 kV power line runs through Puerto de Pajares, between Asturias and León. On the stretch we work with, it has 33 towers and 34 spans.
+A 400 kV power line runs through Puerto de Pajares, between Asturias and León. On the stretch we work with, it has 33 towers and 34 spans. The line crosses the pass: nine towers stand in Asturias, in the municipality of Lena, one right at the border, and the other 23 already in León. For the database this matters: the data on the two regions come from different sources, and not everything exists for both. The 112 calls, for example, we have only for Asturias.
 
 The Spanish regulation for overhead lines, ITC-LAT 07, requires the removal of trees that could reach the conductors if they lean or fall [3]. This is a question of geometry: the height of the tree and the distance to the conductor. There are many such trees along a mountain line, and the regulation does not say which ones to start with.
 
-To answer, we need to know many things about each span at once: how much forest is nearby, what the slope is there, which municipality it is in, how many 112 calls came from there on the day of the storm. None of these answers is in a single file.
+To answer, we need to know many things about each span at once: how much forest is nearby, what the slope is there, which municipality it is in, whether there were fires nearby, how many 112 calls came from this municipality on the days of storms. None of these answers is in a single file.
 
-## What we have on disk
+## What data we need
 
 | What | Format | How much |
 |---|---|---|
 | towers, spans, sections | three CSV files | 33, 34 and 5 rows |
 | 100 m strip along the line | GeoPackage | 2 polygons |
-| municipalities of Asturias | GeoPackage | 78 polygons |
-| fire hotspots from satellites, 2012–2025 | GeoPackage | 12,585 points |
-| forest and land use in Lena | GeoPackage | 1,123 polygons |
+| municipalities of Asturias and León | shapefile | 78 and 211 municipalities [6] |
+| fire hotspots from satellites, Asturias and León, 2012–2025 | GeoPackage | more than 12,000 points: in Asturias alone there are 12,585 |
+| forest and land use on both sides of the pass | GeoPackage | counted in its lesson |
 | terrain at 2 m resolution | GeoTIFF | raster |
-| 112 calls, 2012–2026 | CSV | 32,847 rows |
+| 112 calls in Asturias, 2012–2026 | CSV | 32,847 rows |
 
-Seven datasets, three formats. On top of that, the layers are in different coordinate systems: some in degrees, others in metres.
+Seven datasets, four formats. On top of that, the layers are in different coordinate systems: some in degrees, others in metres.
 
 While the data are kept as files, every question is solved by hand: open several layers, join them, save the result to a new file. A month later it is already hard to say which file is the right one and how a number in the report was obtained.
 
@@ -66,7 +66,7 @@ This is why the project cannot do without a database: its questions always invol
 
 PostgreSQL is an open and free system. In the Stack Overflow developer survey it has been the most used database for three years in a row, from 2023 to 2025 [4]. PostGIS adds geometry and hundreds of spatial functions to it.
 
-It is also the working tool of the geospatial engineer. In job advertisements for GIS specialists in Spain, PostgreSQL and PostGIS are named directly in the advertisements: this is the case at Agencia de Medio Ambiente y Agua de Andalucía, at Nextret and at Xcalibur [5].
+It is also the working tool of the geospatial engineer. In job advertisements for GIS specialists in Spain, PostgreSQL and PostGIS are named directly in the text of the advertisements: this is the case at Agencia de Medio Ambiente y Agua de Andalucía, at Xcalibur MPH Spain in Madrid, and in the DIVERSE research project of Pompeu Fabra University in Barcelona [5].
 
 The Pajares project itself stores its data in open files and computes in DuckDB, a database without a server. The language is the same – SQL. We learn on a PostgreSQL server because that is how companies work, and at the end of the book we move the same queries to DuckDB.
 
@@ -90,6 +90,7 @@ All we need to know beforehand is what an engineer who has worked with maps and 
 2. Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026. The numbers for 27–29.10.2018 were calculated from this table on 01.12.2026; how to read the data follows the accompanying SEPA report.
 3. Real Decreto 223/2008, ITC-LAT 07, point 5.12.1 – https://normatia.com/es/normativa/reglamento-lineas-alta-tension/2025/instruccion-tecnica-complementaria-itc-lat-07-lineas-aereas-con-conductores/
 4. Stack Overflow Developer Survey 2025, "Technology" – https://survey.stackoverflow.co/2025/technology/ ; summary by year: EDB, "PostgreSQL's incredible trip to the top with developers" – https://enterprisedb.com/blog/postgresqls-incredible-trip-top-developers-0 (checked 01.12.2026).
-5. Job advertisements, checked 01.12.2026: Agencia de Medio Ambiente y Agua de Andalucía, "Técnico Facultativo desarrollador SIG" – https://www.juntadeandalucia.es/organismos/amaya/estructura/transparencia/empleo-publico/ofertas-empleo/detalle/657082.html ; Nextret, "Especialista GIS / SIG (PostGIS + QGIS)" – https://es.indeed.com/q-arcgis,-qgis,-gis,-sig-empleos.html ; Xcalibur, "Junior GIS Technician" – https://www.glassdoor.com/Job/spain-gis-consultant-jobs-SRCH_IL.0,5_IN219_KO6,20.htm
+5. Job advertisements: Agencia de Medio Ambiente y Agua de Andalucía, "Técnico Facultativo desarrollador SIG" – https://www.juntadeandalucia.es/organismos/amaya/estructura/transparencia/empleo-publico/ofertas-empleo/detalle/657082.html (checked 01.12.2026); Xcalibur MPH Spain, "Junior GIS Technician", Madrid – https://www.simplyhired.es/job/trDGcJi0RY_53QHdQzSh0KFqade3LUERGn6gcXJnaRszWS4qUbu2_g (checked 03.12.2026); Universitat Pompeu Fabra, ERC project DIVERSE, "Database and GIS Specialist", Barcelona, 01.04.2026 – https://www.upf.edu/web/diverse/news/-/asset_publisher/Ts1ogjdM2g42/content/research-position-open-database-and-gis-specialist/maximized (checked 03.12.2026).
+6. INE, "Número de municipios por provincias, comunidades autónomas e islas" – https://ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm (checked 03.12.2026).
 
-Data on towers and spans: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Fire hotspots: NASA FIRMS: «We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Earth Science Data and Information System (ESDIS).» Municipalities, forest and land use: © OpenStreetMap contributors (ODbL 1.0). Terrain: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
+Data on towers and spans: the Pajares project; they contain information from OpenStreetMap, © OpenStreetMap contributors (ODbL 1.0); «PNOA cedido por © Instituto Geográfico Nacional». Fire hotspots: NASA FIRMS: «We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Earth Science Data and Information System (ESDIS).» Municipalities: «BDLJE CC-BY 4.0 ign.es» (Instituto Geográfico Nacional, Divisiones Administrativas de España). Forest and land use: © OpenStreetMap contributors (ODbL 1.0). Terrain: «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».

@@ -65,13 +65,21 @@ Cada lección desarrolla un tema y responde a una pregunta sobre nuestra base de
 | Trucos de programador | técnicas que ahorran tiempo en el trabajo |
 | Términos nuevos | las palabras de la lección con una explicación breve |
 | Errores posibles | el mensaje del servidor, la causa, la solución |
-| Qué hay ahora en la base de datos | qué ha añadido la lección |
+| Lo que ya sabemos hacer | lo que ya hacemos por nuestra cuenta y lo que se ha añadido a la base de datos |
 | Con tus datos | dónde poner tus archivos y qué debe salir |
 | Tres preguntas para pensar | sobre lo más importante de la lección; la respuesta está bajo un botón |
 | Tres ejercicios | uno sobre el tema de la lección y dos de repaso; las respuestas están bajo un botón |
 | Fuentes | todo lo que hemos usado, con enlaces |
 
 La lección no se apoya en el recuerdo de las lecciones anteriores. Todo lo necesario para entenderla se explica en ella de nuevo: qué significa cada palabra del comando y para qué está ahí. Está hecho así a propósito. Repetir mientras se trabaja es precisamente la forma de recordar.
+
+## Cómo está organizado el código de la lección
+
+En un bloque de código está solo lo que escribimos. Se puede copiar entero y pegar en Terminal o en `psql`. En los bloques no hay signos del indicador: el `%` al principio de la línea de Terminal o el `postgres=#` de `psql` los escribe el propio programa, y no hay que teclearlos. Si copiamos el `%` junto con el comando, Terminal responderá con un error incomprensible.
+
+Lo que responde el ordenador o el servidor se muestra debajo, en un bloque aparte, tras la palabra «Respuesta:». Ese bloque no se copia: lo comparamos con lo que vemos en nuestra pantalla. Cuando importa lo que aparece en pantalla junto con el indicador, el bloque lleva el rótulo «En pantalla:».
+
+Antes de cada bloque se dice dónde hay que escribirlo: en Terminal o en `psql`.
 
 ## Cómo estudiar para que salga bien
 
@@ -103,7 +111,7 @@ El texto se puede usar y adaptar citando a la autora. El código se puede llevar
 
 Los conjuntos grandes no están en el repositorio. En la ficha de los datos se dice de dónde obtener cada uno.
 
-El script de cada lección se ejecuta entero, de arriba abajo. El comando exacto para ejecutarlo en Mac, Windows y Linux está en sus primeras líneas.
+El script de cada lección se ejecuta entero, de arriba abajo. El comando exacto para ejecutarlo en Mac, Windows y Linux está en la propia lección. Si la lección escribe su propio archivo, el script de `code/` es ese mismo archivo, línea por línea, así que el número de línea de un mensaje de error coincide con el de la lección.
 
 ## Dónde avisar de los errores
 
