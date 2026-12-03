@@ -263,9 +263,14 @@ El servidor no solo ha señalado el lugar: en la línea `HINT` también nos sugi
 
 No hay error, pero tampoco hay respuesta: cero filas. Para el servidor, `N06` y `n06` son textos distintos. Es el caso más traicionero, porque el servidor no se queja de nada. La regla: una respuesta vacía es un motivo para revisar la condición, y no para concluir «no hay apoyos así».
 
-## Qué hay ahora en la base de datos
+## Lo que ya sabemos hacer
 
-Esta lección no ha añadido nada a la base de datos. A cambio, tenemos un mapa: servidor → base de datos → esquema → tabla → fila y columna → valor.
+- Dar la dirección completa de cualquier valor de la base de datos: servidor → base de datos → esquema → tabla → fila y columna → valor.
+- Encontrar una fila por un valor y no por su posición: «la fila donde `label` es igual a `N06`», y no «la sexta fila».
+- Leer una consulta sencilla palabra por palabra: `SELECT`, qué columna; `FROM`, de qué tabla; `WHERE`, qué filas.
+- Distinguir una consulta que solo lee (`SELECT`) de los comandos que cambian la base de datos (`CREATE`, `INSERT`, `UPDATE`, `DELETE`, `DROP`, `GRANT`).
+
+Esta lección no ha añadido nada ni a la base de datos ni a la ficha del vano: todavía no tenemos una base de datos propia.
 
 ## Con tus datos
 

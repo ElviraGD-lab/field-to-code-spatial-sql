@@ -65,13 +65,21 @@ Each lesson covers one topic and answers one question about our database. The se
 | Programmer's tricks | techniques that save time at work |
 | New terms | the words of the lesson with a short explanation |
 | Possible errors | the server message, the cause, the fix |
-| What is in the database now | what the lesson has added |
+| What we can do now | what we can now do ourselves and what has been added to the database |
 | With your own data | where to put in your own files and what the result should be |
 | Three questions to think about | on the most important things in the lesson; the answer is under a button |
 | Three exercises | one on the topic of the lesson and two for revision; the answers are under a button |
 | Sources | everything we used, with links |
 
 A lesson does not rely on what we remember from earlier lessons. Everything needed to understand it is explained again: what each word in a command means and why it is there. This is deliberate. Repetition while working is the way to remember.
+
+## How the code in a lesson is organised
+
+A code block holds only what we type. It can be copied as a whole and pasted into Terminal or into `psql`. There are no prompt signs in the blocks: the `%` at the start of a Terminal line or `postgres=#` in `psql` is written by the program itself, and we do not type it. If we copy `%` together with a command, Terminal answers with a confusing error.
+
+What the computer or the server answers is shown below, in a separate block under the word "Answer:". We do not copy this block; we compare it with what we see on our own screen. Where it matters what is on the screen together with the prompt, the block is labelled "On screen:".
+
+Before each block it is said where to type it: in Terminal or in `psql`.
 
 ## How to learn so that it works
 
@@ -103,7 +111,7 @@ The text may be used and adapted as long as the author is credited. The code may
 
 Large datasets are not in the repository. The data sheet says where to get each of them.
 
-The script of each lesson runs as a whole, from top to bottom. The exact command to run it on Mac, Windows and Linux is in its first lines.
+The script of each lesson runs as a whole, from top to bottom. The exact command to run it on Mac, Windows and Linux is in the lesson itself. If the lesson writes its own file, the script in `code/` is that same file, line for line, so the line number in an error message matches the lesson.
 
 ## Where to report errors
 

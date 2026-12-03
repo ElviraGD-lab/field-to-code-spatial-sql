@@ -263,9 +263,14 @@ The server not only showed the place; in the `HINT` line it also suggested which
 
 There is no error, but there is no answer either: zero rows. For the server `N06` and `n06` are different text. This is the most treacherous case, because the server does not complain about anything. The rule: an empty answer is a reason to check the condition, not to conclude that "there are no such towers".
 
-## What is in the database now
+## What we can do now
 
-This lesson has added nothing to the database. But we have a map: server → database → schema → table → row and column → value.
+- Give the full address of any value in the database: server → database → schema → table → row and column → value.
+- Find a row by a value, not by its place: "the row where `label` equals `N06`", not "the sixth row".
+- Read a simple query word by word: `SELECT` – which column, `FROM` – from which table, `WHERE` – which rows.
+- Tell a query that only reads (`SELECT`) from commands that change the database (`CREATE`, `INSERT`, `UPDATE`, `DELETE`, `DROP`, `GRANT`).
+
+This lesson has added nothing to the database or to the record sheet of each span: we do not have our own database yet.
 
 ## With your own data
 
