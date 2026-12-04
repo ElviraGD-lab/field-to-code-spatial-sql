@@ -350,7 +350,7 @@ Definición de la estructura: `CREATE TABLE`, `DROP TABLE`. Modificación de los
 
 1. PostgreSQL 18 Documentation, «1.2. Architectural Fundamentals» — https://www.postgresql.org/docs/18/tutorial-arch.html
 2. PostgreSQL Documentation, «Managing Databases: Overview» — https://www.postgresql.org/docs/18/manage-ag-overview.html
-3. PostgreSQL Documentation, capítulo «Data Definition», apartados «Schemas» y «Privileges» — https://www.postgresql.org/docs/current/ddl-schemas.html ; https://www.postgresql.org/docs/18/ddl-priv.html
+3. PostgreSQL Documentation, capítulo «Data Definition», apartados «Schemas» y «Privileges» — https://www.postgresql.org/docs/18/ddl-schemas.html ; https://www.postgresql.org/docs/18/ddl-priv.html
 4. PostgreSQL 18 Documentation, «A Brief History of PostgreSQL» — https://www.postgresql.org/docs/18/history.html
 
 Páginas comprobadas el 01.12.2026. Las respuestas del servidor se han obtenido con PostgreSQL 18.6.

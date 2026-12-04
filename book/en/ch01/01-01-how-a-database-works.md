@@ -350,7 +350,7 @@ Data definition: `CREATE TABLE`, `DROP TABLE`. Data manipulation: `UPDATE`, `INS
 
 1. PostgreSQL 18 Documentation, "1.2. Architectural Fundamentals" – https://www.postgresql.org/docs/18/tutorial-arch.html
 2. PostgreSQL Documentation, "Managing Databases: Overview" – https://www.postgresql.org/docs/18/manage-ag-overview.html
-3. PostgreSQL Documentation, chapter "Data Definition", sections "Schemas" and "Privileges" – https://www.postgresql.org/docs/current/ddl-schemas.html ; https://www.postgresql.org/docs/18/ddl-priv.html
+3. PostgreSQL Documentation, chapter "Data Definition", sections "Schemas" and "Privileges" – https://www.postgresql.org/docs/18/ddl-schemas.html ; https://www.postgresql.org/docs/18/ddl-priv.html
 4. PostgreSQL 18 Documentation, "A Brief History of PostgreSQL" – https://www.postgresql.org/docs/18/history.html
 
 Pages checked 01.12.2026. The server's answers were obtained on PostgreSQL 18.6.
