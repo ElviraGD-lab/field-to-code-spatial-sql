@@ -28,7 +28,7 @@ At the end of the lesson the server will answer two questions for us: which vers
 
 There are no data in this lesson. We load nothing; we only talk to the server: we ask for its version, the connection details and whether PostGIS is on the computer.
 
-All the server's answers in the lesson were obtained on our MacBook with an Intel processor: macOS 26.7.1, Postgres.app 2.9.7, PostgreSQL 18.7, PostGIS 3.6.3.
+All the server's answers in the lesson were obtained on our MacBook with an Intel processor: macOS 26.7.1, Postgres\.app 2.9.7, PostgreSQL 18.7, PostGIS 3.6.3.
 
 ## Step 1. Terminal
 
@@ -48,18 +48,18 @@ We remember this sign: `%` means "we are in Terminal". We do not type it: Termin
 
 This is where the systems differ most. We choose ours.
 
-### Mac: Postgres.app
+### Mac: Postgres\.app
 
-Postgres.app is a program for Mac that already contains the PostgreSQL server, the `psql` client, other command-line tools and PostGIS. It works both on a Mac with an Intel processor and on a Mac with Apple Silicon, and needs macOS 11 or newer.
+Postgres\.app is a program for Mac that already contains the PostgreSQL server, the `psql` client, other command-line tools and PostGIS. It works both on a Mac with an Intel processor and on a Mac with Apple Silicon, and needs macOS 11 or newer.
 
-1. Download Postgres.app from https://postgresapp.com/downloads.html and move it to the Applications folder. Exactly there: in another place some features may not work.
-2. Open Postgres.app with a double click.
-3. Click **Initialize**. Postgres.app creates the server and starts it. Databases appear in the program window, and an elephant icon appears in the Mac menu bar.
+1. Download Postgres\.app from https://postgresapp.com/downloads.html and move it to the Applications folder. Exactly there: in another place some features may not work.
+2. Open Postgres\.app with a double click.
+3. Click **Initialize**. Postgres\.app creates the server and starts it. Databases appear in the program window, and an elephant icon appears in the Mac menu bar.
 
-   ![The Postgres.app window](../../images/ch01/01-02-1-postgres-app.png)
+   ![The Postgres\.app window](../../images/ch01/01-02-1-postgres-app.png)
 
-   This is what the Postgres.app window looks like on our Mac. On the left is the server: PostgreSQL 18, port 5432. At the top right is **Running**: the server is working; the **Stop** button switches it off, **Start** switches it on again. Below are the databases on this server. Straight after **Initialize** there are three: a database with the name of the Mac user (ours is `admin`), `postgres` and `template1`. The other databases in the picture are our working ones, from other projects.
-4. Make Terminal find `psql`. To do this, we run the command from the Postgres.app website in Terminal once:
+   This is what the Postgres\.app window looks like on our Mac. On the left is the server: PostgreSQL 18, port 5432. At the top right is **Running**: the server is working; the **Stop** button switches it off, **Start** switches it on again. Below are the databases on this server. Straight after **Initialize** there are three: a database with the name of the Mac user (ours is `admin`), `postgres` and `template1`. The other databases in the picture are our working ones, from other projects.
+4. Make Terminal find `psql`. To do this, we run the command from the Postgres\.app website in Terminal once:
 
 ```bash
 sudo mkdir -p /etc/paths.d &&
@@ -71,15 +71,15 @@ We go through it, because we will see commands like this often.
 - `sudo` – "run as administrator". The Mac will ask for the computer password. While we type it, nothing appears on the screen – this is how it should be.
 - `mkdir -p /etc/paths.d` – create the folder `/etc/paths.d` if it does not exist yet. `mkdir` – make directory, "create a folder"; `-p` – "do not complain if it already exists".
 - `&&` – "if the first command worked, run the second".
-- `echo /Applications/…/bin` – print the address of the folder where `psql` and the other Postgres.app programs are.
+- `echo /Applications/…/bin` – print the address of the folder where `psql` and the other Postgres\.app programs are.
 - `|` – "pass what was printed to the next command".
 - `sudo tee /etc/paths.d/postgresapp` – write this address to the file `postgresapp`.
 
-What we got. Terminal has a list of folders in which it looks for programs – **PATH**. We added the Postgres.app folder to it. Now, when we type `psql`, Terminal knows where to find it.
+What we got. Terminal has a list of folders in which it looks for programs – **PATH**. We added the Postgres\.app folder to it. Now, when we type `psql`, Terminal knows where to find it.
 
 5. Close Terminal and open it again: the new PATH is read only when a window opens.
 
-The Postgres.app website now offers version 3.0 with PostgreSQL 19.0 and PostGIS 3.7.0. Our Mac runs PostgreSQL 18.7 and PostGIS 3.6.3. For what we do in the book, both versions are fine. In Terminal, in step 3, you will see 19 instead of 18 – this is normal.
+The Postgres\.app website now offers version 3.0 with PostgreSQL 19.0 and PostGIS 3.7.0. Our Mac runs PostgreSQL 18.7 and PostGIS 3.6.3. For what we do in the book, both versions are fine. In Terminal, in step 3, you will see 19 instead of 18 – this is normal.
 
 ### Windows: the EDB installer
 
@@ -229,7 +229,7 @@ Answer:
 We need four rows:
 
 - `Database | postgres` – we are in the database `postgres`.
-- `Client User | admin` – we logged in as the user `admin`. Postgres.app creates a user with the same name as the Mac user; on our Mac this is `admin`. You will have your own name. On Windows and Linux this will be `postgres`.
+- `Client User | admin` – we logged in as the user `admin`. Postgres\.app creates a user with the same name as the Mac user; on our Mac this is `admin`. You will have your own name. On Windows and Linux this will be `postgres`.
 - `Server Port | 5432` – the server listens on port 5432.
 - `Superuser | on` – we are a superuser. This is the same `#` as in the prompt.
 
@@ -336,9 +336,9 @@ At https://qgis.org/download/ there are now two versions: the latest, QGIS 4.4.0
 
 ## Worth knowing
 
-A new major version of PostgreSQL comes out once a year, and each one is supported for five years. PostgreSQL 19 came out on 19 November 2026 and will receive fixes until November 2031. Our version 18 came out on 25 September 2025; it is supported until 14 November 2030. The second number in the version, for example 6 in 18.6, is the number of the fix release: it has no new features, only repairs. So for us 18.6 and 18.7 are the same, while 18 and 19 are different versions. We tested this on ourselves: while we were working on the lesson, we updated Postgres.app from 2.9.6 to 2.9.7 and the server from 18.6 to 18.7, and all the answers in the lesson stayed the same, except the version number.
+A new major version of PostgreSQL comes out once a year, and each one is supported for five years. PostgreSQL 19 came out on 19 November 2026 and will receive fixes until November 2031. Our version 18 came out on 25 September 2025; it is supported until 14 November 2030. The second number in the version, for example 6 in 18.6, is the number of the fix release: it has no new features, only repairs. So for us 18.6 and 18.7 are the same, while 18 and 19 are different versions. We tested this on ourselves: while we were working on the lesson, we updated Postgres\.app from 2.9.6 to 2.9.7 and the server from 18.6 to 18.7, and all the answers in the lesson stayed the same, except the version number.
 
-And one detail that may surprise owners of an Intel Mac. In its answer to `SELECT version();` our server writes `aarch64-apple-darwin` – this is the name for Apple Silicon processors, and ours is Intel. We checked the program file itself: inside `postgres` from Postgres.app there are two programs at once, one for Intel (`x86_64`) and one for Apple Silicon (`arm64`), and the Mac runs its own. Why the version line names Apple Silicon is a feature of how Postgres.app is built. It does not affect our work: the server runs on our Intel Mac.
+And one detail that may surprise owners of an Intel Mac. In its answer to `SELECT version();` our server writes `aarch64-apple-darwin` – this is the name for Apple Silicon processors, and ours is Intel. We checked the program file itself: inside `postgres` from Postgres\.app there are two programs at once, one for Intel (`x86_64`) and one for Apple Silicon (`arm64`), and the Mac runs its own. Why the version line names Apple Silicon is a feature of how Postgres\.app is built. It does not affect our work: the server runs on our Intel Mac.
 
 ## Programmer's tricks
 
@@ -408,7 +408,7 @@ Answer:
 zsh: command not found: psql
 ```
 
-Terminal does not know where `psql` is: the Postgres.app folder is not in PATH. The fix: run the command from step 2, item 4, close Terminal and open it again. On Windows, add the `bin` folder to the Path variable and also open Terminal again.
+Terminal does not know where `psql` is: the Postgres\.app folder is not in PATH. The fix: run the command from step 2, item 4, close Terminal and open it again. On Windows, add the `bin` folder to the Path variable and also open Terminal again.
 
 **The server does not answer.** To show this error, we knocked on a door behind which nobody is waiting – port 5433:
 
@@ -423,7 +423,7 @@ psql: error: connection to server on socket "/tmp/.s.PGSQL.5433" failed: No such
 	Is the server running locally and accepting connections on that socket?
 ```
 
-`-p 5433` – connect to port 5433. The client was found, but there is no server at this address. The second line asks the right question: "is the server running?" We get the same answer, but with 5432, if the server is switched off. The fix: open Postgres.app and click **Start** (on Windows and Linux the server usually starts by itself together with the computer).
+`-p 5433` – connect to port 5433. The client was found, but there is no server at this address. The second line asks the right question: "is the server running?" We get the same answer, but with 5432, if the server is switched off. The fix: open Postgres\.app and click **Start** (on Windows and Linux the server usually starts by itself together with the computer).
 
 **We typed SQL in Terminal.** We forgot to connect and typed a query straight after `%`:
 
@@ -562,7 +562,7 @@ sudo -u postgres psql -d postgres
 **2. Name the client, the server and the port on your computer. Where are the data the server works with physically stored now, and can we open these files ourselves?**
 
 :::{dropdown} Answer
-The client is `psql` (later QGIS will be one too). The server is the program `postgres`; on a Mac, Postgres.app starts it. The port is 5432. The data are in files on our own computer, but only the server opens and changes them. We do not open them: everything we need from the data, we ask the server for through the client.
+The client is `psql` (later QGIS will be one too). The server is the program `postgres`; on a Mac, Postgres\.app starts it. The port is 5432. The data are in files on our own computer, but only the server opens and changes them. We do not open them: everything we need from the data, we ask the server for through the client.
 :::
 
 **3. Today we sent the server two queries: `SELECT version();` and the query to `pg_available_extensions`. Did either of them change anything on the server? Which of the four kinds of command – data definition, data manipulation, query, privileges – are they both?**
@@ -573,7 +573,7 @@ Both are queries: they start with `SELECT` and only read. They changed nothing o
 
 ## Sources
 
-1. Postgres.app – installation and download: https://postgresapp.com/ ; https://postgresapp.com/downloads.html
+1. Postgres\.app – installation and download: https://postgresapp.com/ ; https://postgresapp.com/downloads.html
 2. PostgreSQL, installation on Windows (EDB installer): https://www.postgresql.org/download/windows/ ; EDB, "Installing PostgreSQL on Windows": https://www.enterprisedb.com/docs/supported-open-source/postgresql/installing/windows/
 3. PostgreSQL, installation on Ubuntu: https://www.postgresql.org/download/linux/ubuntu/
 4. PostGIS, installation on Windows and Ubuntu: https://postgis.net/documentation/getting_started/install_windows/ ; https://postgis.net/documentation/getting_started/install_ubuntu/
@@ -582,4 +582,4 @@ Both are queries: they start with `SELECT` and only read. They changed nothing o
 7. Visual Studio Code, "Terminal Basics": https://code.visualstudio.com/docs/terminal/getting-started
 8. QGIS, download: https://qgis.org/download/
 
-Pages checked 02.12.2026. The server's answers were obtained on PostgreSQL 18.7 (Postgres.app 2.9.7), macOS 26.7.1, Intel.
+Pages checked 02.12.2026. The server's answers were obtained on PostgreSQL 18.7 (Postgres\.app 2.9.7), macOS 26.7.1, Intel.

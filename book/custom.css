@@ -1,0 +1,5 @@
+/* The Spanish part ends where the English part begins.
+   Hide the footer link from the last Spanish lesson to the English start page. */
+a[aria-label="Next: From Field to Code: Spatial SQL from Scratch"] {
+  display: none;
+}

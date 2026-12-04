@@ -24,7 +24,7 @@ First we do everything by hand, one command at a time, to see every answer of th
 
 There are no data in this lesson: we create an empty database.
 
-The server's answers in the lesson were obtained on our Mac (PostgreSQL 18.7, Postgres.app 2.9.7). To show what a freshly installed server looks like, we set up a second, temporary server on the same Mac, with nothing on it yet, and removed it after the lesson.
+The server's answers in the lesson were obtained on our Mac (PostgreSQL 18.7, Postgres\.app 2.9.7). To show what a freshly installed server looks like, we set up a second, temporary server on the same Mac, with nothing on it yet, and removed it after the lesson.
 
 ## Step 1. A folder for the lessons
 
@@ -127,7 +127,7 @@ Every server has three databases from the very start:
 - `postgres` – a database for maintenance work, which we can go into when we do not have our own yet. This is what we did.
 - `template0` and `template1` – templates. When we create a new database, the server makes it as a copy of `template1`. Nobody puts their own data in the templates.
 
-At its first start Postgres.app creates one more database – with the same name as the Mac user. So your list may have one row more. A server that has been running for a long time may have many databases.
+At its first start Postgres\.app creates one more database – with the same name as the Mac user. So your list may have one row more. A server that has been running for a long time may have many databases.
 
 The other columns say in which encoding the text is stored (`UTF8` – any alphabet) and by which rules letters are sorted. There is nothing to change in them for now.
 
@@ -633,7 +633,7 @@ There is the server (our computer, port 5432), the database `spatial_sql` and th
 2. PostgreSQL 18 Documentation, "DROP DATABASE": https://www.postgresql.org/docs/18/sql-dropdatabase.html
 3. PostgreSQL 18 Documentation, "Template Databases": https://www.postgresql.org/docs/18/manage-ag-templatedbs.html
 4. PostgreSQL 18 Documentation, "psql" (`\l`, `\c`, `\set`, `ON_ERROR_STOP`, `-f`): https://www.postgresql.org/docs/18/app-psql.html
-5. Postgres.app, "Installing and Uninstalling": https://postgresapp.com/documentation/install.html
+5. Postgres\.app, "Installing and Uninstalling": https://postgresapp.com/documentation/install.html
 6. PostgreSQL 18 Documentation, "Identifiers and Key Words" (names are turned into lower case): https://www.postgresql.org/docs/18/sql-syntax-lexical.html
 
-Pages checked 02.12.2026. The server's answers were obtained on PostgreSQL 18.7 (Postgres.app 2.9.7), macOS 26.7.1.
+Pages checked 02.12.2026. The server's answers were obtained on PostgreSQL 18.7 (Postgres\.app 2.9.7), macOS 26.7.1.

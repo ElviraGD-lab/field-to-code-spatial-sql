@@ -36,6 +36,9 @@ project:
             - file: es/ch01/01-01-how-a-database-works.md
             - file: es/ch01/01-02-workplace.md
             - file: es/ch01/01-03-first-database.md
+        - title: "2. Los apoyos en una tabla"
+          children:
+            - file: es/ch02/02-01-table-that-rejects-mistakes.md
     - title: English
       children:
         - file: en/index.md
@@ -46,8 +49,12 @@ project:
             - file: en/ch01/01-01-how-a-database-works.md
             - file: en/ch01/01-02-workplace.md
             - file: en/ch01/01-03-first-database.md
+        - title: "2. Towers in a table"
+          children:
+            - file: en/ch02/02-01-table-that-rejects-mistakes.md
 site:
   template: book-theme
   options:
     logo_text: From Field to Code
     folders: true
+    style: custom.css

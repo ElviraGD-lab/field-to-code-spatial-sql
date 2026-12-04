@@ -24,7 +24,7 @@ Primero lo hacemos todo a mano, comando a comando, para ver cada respuesta del s
 
 En esta lección no hay datos: creamos una base de datos vacía.
 
-Las respuestas del servidor de la lección se han obtenido en nuestro Mac (PostgreSQL 18.7, Postgres.app 2.9.7). Para mostrar cómo es un servidor recién instalado, montamos en el mismo Mac un segundo servidor temporal, todavía vacío, y lo eliminamos después de la lección.
+Las respuestas del servidor de la lección se han obtenido en nuestro Mac (PostgreSQL 18.7, Postgres\.app 2.9.7). Para mostrar cómo es un servidor recién instalado, montamos en el mismo Mac un segundo servidor temporal, todavía vacío, y lo eliminamos después de la lección.
 
 ## Paso 1. La carpeta de las lecciones
 
@@ -127,7 +127,7 @@ Hay tres bases de datos que existen en cualquier servidor desde el principio:
 - `postgres`: una base de datos para el trabajo de servicio, en la que se puede entrar cuando todavía no hay una propia. Es lo que hemos hecho.
 - `template0` y `template1`: plantillas. Cuando creamos una base de datos nueva, el servidor la hace como copia de `template1`. En las plantillas no se guardan datos propios.
 
-Postgres.app, la primera vez que arranca, crea una base de datos más, con el mismo nombre que el usuario del Mac. Por eso en tu lista puede haber una fila más. En un servidor que lleva tiempo funcionando puede haber muchas bases de datos.
+Postgres\.app, la primera vez que arranca, crea una base de datos más, con el mismo nombre que el usuario del Mac. Por eso en tu lista puede haber una fila más. En un servidor que lleva tiempo funcionando puede haber muchas bases de datos.
 
 Las demás columnas dicen en qué codificación se guarda el texto (`UTF8`: cualquier alfabeto) y con qué reglas se ordenan las letras. De momento no hay nada que cambiar en ellas.
 
@@ -633,7 +633,7 @@ Existen el servidor (nuestro ordenador, puerto 5432), la base de datos `spatial_
 2. PostgreSQL 18 Documentation, «DROP DATABASE»: https://www.postgresql.org/docs/18/sql-dropdatabase.html
 3. PostgreSQL 18 Documentation, «Template Databases»: https://www.postgresql.org/docs/18/manage-ag-templatedbs.html
 4. PostgreSQL 18 Documentation, «psql» (`\l`, `\c`, `\set`, `ON_ERROR_STOP`, `-f`): https://www.postgresql.org/docs/18/app-psql.html
-5. Postgres.app, «Installing and Uninstalling»: https://postgresapp.com/documentation/install.html
+5. Postgres\.app, «Installing and Uninstalling»: https://postgresapp.com/documentation/install.html
 6. PostgreSQL 18 Documentation, «Identifiers and Key Words» (los nombres se pasan a minúsculas): https://www.postgresql.org/docs/18/sql-syntax-lexical.html
 
-Páginas comprobadas el 02.12.2026. Las respuestas del servidor se han obtenido con PostgreSQL 18.7 (Postgres.app 2.9.7), macOS 26.7.1.
+Páginas comprobadas el 02.12.2026. Las respuestas del servidor se han obtenido con PostgreSQL 18.7 (Postgres\.app 2.9.7), macOS 26.7.1.
