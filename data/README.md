@@ -27,3 +27,8 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | `anchor_candidate` | boolean | `true` if the tower may be an anchor (dead-end) tower, e.g. at a bend of the line |
 
 Prepared from the Pajares project file `powerline_reference_east400_towers.csv` (2026-10-17): 8 of its 28 columns, renamed (the source column `lines` is called `sections` here: it is one line in five sections). Licence of this file: **ODbL 1.0** (it contains information from OpenStreetMap). Attribution: © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
+
+### `towers_bad.csv` — the same towers with one broken value (lesson 2.2)
+
+A copy of `towers.csv` made on purpose for one check in lesson 2.2: in line 8 (tower N07) the height `29.6` is replaced by `n/a`. Loading it must fail with an error that names line 8 and the column `height_m`. Do not use it for anything else. Same licence and attribution as `towers.csv`.
+

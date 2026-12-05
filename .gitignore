@@ -10,6 +10,7 @@ node_modules/
 data/*
 !data/README.md
 !data/towers.csv
+!data/towers_bad.csv
 *.zip
 *.tif
 *.tiff
