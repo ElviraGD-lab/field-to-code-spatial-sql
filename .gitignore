@@ -10,7 +10,7 @@ node_modules/
 data/*
 !data/README.md
 !data/towers.csv
-!data/towers_bad.csv
+!data/sepa_112_trees_powerlines_2012_2026.csv
 *.zip
 *.tif
 *.tiff

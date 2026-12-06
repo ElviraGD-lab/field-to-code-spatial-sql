@@ -2,7 +2,7 @@
 
 **Del campo al código: SQL espacial desde cero**
 
-An open book on **PostgreSQL and PostGIS**, written for engineers and field specialists who have never worked with a database. It starts with what a database is and how to install one, moves through the SQL that is used every day in companies, and then into spatial SQL with PostGIS: points, lines and polygons, distances, buffers, spatial joins and indexes.
+An open book on **SQL, PostgreSQL and PostGIS**, written for engineers and field specialists who have never worked with a database. It teaches the solid base that companies ask for: loading real data, designing tables that refuse mistakes, asking questions in SQL, and spatial SQL with PostGIS (points, lines and polygons, distances, overlays, spatial joins and indexes), up to a complete spatial database built with one command. We work the way companies do: SQL in DBeaver, maps in QGIS, files loaded with `ogr2ogr`.
 
 Book 4 of the *From Field to Code* series. Written in Spanish and English.
 
@@ -12,7 +12,7 @@ Book 4 of the *From Field to Code* series. Written in Spanish and English.
 
 ## The data
 
-Every chapter works on real open data from Asturias (Spain), most of it from the Pajares project on forests, storms and power lines: power line towers and spans, wildfire detections, land use, elevation models and municipal boundaries. Sources and licences are listed in [`data/README.md`](data/README.md).
+Every chapter works on real data from Asturias and León (Spain): 112 incidents related to trees and power lines, municipal boundaries, the forest map, wildfire detections, roads and power lines, elevation models. The last part builds the database of the Pajares project on forests, storms and power lines: the 400 kV line at the Pajares pass and what we know about each of its spans. Sources and licences are listed in [`data/README.md`](data/README.md).
 
 ## Run the code
 
