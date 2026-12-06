@@ -2,129 +2,70 @@
 title: "Cómo trabajar con este libro"
 ---
 
-## Qué da este libro
+## Qué obtendremos y qué no
 
-Al final del libro sabemos hacer lo que hace un ingeniero geoespacial que trabaja con una base de datos:
+El libro tiene un solo objetivo: que después de leerlo podamos llegar a una empresa y trabajar solos con una base de datos espacial, sin que nadie nos lleve de la mano. Eso significa instalar PostgreSQL con PostGIS, traer a la base de datos información de CSV, shapefile, GeoPackage y raster, diseñar las tablas para la tarea, hacer preguntas a los datos en SQL y PostGIS, comprobar que podemos fiarnos de la respuesta, hacerlo rápido y de forma repetible, y entregar el resultado a QGIS, a un archivo, a Python y a los compañeros. Y saber explicar con palabras cualquier decisión propia, a un compañero o en una entrevista de trabajo.
 
-- diseñar las tablas para nuestra tarea y relacionarlas entre sí;
-- cargar en la base de datos información de CSV, GeoPackage, shapefile y raster;
-- hacer a los datos una pregunta en SQL: seleccionar filas, calcular totales por grupos, unir varias tablas;
-- hacer una pregunta espacial en PostGIS: qué está dentro de qué, qué está cerca de qué, cuántos metros y cuántas hectáreas;
-- entender por qué una consulta es lenta y acelerarla con un índice;
-- montar de nuevo toda la base de datos con un solo comando en cualquier ordenador;
-- pasar el resultado a otro sitio: a QGIS, a Python, a un archivo;
-- explicar con palabras cualquier decisión propia, a un compañero o en una entrevista de trabajo.
+La base la aprendemos con datos reales y grandes de Asturias: incidencias del 112, municipios, mapa forestal, focos de incendio, carreteras, líneas eléctricas, relieve. Cuando tenemos la base, construimos sobre ella la base de datos del proyecto Pajares: la línea de 400 kV de Puerto de Pajares y todo lo que sabemos de cada uno de sus vanos.
 
-Todo esto lo hacemos sobre una sola base de datos: la línea de 400 kV de Puerto de Pajares, sus 33 apoyos y 34 vanos, y las capas que la rodean.
+Conviene decir también desde el principio lo que no hay en el libro. No nos convierte en administradores de servidores: no tocamos la replicación, las bases de datos en la nube ni el ajuste fino del servidor. No incluye el cálculo de rutas sobre una red (pgRouting), la topología, la programación dentro de la base de datos (triggers, PL/pgSQL) ni la publicación de mapas en internet. Todo eso se apoya en la misma base y se aprende en el trabajo, cuando haga falta. El libro tampoco enseña lo que enseñan otros libros de la serie (Python, imágenes de satélite, estadística, LiDAR); donde hace falta ese conocimiento, nombramos el libro en el que se explica. Y no es un manual de referencia: de los cientos de funciones de PostGIS tomamos aquellas sin las que no se hace ningún trabajo, pero cada una la entendemos hasta el final.
 
-## Qué no da este libro
+## Qué hace falta saber antes
 
-El libro no te convierte en administrador de servidores: no tocamos la replicación, las bases de datos en la nube ni el ajuste del rendimiento del servidor. Tampoco entran el cálculo de rutas sobre una red (pgRouting), la topología ni la publicación de mapas en internet.
+Hay que manejar con soltura archivos y carpetas en tu ordenador, conocer QGIS a nivel de usuario (qué es una capa, una tabla de atributos, un sistema de coordenadas) y no tener miedo al inglés sencillo: los comandos, los nombres de las funciones, los botones de los programas y los mensajes del servidor estarán en inglés, y cada uno lo explicaremos. No hace falta saber de bases de datos, de SQL ni de programación.
 
-Tampoco enseña lo que enseñan otros libros de la serie: programación en Python, imágenes de satélite, estadística, LiDAR. Donde hace falta ese conocimiento, nombramos el libro en el que se explica.
+## Qué instalar
 
-Y no es un manual de referencia. De los cientos de funciones de PostGIS tomamos las que necesita nuestra base de datos, pero cada una la vemos hasta el final.
+Todos los programas son gratuitos y funcionan en Mac, Windows y Linux.
 
-## Qué hay que saber de antemano
-
-Bastan tres cosas.
-
-- Manejar con soltura archivos y carpetas en tu ordenador.
-- Conocer QGIS a nivel de usuario: qué es una capa, una tabla de atributos, un sistema de coordenadas.
-- Leer inglés sencillo. Los comandos, los nombres de las funciones y los mensajes de error del servidor están en inglés; cada uno lo traducimos y lo explicamos, pero habrá que verlos todos los días.
-
-No hace falta saber de bases de datos, de SQL ni de programación. A trabajar en el terminal también aprendemos desde el primer paso.
-
-## Qué hay que instalar
-
-Todos los programas son gratuitos.
-
-| Programa | Para qué |
+| Programa | Para qué lo usamos |
 |---|---|
-| PostgreSQL 18 con la extensión PostGIS 3.6 | el servidor de la base de datos y su parte espacial |
-| `psql` | el programa con el que hablamos con el servidor; se instala junto con PostgreSQL |
-| Terminal | la ventana donde ejecutamos los comandos |
-| VS Code | el editor donde escribimos y guardamos los archivos con el código |
-| QGIS | para ver en el mapa las capas de la base de datos |
+| PostgreSQL 18 con PostGIS 3.6 | el servidor de la base de datos y su parte espacial |
+| DBeaver Community | el programa de trabajo: aquí escribimos y ejecutamos SQL, vemos las tablas, las relaciones entre ellas y la geometría en el mapa |
+| QGIS | vemos en el mapa las capas de la base de datos y comprobamos el resultado |
+| `ogr2ogr` (del paquete GDAL) | trae archivos a la base de datos (CSV, shapefile, GeoPackage) con un mismo comando |
 
-Más adelante, en sus capítulos, harán falta Python, Docker y DuckDB. No hay que instalarlos de antemano.
+Terminal lo necesitaremos solo para dos cosas: traer un archivo a la base de datos y ejecutar el script que monta la base de datos entera. Todo lo demás ocurre en DBeaver. Así se trabaja también en las empresas: las consultas se escriben en un cliente como DBeaver o directamente en QGIS, los archivos se cargan con `ogr2ogr` y la línea de comandos vive en los scripts. Python y Docker harán falta hacia el final del libro; no hay que instalarlos de antemano. Cómo instalarlo todo en cada sistema lo veremos en la lección sobre el puesto de trabajo. El libro está comprobado con PostgreSQL 18 y PostGIS 3.6.
 
-Cómo instalarlo y comprobarlo todo se explica en la lección 1.2, por separado para Mac, Windows y Linux. Nosotros trabajamos en Mac; donde los otros sistemas son distintos, se dice en ese mismo punto de la lección. El libro está comprobado con PostgreSQL 18 y PostGIS 3.6.
+## Cómo es una lección
 
-## Cómo está organizada una lección
+Cada lección es un tema visto entero. Empezamos por dónde estamos ahora y qué nos falta, y miramos la tarea desde arriba: qué tarea es, para qué sirve en el trabajo y cómo se resuelve en general. Después, la lección avanza por partes. En cada parte primero entendemos cómo funciona la cosa, luego la hacemos con nuestras manos y miramos la respuesta real del servidor, y después acordamos en pocas palabras qué se deduce de ello. Al final de la lección reunimos lo que hemos aprendido, qué comandos hemos aprendido y qué conviene recordar para siempre.
 
-Cada lección desarrolla un tema y responde a una pregunta sobre nuestra base de datos. Los apartados van siempre en el mismo orden, para que en cualquier lección sea fácil encontrar lo que se busca.
+Después vienen unos apartados fijos. Técnicas que ahorran tiempo en el trabajo. Algo vivo sobre el tema de la lección. Los errores más frecuentes, con el texto del mensaje del servidor y cómo salir de ellos. Las palabras nuevas de la lección. Cómo repetir la lección con tus datos. Y tres preguntas para pensar y tres ejercicios: uno sobre el tema de la lección y dos de repaso de lo anterior; las respuestas están ocultas bajo un botón.
 
-| Apartado | Qué contiene |
-|---|---|
-| Dónde nos quedamos | qué hay ahora en la base de datos y qué sabemos hacer ya |
-| Qué vamos a hacer | la idea general: qué queremos conseguir y para qué |
-| Datos de la lección | qué tomamos, de dónde, cuántas filas, qué licencia |
-| Pasos | de uno en uno: el código, la explicación de cada palabra, la respuesta del servidor, qué significa |
-| Dato curioso | algo vivo sobre el tema de la lección |
-| Trucos de programador | técnicas que ahorran tiempo en el trabajo |
-| Términos nuevos | las palabras de la lección con una explicación breve |
-| Errores posibles | el mensaje del servidor, la causa, la solución |
-| Lo que ya sabemos hacer | lo que ya hacemos por nuestra cuenta y lo que se ha añadido a la base de datos |
-| Con tus datos | dónde poner tus archivos y qué debe salir |
-| Tres preguntas para pensar | sobre lo más importante de la lección; la respuesta está bajo un botón |
-| Tres ejercicios | uno sobre el tema de la lección y dos de repaso; las respuestas están bajo un botón |
-| Fuentes | todo lo que hemos usado, con enlaces |
+Cada lección se apoya en las anteriores y añade algo nuevo. Si hace falta algo de antes, lo recordamos en una frase, y cada palabra del código la explicamos allí donde aparece.
 
-La lección no se apoya en el recuerdo de las lecciones anteriores. Todo lo necesario para entenderla se explica en ella de nuevo: qué significa cada palabra del comando y para qué está ahí. Está hecho así a propósito. Repetir mientras se trabaja es precisamente la forma de recordar.
+## Cómo es el código
 
-## Cómo está organizado el código de la lección
+Antes de cada bloque de código se dice dónde escribirlo: en DBeaver, si es SQL; en Terminal, si es un comando para el ordenador. En el propio bloque está solo lo que escribimos, y se puede copiar entero. Al principio de la línea no hay signos como `%` o `$`: los pone el propio programa, y si los copiamos junto con el comando, Terminal responderá con un error incomprensible.
 
-En un bloque de código está solo lo que escribimos. Se puede copiar entero y pegar en Terminal o en `psql`. En los bloques no hay signos del indicador: el `%` al principio de la línea de Terminal o el `postgres=#` de `psql` los escribe el propio programa, y no hay que teclearlos. Si copiamos el `%` junto con el comando, Terminal responderá con un error incomprensible.
-
-Lo que responde el ordenador o el servidor se muestra debajo, en un bloque aparte, tras la palabra «Respuesta:». Ese bloque no se copia: lo comparamos con lo que vemos en nuestra pantalla. Cuando importa lo que aparece en pantalla junto con el indicador, el bloque lleva el rótulo «En pantalla:».
-
-Antes de cada bloque se dice dónde hay que escribirlo: en Terminal o en `psql`.
+La respuesta del servidor va debajo, en un bloque aparte, tras la palabra «Respuesta:». No se copia: se compara con la nuestra. Donde Windows o Linux se diferencian de Mac, sus variantes están en el mismo sitio, al lado.
 
 ## Cómo estudiar para que salga bien
 
-**Ejecutar cada comando nosotros mismos.** Una consulta leída se olvida; una consulta ejecutada se queda. Después de cada comando comparamos la respuesta del servidor con la que está impresa en la lección. Si coincide, seguimos. Si no coincide, ese es el punto más útil de la lección: hay que encontrar por qué.
+Lo principal es ejecutar cada comando nosotros mismos. Una consulta leída se olvida antes de la noche; una consulta ejecutada se queda. Después de cada comando comparamos nuestra respuesta con la de la lección. Si coincide, seguimos. Si no coincide, ese es el punto más útil de la lección: conviene pararse y buscar por qué. El servidor casi siempre dice de forma directa qué no le ha gustado y dónde; sus mensajes hay que leerlos hasta el final.
 
-**Leer los errores.** El servidor dice casi siempre de forma directa qué no le ha gustado y en qué línea. El apartado «Errores posibles» muestra los más frecuentes.
+El código de cada lección lo guardamos en un archivo `.sql` aparte, en la carpeta de trabajo. Dentro de un mes esos archivos serán un manual de referencia propio, y al final del libro se montará con ellos toda la base de datos.
 
-**Una lección, un archivo.** El código de cada lección lo guardamos en un archivo aparte, en nuestra carpeta. Cómo se hace se muestra en la lección 1.3. Dentro de un mes esos archivos serán un manual de referencia propio.
+Los ejercicios de repaso no conviene saltárselos: llevan unos minutos, y son justo ellos los que hacen pasar el conocimiento de «lo he leído» a «sé hacerlo». La respuesta es mejor abrirla después de haber pensado uno mismo. Y si tienes a mano datos propios (sondeos, estacas, apoyos, parcelas), merece la pena probarlos en cada lección: así el conocimiento se vuelve enseguida de trabajo.
 
-**No saltarse los ejercicios de repaso.** Dos ejercicios de cada tres vuelven a temas anteriores. Llevan unos minutos, y son justo ellos los que hacen pasar el conocimiento de «lo he leído» a «sé hacerlo».
+## Los archivos del libro
 
-**Primero pensar, después abrir la respuesta.** Las respuestas están ocultas bajo un botón precisamente para eso.
-
-**Probar con tus datos.** El apartado «Con tus datos» está en todas las lecciones. Sirve cualquier tabla tuya con objetos y coordenadas: sondeos, estacas, postes, parcelas.
-
-**Ir por orden.** Cada lección añade a la base de datos algo sobre lo que se apoya la siguiente.
-
-## Los archivos del libro y qué se puede hacer con ellos
-
-El libro, el código y los datos están en un repositorio abierto: https://github.com/ElviraGD-lab/field-to-code-spatial-sql
+El texto, el código y los datos están en un repositorio abierto: https://github.com/ElviraGD-lab/field-to-code-spatial-sql
 
 | Carpeta | Qué contiene | Licencia |
 |---|---|---|
 | `book/` | el texto de las lecciones en español y en inglés | CC BY 4.0 |
-| `code/` | el código de cada lección: `code/chNN/NN_MM_slug.sql`, el mismo que en la lección y en el mismo orden | Apache-2.0 |
-| `data/` | los archivos de datos pequeños que cargan las lecciones y `README.md`, la ficha de los datos | cada conjunto tiene la suya, indicada en la ficha |
+| `code/` | el código de cada lección, `code/chNN/NN_MM_slug.sql`, el mismo que en la lección | Apache-2.0 |
+| `data/` | archivos de datos pequeños y `README.md`, la ficha de los datos | cada conjunto tiene la suya |
 
-El texto se puede usar y adaptar citando a la autora. El código se puede llevar a proyectos propios, también a los de trabajo. Con los datos hay que tener más cuidado: cada conjunto tiene su fuente y su atribución, y todo ello está anotado en `data/README.md`. Por ejemplo, el archivo de los apoyos contiene información de OpenStreetMap y se distribuye con la licencia ODbL.
+El texto se puede usar y adaptar citando la autoría; el código se puede llevar a proyectos propios, también a los de trabajo. Con los datos hay que tener más cuidado: cada conjunto tiene su fuente y su atribución, y todo ello está anotado en `data/README.md`. Los datos del 112 Asturias, por ejemplo, solo se pueden usar con la atribución de la fuente y la fecha de extracción, y los datos de OpenStreetMap se distribuyen con la licencia ODbL. Los conjuntos grandes no están en el repositorio: los descargamos en la propia lección, de la fuente oficial.
 
-Los conjuntos grandes no están en el repositorio. En la ficha de los datos se dice de dónde obtener cada uno.
-
-El script de cada lección se ejecuta entero, de arriba abajo. El comando exacto para ejecutarlo en Mac, Windows y Linux está en la propia lección. Si la lección escribe su propio archivo, el script de `code/` es ese mismo archivo, línea por línea, así que el número de línea de un mensaje de error coincide con el de la lección.
-
-## Dónde avisar de los errores
+## Si encuentras un error
 
 Si hay un error en el texto o el código no funciona, escríbenos con un issue: https://github.com/ElviraGD-lab/field-to-code-spatial-sql/issues/new
 
-Para que podamos resolverlo rápido, indica:
-
-1. el enlace a la lección y el idioma en el que la lees;
-2. qué está mal: la frase, el número o la línea de código;
-3. cómo debería ser, si lo sabes;
-4. si el código no funciona: el comando exacto, el texto completo del error, tu sistema y las versiones de PostgreSQL y PostGIS. Las muestran las consultas `SELECT version();` y `SELECT postgis_full_version();`.
-
-Las correcciones las hacemos nosotros, a partir de estos mensajes: las versiones en español y en inglés salen de un mismo texto y deben seguir siendo iguales. Las preguntas sobre el contenido y las ideas también se pueden enviar así.
+Para resolverlo rápido necesitamos el enlace a la lección y el idioma en el que la lees; qué está mal exactamente (la frase, el número o la línea de código); y cómo debería ser, si lo sabes. Si el código no funciona, el comando exacto, el texto completo del error, tu sistema y las versiones de PostgreSQL y PostGIS: las muestran las consultas `SELECT version();` y `SELECT postgis_full_version();`. Las correcciones las hacemos nosotros, para que las versiones en español y en inglés sigan siendo iguales. Las preguntas sobre el contenido y las ideas también se pueden enviar así.
 
 ## Fuentes
 
@@ -132,3 +73,4 @@ Las correcciones las hacemos nosotros, a partir de estos mensajes: las versiones
 2. Ficha de los datos del libro: archivo `data/README.md` del repositorio.
 3. Licencias: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ ; Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0 ; Open Database Licence 1.0 — https://opendatacommons.org/licenses/odbl/1-0/
 4. PostgreSQL, versiones con soporte — https://www.postgresql.org/support/versioning/ ; PostGIS — https://postgis.net/ (comprobado el 01.12.2026).
+5. DBeaver Community — https://dbeaver.io/ ; GDAL, `ogr2ogr` — https://gdal.org/programs/ogr2ogr.html (comprobado el 06.12.2026).
