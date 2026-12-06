@@ -5,11 +5,11 @@ project:
   title: "From Field to Code: Spatial SQL from Scratch"
   subtitle: "Del campo al código: SQL espacial desde cero"
   description: >-
-    An open book that teaches PostgreSQL and PostGIS from scratch: what a
-    database is and how to install one, the SQL used every day in companies,
-    and spatial SQL with PostGIS, always on real data from Asturias and León
-    (Spain) and the Pajares project on forests, storms and power lines. Spanish and
-    English.
+    An open book that teaches SQL, PostgreSQL and PostGIS from scratch, the way
+    they are used in companies: loading real data, designing tables, asking
+    questions in SQL and spatial SQL, and building a complete spatial database.
+    Real open data from Asturias and León (Spain) and the Pajares project on
+    forests, storms and power lines. Spanish and English.
   keywords:
     - SQL
     - PostgreSQL
@@ -34,11 +34,6 @@ project:
         - title: "1. Dónde viven los datos"
           children:
             - file: es/ch01/01-01-how-a-database-works.md
-            - file: es/ch01/01-02-workplace.md
-            - file: es/ch01/01-03-first-database.md
-        - title: "2. Los apoyos en una tabla"
-          children:
-            - file: es/ch02/02-01-table-that-rejects-mistakes.md
     - title: English
       children:
         - file: en/index.md
@@ -47,11 +42,6 @@ project:
         - title: "1. Where the data live"
           children:
             - file: en/ch01/01-01-how-a-database-works.md
-            - file: en/ch01/01-02-workplace.md
-            - file: en/ch01/01-03-first-database.md
-        - title: "2. Towers in a table"
-          children:
-            - file: en/ch02/02-01-table-that-rejects-mistakes.md
 site:
   template: book-theme
   options:

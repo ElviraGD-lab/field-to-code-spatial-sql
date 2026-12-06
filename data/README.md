@@ -8,11 +8,27 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 
 | Dataset | Source | Licence and attribution | Downloaded | Chapters | Status |
 |---|---|---|---|---|---|
-| Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «PNOA cedido por © Instituto Geográfico Nacional» (CC BY 4.0); ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 2– | checked |
+| 112 Asturias incidents related to trees and power lines, by day, municipality (concejo), locality and type, 15 June 2012 – 19 November 2026 (32,847 rows, 35,461 incidents) | Servicio de Emergencias del Principado de Asturias (SEPA), extraction of 19 November 2026, released on request (access to public information) | reuse allowed with the attribution «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» and without distorting the meaning of the data: these are calls to 112 and incidents handled, not verified damage | 2026-11-24 | 1– | checked |
+| Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «PNOA cedido por © Instituto Geográfico Nacional» (CC BY 4.0); ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 9– | checked |
 
 ## Files in this folder
 
-### `towers.csv` — towers of the 400 kV line (lessons 1.1 and 2.2)
+### `sepa_112_trees_powerlines_2012_2026.csv` — 112 Asturias incidents (part I and later)
+
+32,847 rows and a header row; separator `;`; UTF-8 with a byte order mark; dates as `DD/MM/YYYY`. The file is kept exactly as SEPA delivered it (SHA-256 `4d9284d22c24471165e1af2bd80f72f6340c844b9fc2b10b5ff205e77c4f893f`): the lessons show how to load such a file as it is.
+
+| Column | Meaning |
+|---|---|
+| `Fecha` | day of the incidents, `DD/MM/YYYY` |
+| `Concejo` | municipality of Asturias (78) |
+| `Localidad` | locality as written by the 112 operator; often empty; not normalised |
+| `Tipo de incidencia` | one of five types: `Caída de árbol`, `Árbol o rama sobre vía o vehículo`, `Árbol o rama sobre tendido eléctrico`, `Caída de tendido eléctrico o poste`, `Falta de suministro eléctrico` |
+| `Número de incidencias` | number of incidents of that type on that day in that place |
+
+How to read it: these are calls to 112 and incidents handled, not verified damage. One incident can appear under more than one type. `Falta de suministro eléctrico` covers only the cases reported to 112, not all power cuts. No time of day, road or coordinates. Attribution in every product made with these data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.»
+
+
+### `towers.csv` — towers of the 400 kV line (part III)
 
 33 rows, one per tower; comma-separated, first row = column names; UTF-8.
 
@@ -27,8 +43,3 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | `anchor_candidate` | boolean | `true` if the tower may be an anchor (dead-end) tower, e.g. at a bend of the line |
 
 Prepared from the Pajares project file `powerline_reference_east400_towers.csv` (2026-10-17): 8 of its 28 columns, renamed (the source column `lines` is called `sections` here: it is one line in five sections). Licence of this file: **ODbL 1.0** (it contains information from OpenStreetMap). Attribution: © OpenStreetMap contributors; «PNOA cedido por © Instituto Geográfico Nacional»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».
-
-### `towers_bad.csv` — the same towers with one broken value (lesson 2.2)
-
-A copy of `towers.csv` made on purpose for one check in lesson 2.2: in line 8 (tower N07) the height `29.6` is replaced by `n/a`. Loading it must fail with an error that names line 8 and the column `height_m`. Do not use it for anything else. Same licence and attribution as `towers.csv`.
-
