@@ -9,7 +9,7 @@ project:
     they are used in companies: loading real data, designing tables, asking
     questions in SQL and spatial SQL, and building a complete spatial database.
     Real open data from Asturias and León (Spain) and the Pajares project on
-    forests, storms and power lines. Spanish and English.
+    forests, storms and power lines. Spanish, English and Russian.
   keywords:
     - SQL
     - PostgreSQL
@@ -42,6 +42,14 @@ project:
         - title: "1. Where the data live"
           children:
             - file: en/ch01/01-01-how-a-database-works.md
+    - title: Русский
+      children:
+        - file: ru/index.md
+        - file: ru/prologue.md
+        - file: ru/how-to-work.md
+        - title: "1. Где живут данные"
+          children:
+            - file: ru/ch01/01-01-how-a-database-works.md
 site:
   template: book-theme
   options:

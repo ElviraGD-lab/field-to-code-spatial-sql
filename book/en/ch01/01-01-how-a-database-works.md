@@ -1,5 +1,7 @@
 ---
 title: "Lesson 1.1. How a database works"
+site:
+  hide_footer_links: true
 ---
 
 Where in a database will one real number live – and how do we get to it?
