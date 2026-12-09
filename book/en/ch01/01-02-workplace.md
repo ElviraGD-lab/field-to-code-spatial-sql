@@ -1,5 +1,7 @@
 ---
 title: "Lesson 1.2. Our workplace"
+site:
+  hide_footer_links: true
 ---
 
 What do we install on the computer to work with a database the way companies do?
