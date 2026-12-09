@@ -1,7 +1,5 @@
 ---
 title: "Lesson 1.1. How a database works"
-site:
-  hide_footer_links: true
 ---
 
 Where in a database will one real number live – and how do we get to it?
@@ -54,12 +52,9 @@ So we need someone who will keep the data, understand them and answer questions.
 
 The server is a program. In PostgreSQL it is called `postgres`. It runs all the time and waits for questions. Only it opens its data files, and only it writes to them; we never touch these files – just as we do not go to the shelves of the archive. This is why the server can keep its promises: check every record, so that a word does not get into a number column; serve many people at the same time; prevent the data from being damaged.
 
-We, in turn, talk to the server through another program – a client. The client sends a question and shows the answer, and anything can be a client. DBeaver, in which engineers write SQL. QGIS, when it shows a layer from the database. A Python script. Or `psql` – a command-line client that is installed together with PostgreSQL. The conversation is always the same:
+We, in turn, talk to the server through another program – a client. The client sends a question and shows the answer, and anything can be a client. DBeaver, in which engineers write SQL. QGIS, when it shows a layer from the database. A Python script. Or `psql` – a command-line client that is installed together with PostgreSQL. The conversation is always the same: the client sends a question in SQL, and the server answers.
 
-```text
-client (DBeaver, QGIS, Python)  --- question --->  server (postgres)
-client                          <--- answer ----   server
-```
+![Fig. 1. One server and several clients: the clients ask questions in SQL and show the answers; the server stores the databases and answers.](../../images/ch01/01-01-a-server-clients.svg)
 
 The server and the clients can be on different computers: the server in the company's server room, the clients on the engineers' desks. We will have both on one laptop, but this does not change the conversation.
 
@@ -108,6 +103,12 @@ WHERE incident_date = '2018-10-28'
 It reads almost like a sentence: "choose (`SELECT`) the number of incidents from (`FROM`) the table `calls_112`, where (`WHERE`) the date is 28 October 2018, and (`AND`) the municipality is Lena, and the locality is Campomanes, and the type is fallen tree". `AND` requires a row to pass all four conditions at once. Text stands in single quotes – this is how the server tells the value `'Lena'` from the name of a column. We write the date as `'2018-10-28'`, year-month-day: this is the convention in SQL, and any server will understand it. The semicolon at the end is like the full stop of a sentence: the command is finished.
 
 We put the query next to the address. `FROM` named the table, `WHERE` the row, `SELECT` the column. And where are the server, the database and the schema? We choose the server and the database once, when we connect, and the server fills in the schema itself: as we did not name it, it is `public`.
+
+What happens when the client sends this query? It travels a path of five steps:
+
+![Fig. 2. The path of one query: from the client to the server and back.](../../images/ch01/01-01-b-query-path.svg)
+
+The client takes the text of the query and sends it to the server – to the address and port we gave when we connected. The server runs the query in the database we connected to and returns the answer: a small table or an error message. The client shows the answer. Every question we ask the database, simple or complex, travels this path.
 
 The server also answers with a table – of one column and one row:
 
