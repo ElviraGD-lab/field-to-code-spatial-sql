@@ -52,12 +52,9 @@ Así que hace falta alguien que guarde los datos, los entienda y responda a las 
 
 El servidor es un programa. En PostgreSQL se llama `postgres`. Está siempre en marcha y espera preguntas. Sus archivos de datos solo los abre él y solo él escribe en ellos; nosotros no tocamos nunca esos archivos, igual que no vamos a las estanterías del archivo. Precisamente por eso el servidor puede cumplir sus promesas: comprobar cada registro, para que no entre una palabra en una columna de números; atender a mucha gente a la vez; no dejar que se estropeen los datos.
 
-Nosotros hablamos con el servidor a través de otro programa: el cliente. El cliente envía la pregunta y muestra la respuesta, y el cliente puede ser cualquier cosa. DBeaver, donde los ingenieros escriben SQL. QGIS, cuando muestra una capa de la base de datos. Un script en Python. O `psql`, un cliente para la línea de comandos que se instala junto con PostgreSQL. La conversación es siempre la misma:
+Nosotros hablamos con el servidor a través de otro programa: el cliente. El cliente envía la pregunta y muestra la respuesta, y el cliente puede ser cualquier cosa. DBeaver, donde los ingenieros escriben SQL. QGIS, cuando muestra una capa de la base de datos. Un script en Python. O `psql`, un cliente para la línea de comandos que se instala junto con PostgreSQL. La conversación es siempre la misma: el cliente envía una pregunta en SQL y el servidor responde.
 
-```text
-client (DBeaver, QGIS, Python)  --- question --->  server (postgres)
-client                          <--- answer ----   server
-```
+![Fig. 1. Un servidor y varios clientes: los clientes hacen preguntas en SQL y muestran las respuestas; el servidor guarda las bases de datos y responde.](../../images/ch01/01-01-a-server-clients.svg)
 
 El servidor y los clientes pueden estar en ordenadores distintos: el servidor, en la sala de servidores de la empresa; los clientes, en las mesas de los ingenieros. En nuestro caso los dos estarán en el mismo portátil, pero la conversación no cambia por eso.
 
@@ -106,6 +103,12 @@ WHERE incident_date = '2018-10-28'
 Se lee casi como una frase: «selecciona (`SELECT`) el número de incidencias de (`FROM`) la tabla `calls_112` donde (`WHERE`) la fecha es el 28 de octubre de 2018, y (`AND`) el municipio es Lena, y la localidad es Campomanes, y el tipo es Caída de árbol». `AND` exige que la fila cumpla las cuatro condiciones a la vez. El texto va entre comillas simples: así distingue el servidor el valor `'Lena'` del nombre de una columna. La fecha la escribimos como `'2018-10-28'`, año-mes-día: en SQL es lo habitual, y así la entiende cualquier servidor. El punto y coma del final es como el punto de una frase: el comando ha terminado.
 
 Ponemos la consulta junto a la dirección. `FROM` ha nombrado la tabla; `WHERE`, la fila, y `SELECT`, la columna. ¿Y dónde están el servidor, la base de datos y el esquema? El servidor y la base de datos los elegimos una vez, al conectarnos, y el esquema lo pone el servidor por su cuenta: como no lo hemos nombrado, es `public`.
+
+¿Qué pasa cuando el cliente envía esta consulta? Recorre un camino de cinco pasos:
+
+![Fig. 2. El camino de una consulta: del cliente al servidor y de vuelta.](../../images/ch01/01-01-b-query-path.svg)
+
+El cliente toma el texto de la consulta y lo envía al servidor, a la dirección y el puerto que indicamos al conectarnos. El servidor ejecuta la consulta en la base de datos a la que nos hemos conectado y devuelve la respuesta: una tabla pequeña o un mensaje de error. El cliente muestra la respuesta. Cada pregunta que hacemos a la base de datos, sencilla o complicada, recorre este camino.
 
 El servidor también responderá con una tabla, de una columna y una fila:
 
