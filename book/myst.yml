@@ -52,6 +52,7 @@ project:
         - title: "1. Где живут данные"
           children:
             - file: ru/ch01/01-01-how-a-database-works.md
+            - file: ru/ch01/01-02-workplace.md
 site:
   template: book-theme
   options:
