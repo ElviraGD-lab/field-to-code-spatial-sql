@@ -30,29 +30,23 @@ project:
       children:
         - file: es/index.md
         - file: es/prologue.md
-        - file: es/how-to-work.md
         - title: "1. Dónde viven los datos"
           children:
             - file: es/ch01/01-01-how-a-database-works.md
-            - file: es/ch01/01-02-workplace.md
     - title: English
       children:
         - file: en/index.md
         - file: en/prologue.md
-        - file: en/how-to-work.md
         - title: "1. Where the data live"
           children:
             - file: en/ch01/01-01-how-a-database-works.md
-            - file: en/ch01/01-02-workplace.md
     - title: Русский
       children:
         - file: ru/index.md
         - file: ru/prologue.md
-        - file: ru/how-to-work.md
         - title: "1. Где живут данные"
           children:
             - file: ru/ch01/01-01-how-a-database-works.md
-            - file: ru/ch01/01-02-workplace.md
 site:
   template: book-theme
   options:
