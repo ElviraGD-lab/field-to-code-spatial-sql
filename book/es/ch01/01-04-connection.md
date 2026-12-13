@@ -1,5 +1,7 @@
 ---
 title: "Lección 1.4. La conexión y la primera nota"
+site:
+  hide_footer_links: true
 ---
 
 En la lección 1.2 instalamos el servidor PostgreSQL: funciona en segundo plano y espera preguntas en la puerta 5432. En la lección 1.3 vimos la ventana de DBeaver, nuestro cliente. De momento, no saben nada el uno del otro. Hoy los presentamos: creamos en DBeaver una conexión con el servidor, miramos dentro del servidor y le enviamos las primeras notas en SQL.

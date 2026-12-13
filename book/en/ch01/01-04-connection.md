@@ -1,5 +1,7 @@
 ---
 title: "Lesson 1.4. The connection and the first note"
+site:
+  hide_footer_links: true
 ---
 
 In lesson 1.2 we installed the PostgreSQL server: it runs in the background and waits for questions at door 5432. In lesson 1.3 we took apart the window of DBeaver, our client. So far the two know nothing about each other. Today we introduce them: we create a connection to the server in DBeaver, look inside the server and send it our first notes in SQL.

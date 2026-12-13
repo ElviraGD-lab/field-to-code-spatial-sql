@@ -53,6 +53,9 @@ project:
         - title: "1. Где живут данные"
           children:
             - file: ru/ch01/01-01-how-a-database-works.md
+            - file: ru/ch01/01-02-server.md
+            - file: ru/ch01/01-03-dbeaver-window.md
+            - file: ru/ch01/01-04-connection.md
 site:
   template: book-theme
   options:

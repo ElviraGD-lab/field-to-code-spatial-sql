@@ -1,7 +1,5 @@
 ---
 title: "Lesson 1.1. What a database is"
-site:
-  hide_footer_links: true
 ---
 
 In this lesson we install nothing. All we need is a browser. We will understand one thing: what a database is and how we talk to it. Everything else in the book will grow out of this picture.
