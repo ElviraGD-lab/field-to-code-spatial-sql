@@ -33,6 +33,9 @@ project:
         - title: "1. Dónde viven los datos"
           children:
             - file: es/ch01/01-01-how-a-database-works.md
+            - file: es/ch01/01-02-server.md
+            - file: es/ch01/01-03-dbeaver-window.md
+            - file: es/ch01/01-04-connection.md
     - title: English
       children:
         - file: en/index.md
@@ -40,6 +43,9 @@ project:
         - title: "1. Where the data live"
           children:
             - file: en/ch01/01-01-how-a-database-works.md
+            - file: en/ch01/01-02-server.md
+            - file: en/ch01/01-03-dbeaver-window.md
+            - file: en/ch01/01-04-connection.md
     - title: Русский
       children:
         - file: ru/index.md
