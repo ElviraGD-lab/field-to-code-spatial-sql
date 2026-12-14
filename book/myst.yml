@@ -66,6 +66,11 @@ project:
             - file: ru/ch01/01-02-server.md
             - file: ru/ch01/01-03-dbeaver-window.md
             - file: ru/ch01/01-04-connection.md
+            - file: ru/ch01/01-05-our-database.md
+        - title: "2. Первые данные в базе"
+          children:
+            - file: ru/ch02/02-01-file-into-database.md
+            - file: ru/ch02/02-02-first-questions.md
 site:
   template: book-theme
   options:

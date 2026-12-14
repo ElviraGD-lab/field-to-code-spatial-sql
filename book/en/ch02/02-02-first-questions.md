@@ -1,5 +1,7 @@
 ---
 title: "Lesson 2.2. First questions"
+site:
+  hide_footer_links: true
 ---
 
 In lesson 2.1 the table of 112 calls came into the database in full. Now we learn to ask it questions. For this a `SELECT` note has several parts, and each has its own job:

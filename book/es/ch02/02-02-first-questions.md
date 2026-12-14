@@ -1,5 +1,7 @@
 ---
 title: "Lección 2.2. Primeras preguntas"
+site:
+  hide_footer_links: true
 ---
 
 En la lección 2.1, la tabla de llamadas al 112 llegó entera a la base de datos. Ahora aprendemos a hacerle preguntas. Para eso, la nota `SELECT` tiene varias partes, y cada una se encarga de lo suyo:
