@@ -36,9 +36,9 @@ Aparecerán tres líneas. Es Campumanes, en el municipio de Lena; en los datos s
 
 En la segunda línea: ese día cayeron árboles en Campumanes, y hay registradas 2 incidencias. Este número será nuestro ejemplo durante toda la lección.
 
-Lo hemos encontrado en un segundo, porque sabíamos qué buscar. Pero ahora imaginemos una pregunta más difícil: ¿qué día, en todos estos años, hubo más incidencias? Para eso hay que recorrer las 32 847 filas, sumar los números por días y comparar los días entre sí. A simple vista es imposible.
+Lo hemos encontrado en un segundo, porque sabíamos qué buscar. Pero ahora imaginemos una pregunta más difícil: ¿qué día, en todos estos años, hubo más incidencias? Para eso hay que recorrer las 32 847 filas, sumar los números por días y comparar los días entre sí. A simple vista es imposible [3].
 
-Y no es el único problema del archivo. El archivo no comprueba nada: en la columna de un número se puede escribir una palabra, y en una fecha, un 31 de febrero, y no dirá nada. El archivo no entiende nada: para él, `28/10/2018` son solo ocho cifras y dos barras; no sabe que es una fecha. Y si dos personas trabajan con el archivo, al cabo de un mes cada una tiene su copia, y nadie sabe cuál es la correcta.
+Y no es el único problema del archivo. El archivo no comprueba nada: en la columna de un número se puede escribir una palabra, y en una fecha, un 31 de febrero, y no dirá nada. El archivo no entiende nada: para él, `28/10/2018` son solo ocho cifras y dos barras; no sabe que es una fecha. Y si dos personas trabajan con el archivo, al cabo de un mes cada una tiene su copia, y nadie sabe cuál es la correcta [4].
 
 Necesitamos a alguien que guarde los datos, los vigile y responda a las preguntas.
 
@@ -56,7 +56,7 @@ Los archivos de la base de datos no los abrimos nunca nosotros mismos, igual que
 
 ## La ventanilla del archivero: el cliente
 
-Para escribir la nota y leer la respuesta hace falta otro programa más. Se llama cliente. El cliente no guarda nada: es solo una ventanilla al servidor.
+Para escribir la nota y leer la respuesta hace falta otro programa más. Se llama cliente. El cliente no guarda nada: es solo una ventanilla al servidor [2].
 
 Hay muchos clientes, y todos hablan con el servidor de la misma manera, en SQL:
 
@@ -71,7 +71,7 @@ En una empresa, el servidor suele estar en un ordenador aparte, y los clientes, 
 
 ## Una nota en SQL
 
-Esta es la nota que devolverá nuestro número, los 2 árboles caídos en Campumanes el 28 de octubre de 2018:
+Esta es la nota que devolverá nuestro número, las 2 incidencias «Caída de árbol» en Campumanes el 28 de octubre de 2018:
 
 ```sql
 SELECT incidents
@@ -132,7 +132,7 @@ Miramos cuántos valores hacen falta para nuestra fila:
 | la fecha, Lena y CAMPOMANES | 3 |
 | la fecha, Lena, CAMPOMANES y el tipo «Caída de árbol» | 1 |
 
-Solo los cuatro valores juntos señalan una única fila. Por eso nuestra nota tiene cuatro condiciones. Recordémoslo: la pregunta «por qué reconocemos una fila» es una de las principales en la organización de cualquier base de datos, y volveremos a ella.
+Solo los cuatro valores juntos señalan una única fila. Por eso nuestra nota tiene cuatro condiciones. Recordémoslo: la pregunta «¿qué identifica a una fila?» es una de las principales en la organización de cualquier base de datos, y volveremos a ella.
 
 ## Lo que hemos entendido
 
@@ -150,7 +150,7 @@ Y la costumbre principal de un ingeniero con experiencia: antes de cambiar o bor
 
 ## Dato curioso
 
-PostgreSQL nació de un proyecto universitario. El sistema POSTGRES se empezó a construir en 1986 en la Universidad de California en Berkeley, bajo la dirección del profesor Michael Stonebraker. Entonces no tenía el lenguaje SQL. Lo añadieron en 1994 dos estudiantes de doctorado, Andrew Yu y Jolly Chen. De ahí viene el nombre actual: Postgres más SQL.
+PostgreSQL nació de un proyecto universitario. El sistema POSTGRES se empezó a construir en 1986 en la Universidad de California en Berkeley, bajo la dirección del profesor Michael Stonebraker. Entonces no tenía el lenguaje SQL. Lo añadieron en 1994 Andrew Yu y Jolly Chen. De ahí viene el nombre actual: Postgres más SQL.
 
 Y entre los primeros usos de POSTGRES, la documentación nombra varios sistemas de información geográfica. Los datos geográficos y esta base de datos se conocen desde el principio [1].
 

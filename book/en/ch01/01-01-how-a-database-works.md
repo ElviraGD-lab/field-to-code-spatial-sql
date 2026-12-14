@@ -36,9 +36,9 @@ Three lines are found. This is Campumanes in the municipality of Lena; in the da
 
 In the second line: on that day trees fell in Campumanes, and 2 incidents were recorded. This number will be our example for the whole lesson.
 
-We found it in a second, because we knew what to look for. Now imagine a harder question: on which day, over all the years, were there the most incidents? For this we need to go through all 32,847 lines, add up the numbers by day and compare the days with each other. By eye this is impossible.
+We found it in a second, because we knew what to look for. Now imagine a harder question: on which day, over all the years, were there the most incidents? For this we need to go through all 32,847 lines, add up the numbers by day and compare the days with each other. By eye this is impossible [3].
 
-And this is not the file's only trouble. The file checks nothing: we can write a word into the number column, or 31 February into the date, and it says nothing. The file understands nothing: for it `28/10/2018` is just eight digits and two slashes; it does not know that this is a date. And if two people work with the file, a month later each has their own copy, and nobody can say which one is right.
+And this is not the file's only trouble. The file checks nothing: we can write a word into the number column, or 31 February into the date, and it says nothing. The file understands nothing: for it `28/10/2018` is just eight digits and two slashes; it does not know that this is a date. And if two people work with the file, a month later each has their own copy, and nobody can say which one is right [4].
 
 We need someone who will keep the data, look after them and answer questions.
 
@@ -56,7 +56,7 @@ We never open the database files ourselves, just as we do not go to the shelves 
 
 ## A window to the archivist: the client
 
-To write the note and read the answer, we need one more program. It is called a client. The client itself stores nothing; it is just a window to the server.
+To write the note and read the answer, we need one more program. It is called a client. The client itself stores nothing; it is just a window to the server [2].
 
 There can be many clients, and they all talk to the server in the same way – in SQL:
 
@@ -71,7 +71,7 @@ In a company the server usually stands on a separate computer, and the clients o
 
 ## A note in SQL
 
-Here is the note that returns our number – 2 fallen trees in Campumanes on 28 October 2018:
+Here is the note that returns our number – the 2 "Caída de árbol" incidents in Campumanes on 28 October 2018:
 
 ```sql
 SELECT incidents
@@ -150,7 +150,7 @@ And the main habit of an experienced engineer: before changing or deleting anyth
 
 ## Worth knowing
 
-PostgreSQL grew out of a university project. Work on the POSTGRES system began in 1986 at the University of California at Berkeley, led by Professor Michael Stonebraker. It had no SQL language then. Two graduate students, Andrew Yu and Jolly Chen, added it in 1994. This is where today's name comes from: Postgres plus SQL.
+PostgreSQL grew out of a university project. Work on the POSTGRES system began in 1986 at the University of California at Berkeley, led by Professor Michael Stonebraker. It had no SQL language then. Andrew Yu and Jolly Chen added it in 1994. This is where today's name comes from: Postgres plus SQL.
 
 And among the first uses of POSTGRES the documentation names several geographic information systems. Geodata and this database have known each other from the very beginning [1].
 

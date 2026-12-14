@@ -2,7 +2,7 @@
 title: "Lección 1.2. Instalamos el servidor"
 ---
 
-En la lección 1.1 vimos que una base de datos es un archivo con un archivero. El archivero es el servidor PostgreSQL: guarda los datos y responde a las notas escritas en SQL. Hasta ahora era solo una imagen. Hoy instalamos al archivero en nuestro ordenador.
+En la lección 1.1 vimos que una base de datos es una sala de archivo con un archivero. El archivero es el servidor PostgreSQL: guarda los datos y responde a las notas escritas en SQL. Hasta ahora era solo una imagen. Hoy instalamos al archivero en nuestro ordenador.
 
 La lección tiene una sola idea: el servidor es un programa sin la ventana de siempre. Funciona en segundo plano y espera preguntas. Vamos a instalarlo, ponerlo en marcha y aprender a ver que de verdad funciona.
 
@@ -37,9 +37,9 @@ En Mac, lo más sencillo es instalar Postgres\.app. Es una aplicación normal qu
 https://postgresapp.com/downloads.html
 ```
 
-Arriba de la página está la versión nueva, Postgres\.app 3.0 con PostgreSQL 19. Esa no la cogemos. Más abajo buscamos la línea **v2.9.7, PostgreSQL 18** y descargamos el archivo `Postgres-2.9.7-18.dmg`, de unos 123 MB. Dentro vienen PostgreSQL 18.7 y PostGIS 3.6.3.
+Arriba de la página está la versión nueva, Postgres\.app 3.0 con PostgreSQL 19. Esa no la cogemos. Más abajo buscamos la línea **v2.9.7, PostgreSQL 18** y descargamos el archivo `Postgres-2.9.7-18.dmg`, de unos 123 MB. Dentro vienen PostgreSQL 18.7 y PostGIS 3.6.3 [1].
 
-**2. Lo pasamos a Applications.** Abrimos el archivo `.dmg` descargado. En la ventana vemos el icono del elefante de Postgres\.app y la carpeta Applications. Arrastramos el elefante a la carpeta. Así la aplicación queda donde viven todos los programas del Mac y se abre desde allí.
+**2. Lo pasamos a Applications.** Abrimos el archivo `.dmg` descargado. En la ventana vemos el icono del elefante de Postgres\.app y la carpeta Applications. Arrastramos el elefante a la carpeta. Así la aplicación queda donde viven todos los programas del Mac y se abre desde allí [5].
 
 **3. Lo abrimos y pulsamos Initialize.** Abrimos Postgres\.app desde la carpeta Applications. La primera vez nos ofrecerá el botón **Initialize**. Lo pulsamos.
 
@@ -67,20 +67,20 @@ En Mac no hace falta contraseña: Postgres\.app deja entrar sin contraseña a lo
 
 ## En Windows: el instalador de EDB
 
-En Windows, el servidor se instala con el instalador oficial de la empresa EDB.
+En Windows, el servidor se instala con el instalador oficial de la empresa EDB [5]. Describimos este camino según la documentación: no lo hemos recorrido en nuestro ordenador.
 
 1. Abrimos la página `https://www.enterprisedb.com/downloads/postgres-postgresql-downloads` y descargamos PostgreSQL 18 para Windows x86-64.
 2. Ejecutamos el instalador. En la ventana **Select Components** lo dejamos todo como está: ya vienen marcados el servidor y Stack Builder, un asistente para instalar complementos.
 3. En la ventana **Password** inventamos una contraseña para el usuario `postgres` y **la apuntamos**. `postgres` es el usuario principal del servidor, el que lo puede hacer todo. En Windows, sin esta contraseña DBeaver no se conectará al servidor.
 4. El puerto lo dejamos en `5432`, y el idioma (locale), por defecto.
 5. En la última ventana dejamos marcada la casilla para abrir **Stack Builder** y pulsamos **Finish**.
-6. En Stack Builder elegimos en la lista nuestro servidor PostgreSQL 18, abrimos el apartado **Spatial Extensions**, marcamos PostGIS para PostgreSQL 18 y seguimos la instalación hasta el final. Así los archivos de PostGIS quedan junto al servidor.
+6. En Stack Builder elegimos en la lista nuestro servidor PostgreSQL 18, abrimos el apartado **Spatial Extensions**, marcamos PostGIS para PostgreSQL 18 y seguimos la instalación hasta el final. Así los archivos de PostGIS quedan junto al servidor [3].
 
 En Windows, el servidor funciona como un servicio del sistema: arranca solo al encender el ordenador y no tiene una ventana aparte que haga de interruptor.
 
 ## En Linux (Ubuntu, Debian)
 
-En Linux, el servidor se instala desde el repositorio oficial de paquetes de PostgreSQL. Todos los comandos los ejecutamos en Terminal.
+En Linux, el servidor se instala desde el repositorio oficial de paquetes de PostgreSQL [2]. Este camino también lo describimos según la documentación, sin probarlo en nuestro ordenador. Todos los comandos los ejecutamos en Terminal.
 
 Primero añadimos ese repositorio:
 
@@ -141,7 +141,7 @@ En la carpeta de datos del servidor (`var-18`) no entramos ni tocamos nada. Todo
 
 ## Dato curioso
 
-El símbolo de PostgreSQL es un elefante, y tiene nombre: Slonik [4]. La idea nació en la correspondencia entre los desarrolladores: alguien propuso un animal para el logotipo y preguntó qué tal un elefante. Otro se acordó de la novela de Agatha Christie *Los elefantes pueden recordar*. Un elefante que no olvida nada es un buen símbolo para un programa que guarda datos durante años.
+El símbolo de PostgreSQL es un elefante, y tiene nombre: Slonik [4]. La idea nació en la correspondencia entre los desarrolladores: uno de ellos propuso un animal para el logotipo, preguntó qué tal un elefante y en el mismo mensaje recordó la novela de Agatha Christie *Los elefantes pueden recordar*. Un elefante que no olvida nada es un buen símbolo para un programa que guarda datos durante años.
 
 Por eso Postgres\.app también nos recibe con un elefante.
 

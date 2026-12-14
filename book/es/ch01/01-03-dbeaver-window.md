@@ -81,9 +81,9 @@ La mejor manera de entender cómo funciona un programa es con las manos. Pulsamo
 
 Pulsamos el **velocímetro** (Dashboard). DBeaver responde con una ventana:
 
-![Fig. 2. Dashboard sin conexión: «Cannot open dashboard — no database connection selected».](../../images/ch01/01-03-02-dashboard-no-connection.png)
+![Fig. 2. Dashboard sin conexión: «Cannot open dashboard - no database connection selected.».](../../images/ch01/01-03-02-dashboard-no-connection.png)
 
-«Cannot open dashboard — no database connection selected» significa «no puedo abrir el panel: no hay ninguna conexión seleccionada». No es una avería, sino una respuesta honesta: los gráficos necesitan un servidor, y todavía no hay conexión. Pulsamos **OK**.
+«Cannot open dashboard - no database connection selected.» significa «no puedo abrir el panel: no hay ninguna conexión seleccionada». No es una avería, sino una respuesta honesta: los gráficos necesitan un servidor, y todavía no hay conexión. Pulsamos **OK**.
 
 Pulsamos los **cubos** (Database Tasks). En la ventana aparece un panel nuevo:
 
@@ -127,7 +127,7 @@ Qué hemos hecho: mientras escribimos, DBeaver ya no saca por su cuenta la lista
 
 ## Lo que hemos entendido
 
-DBeaver es un cliente: solo guarda las conexiones y nuestras notas, y los datos viven en el servidor. La ventana de DBeaver está formada por partes. Arriba, la barra de herramientas **Toolbar**. A la izquierda, **Connections** (la lista de conexiones, con la pestaña vecina **Projects**) y **Files** (las carpetas del proyecto, de las que la principal es **Scripts**). En el centro, la zona de trabajo, donde se abrirá el editor de notas. Abajo, la barra de estado. Muchos botones están apagados mientras no hay conexión. Los paneles que sobran se cierran con la cruz, los que necesitamos se recuperan desde el menú **Window**, y **Window → Reset Perspective** devuelve la ventana a su aspecto inicial.
+DBeaver es un cliente: solo guarda las conexiones y nuestras notas, y los datos viven en el servidor. La ventana de DBeaver está formada por partes. Arriba, la barra de herramientas **Toolbar**. A la izquierda, **Connections** (la lista de conexiones, con la pestaña vecina **Projects**) y **Files** (las carpetas del proyecto, de las que la principal es **Scripts**). En el centro, la zona de trabajo, donde se abrirá el editor de notas. Abajo, la barra de estado. Los botones de conexión están apagados mientras no hay conexión. Los paneles que sobran se cierran con la cruz, los que necesitamos se recuperan desde el menú **Window**, y **Window → Reset Perspective** devuelve la ventana a su aspecto inicial.
 
 ## Trucos de programador
 
@@ -139,7 +139,7 @@ Conviene aprenderse las combinaciones de teclas que DBeaver muestra en la zona d
 
 ## Dato curioso
 
-DBeaver empezó en 2010 como el proyecto personal de un programador, Serge Rider, que después fundó la empresa DBeaver. Entonces estaba de moda poner a los proyectos nombres de animales, y en el nombre apareció un castor [3]. Así que en nuestro puesto de trabajo viven dos animales: el elefante de PostgreSQL guarda y recuerda, y el castor de DBeaver construye.
+DBeaver empezó en 2010 como el proyecto personal de un programador que después sería director técnico de la empresa DBeaver. Entonces estaba de moda poner a los proyectos nombres de animales, y en el nombre apareció un castor [3]. Así que en nuestro puesto de trabajo viven dos animales: el elefante de PostgreSQL guarda y recuerda, y el castor de DBeaver construye.
 
 ## Errores posibles
 
@@ -155,10 +155,10 @@ DBeaver empezó en 2010 como el proyecto personal de un programador, Serge Rider
 DBeaver guarda las conexiones (cómo encontrar el servidor) y nuestros archivos con notas. Los datos los guarda el servidor PostgreSQL. Si cerramos DBeaver, los datos siguen en el servidor.
 :::
 
-**2. ¿Por qué ahora casi todos los botones de la barra de herramientas están apagados?**
+**2. ¿Por qué ahora los botones de conexión y el candado de la barra de herramientas están apagados?**
 
 :::{dropdown} Respuesta
-Trabajan con una conexión: conectarse, abrir el editor, mostrar la carga del servidor. Todavía no hay conexión, así que no tienen con qué trabajar. Está activo el botón New Database Connection, justo aquel con el que empieza todo.
+Necesitan una conexión: conectarse, reconectarse, desconectarse, hacer la conexión de solo lectura. Todavía no hay conexión, así que no tienen con qué trabajar. Está activo el botón New Database Connection, justo aquel con el que empieza todo.
 :::
 
 **3. ¿Dónde guardará DBeaver nuestros archivos con notas?**

@@ -8,7 +8,7 @@ Este libro enseña bases de datos a quien nunca ha trabajado con ellas, tal como
 
 Trabajamos como en una empresa: el SQL en DBeaver, los mapas en QGIS; los archivos se cargan con DBeaver y con `ogr2ogr`.
 
-El código de cada lección se puede copiar y ejecutar tal cual.
+El código de las lecciones, a partir de la 1.4, se puede copiar y ejecutar tal cual.
 
 
 *Libro en elaboración. Las lecciones se publican a medida que se escriben.*

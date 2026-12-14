@@ -81,9 +81,9 @@ The best way to understand a program is by hand. We click two buttons on the too
 
 We click the **speedometer** (Dashboard). DBeaver answers with a window:
 
-![Fig. 2. Dashboard without a connection: "Cannot open dashboard — no database connection selected".](../../images/ch01/01-03-02-dashboard-no-connection.png)
+![Fig. 2. Dashboard without a connection: "Cannot open dashboard - no database connection selected.".](../../images/ch01/01-03-02-dashboard-no-connection.png)
 
-"Cannot open dashboard — no database connection selected" means the panel cannot open because no connection is selected. This is not a fault but an honest answer: the charts need a server, and there is no connection yet. We click **OK**.
+"Cannot open dashboard - no database connection selected." means the panel cannot open because no connection is selected. This is not a fault but an honest answer: the charts need a server, and there is no connection yet. We click **OK**.
 
 We click the **blocks** (Database Tasks). A new panel appears in the window:
 
@@ -127,7 +127,7 @@ What we did: DBeaver no longer pops up a list of suggestions by itself while we 
 
 ## What we understood
 
-DBeaver is a client: it stores only connections and our notes, and the data live on the server. The DBeaver window is made of parts. At the top is the **Toolbar**. On the left are **Connections** (the list of connections, with the **Projects** tab next to it) and **Files** (the project folders, the main one being **Scripts**). In the middle is the work area, where the note editor will open. At the bottom is the status bar. Many buttons are pale while there is no connection. Extra panels are closed with their cross, needed ones come back through the **Window** menu, and **Window → Reset Perspective** returns the window to how it first looked.
+DBeaver is a client: it stores only connections and our notes, and the data live on the server. The DBeaver window is made of parts. At the top is the **Toolbar**. On the left are **Connections** (the list of connections, with the **Projects** tab next to it) and **Files** (the project folders, the main one being **Scripts**). In the middle is the work area, where the note editor will open. At the bottom is the status bar. The connection buttons are pale while there is no connection. Extra panels are closed with their cross, needed ones come back through the **Window** menu, and **Window → Reset Perspective** returns the window to how it first looked.
 
 ## Programmer's tricks
 
@@ -139,7 +139,7 @@ The keyboard shortcuts DBeaver shows in the empty work area are worth learning. 
 
 ## Worth knowing
 
-DBeaver started in 2010 as the personal project of one programmer, Serge Rider, who later founded the company DBeaver. At the time it was fashionable to name projects after animals, and so a beaver appeared in the name [3]. So two animals live at our workplace: the PostgreSQL elephant keeps and remembers, and the DBeaver beaver builds.
+DBeaver started in 2010 as the personal project of one programmer, who later became chief technology officer of the company DBeaver. At the time it was fashionable to name projects after animals, and so a beaver appeared in the name [3]. So two animals live at our workplace: the PostgreSQL elephant keeps and remembers, and the DBeaver beaver builds.
 
 ## Possible errors
 
@@ -155,10 +155,10 @@ DBeaver started in 2010 as the personal project of one programmer, Serge Rider, 
 DBeaver stores connections (how to find the server) and the files with our notes. The PostgreSQL server stores the data themselves. If we close DBeaver, the data stay on the server.
 :::
 
-**2. Why are almost all the buttons on the toolbar pale right now?**
+**2. Why are the connection buttons and the padlock on the toolbar pale right now?**
 
 :::{dropdown} Answer
-They work with a connection: connecting, opening the editor, showing the load on the server. There is no connection yet, so they have nothing to work with. The New Database Connection button is active, and it is exactly where everything starts.
+They need a connection: connect, reconnect, disconnect, make the connection read-only. There is no connection yet, so they have nothing to work with. The New Database Connection button is active, and it is exactly where everything starts.
 :::
 
 **3. Where will DBeaver keep the files with our notes?**

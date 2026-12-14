@@ -36,6 +36,11 @@ project:
             - file: es/ch01/01-02-server.md
             - file: es/ch01/01-03-dbeaver-window.md
             - file: es/ch01/01-04-connection.md
+            - file: es/ch01/01-05-our-database.md
+        - title: "2. Los primeros datos en la base"
+          children:
+            - file: es/ch02/02-01-file-into-database.md
+            - file: es/ch02/02-02-first-questions.md
     - title: English
       children:
         - file: en/index.md
@@ -46,6 +51,11 @@ project:
             - file: en/ch01/01-02-server.md
             - file: en/ch01/01-03-dbeaver-window.md
             - file: en/ch01/01-04-connection.md
+            - file: en/ch01/01-05-our-database.md
+        - title: "2. First data in the database"
+          children:
+            - file: en/ch02/02-01-file-into-database.md
+            - file: en/ch02/02-02-first-questions.md
     - title: Русский
       children:
         - file: ru/index.md

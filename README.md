@@ -6,7 +6,7 @@ An open book on **SQL, PostgreSQL and PostGIS**, written for engineers and field
 
 Book 4 of the *From Field to Code* series. Written in Spanish, English and Russian.
 
-**Read the book:** https://elviragd-lab.github.io/field-to-code-spatial-sql/ · [Español](https://elviragd-lab.github.io/field-to-code-spatial-sql/es/) · [English](https://elviragd-lab.github.io/field-to-code-spatial-sql/en/)
+**Read the book:** https://elviragd-lab.github.io/field-to-code-spatial-sql/ · [Español](https://elviragd-lab.github.io/field-to-code-spatial-sql/es/) · [English](https://elviragd-lab.github.io/field-to-code-spatial-sql/en/) · [Russian](https://elviragd-lab.github.io/field-to-code-spatial-sql/ru/)
 
 > Status: work in progress (started November 2026). Lessons are published as the project moves forward.
 
@@ -16,7 +16,7 @@ Every chapter works on real data from Asturias and León (Spain): 112 incidents 
 
 ## Run the code
 
-Every lesson with code has its own script in [`code/`](code/), `code/chNN/NN_MM_slug.sql`, with the same SQL as the lesson, in the same order. Each script is run top to bottom before it is published. The book is tested on PostgreSQL 18 with PostGIS 3.6.
+From lesson 1.4 on, every lesson with code has its own script in [`code/`](code/), `code/chNN/NN_MM_slug.sql`, with the same SQL as the lesson, in the same order; scripts are added together with their lessons. Each script is run top to bottom before it is published. The book is tested on PostgreSQL 18 with PostGIS 3.6.
 
 ## The series
 

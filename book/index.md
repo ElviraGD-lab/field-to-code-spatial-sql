@@ -12,6 +12,6 @@ title: "From Field to Code: Spatial SQL from Scratch"
 - [Read in English](en/index.md)
 - [Читать по-русски](ru/index.md)
 
-Libro 4 de la serie *From Field to Code* · Book 4 of the *From Field to Code* series.
+Libro 4 de la serie *From Field to Code* · Book 4 of the *From Field to Code* series · Книга 4 серии *From Field to Code*.
 
-Texto: CC BY 4.0 · Código: Apache-2.0 · Text: CC BY 4.0 · Code: Apache-2.0
+Texto: CC BY 4.0 · Código: Apache-2.0 · Text: CC BY 4.0 · Code: Apache-2.0 · Текст: CC BY 4.0 · Код: Apache-2.0

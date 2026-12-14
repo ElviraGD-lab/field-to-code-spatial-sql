@@ -1,12 +1,10 @@
 ---
 title: "Lección 1.4. La conexión y la primera nota"
-site:
-  hide_footer_links: true
 ---
 
 En la lección 1.2 instalamos el servidor PostgreSQL: funciona en segundo plano y espera preguntas en la puerta 5432. En la lección 1.3 vimos la ventana de DBeaver, nuestro cliente. De momento, no saben nada el uno del otro. Hoy los presentamos: creamos en DBeaver una conexión con el servidor, miramos dentro del servidor y le enviamos las primeras notas en SQL.
 
-La idea de la lección: una conexión es una dirección. Cuando DBeaver sabe dónde está el servidor, a qué puerta llamar, a qué base de datos ir y en nombre de quién, puede llevar nuestras notas y traer las respuestas. Y la respuesta a una nota llega siempre con la misma forma: una tabla.
+La idea de la lección: una conexión es una dirección. Cuando DBeaver sabe dónde está el servidor, a qué puerta llamar, a qué base de datos ir y en nombre de quién, puede llevar nuestras notas y traer las respuestas. Y a una pregunta el servidor responde siempre con la misma forma: una tabla.
 
 ## Qué es una conexión
 
@@ -78,10 +76,10 @@ Pulsamos la flecha **>** a la izquierda de `PostgreSQL@localhost`. DBeaver se co
 
 ![Fig. 8. Árbol de la conexión: base de datos postgres (1), esquema public (2), carpeta Tables (3).](../../images/ch01/01-04-08-tree.png)
 
-Es la misma dirección de la que hablamos en la lección 1.1, solo que ahora la hemos recorrido con nuestras manos: **servidor** `PostgreSQL@localhost` → **base de datos** `postgres` → **esquema** `public` → **tablas**.
+Es el camino de la figura 1 de la lección 1.1, solo que ahora lo hemos recorrido con nuestras manos: **servidor** `PostgreSQL@localhost` → **base de datos** `postgres` → **esquema** `public` → **tablas**.
 
 - **Databases**: las bases de datos de este servidor. Se ve una, `postgres`, porque no hemos marcado la casilla **Show all databases**: DBeaver muestra solo la base de datos que hemos nombrado en la conexión.
-- **Schemas**: los esquemas. Un esquema es como un departamento de un archivo: una base de datos puede dividirse en varios esquemas, y las tablas están dentro de los esquemas. El esquema `public` existe en todas las bases de datos nuevas. Si no nombramos el esquema, todo se crea en él.
+- **Schemas**: los esquemas. Un esquema es como una sección de la sala de archivo: una base de datos puede dividirse en varios esquemas, y las tablas están dentro de los esquemas. El esquema `public` existe en todas las bases de datos nuevas. Si no nombramos el esquema, todo se crea en él.
 - `postgres` y `public` aparecen en negrita. Significa que las notas irán justo aquí. Lo veremos también en la barra de herramientas.
 - Dentro de `public` hay carpetas según el tipo de cosas que guarda la base de datos. La principal es **Tables**, las tablas. No tiene flecha **>**, así que está vacía: en la base de datos del sistema no hay tablas. Nuestras tablas aparecerán en nuestra base de datos. **Views** son preguntas guardadas; llegaremos a ellas en la lección 5.3. **Indexes** son índices que aceleran la búsqueda. **Functions** son funciones, acciones ya preparadas. Las demás carpetas no nos hacen falta por ahora.
 - Debajo de `public` hay más carpetas de la base de datos, entre ellas **Extensions**: las extensiones activadas en esta base de datos. Aquí llegará PostGIS en la lección 1.5.
@@ -106,7 +104,7 @@ La recorremos por números.
 
 **3. Pestaña de la hoja.** `<PostgreSQL@localhost> Script`. Entre ángulos está el nombre de la conexión: la hoja sabe a quién enviar lo que escribimos. El título de la ventana repite la misma dirección.
 
-**4. Execute SQL query.** El triángulo naranja es el botón principal del editor: envía al servidor la nota en la que está el cursor. Si ponemos el ratón encima, DBeaver muestra el nombre y la combinación de teclas: **Execute SQL query (⌘↩)**, es decir, Command y Return. En Windows y Linux, Control y Enter [2]. Debajo hay otros tres botones, cuyos nombres también se ven al poner el ratón encima: **Execute SQL in new tab** ejecuta y muestra la respuesta en una pestaña nueva; **Execute SQL script** ejecuta una tras otra todas las notas de la hoja, y **SQL Terminal** es otra forma de trabajar que no necesitaremos.
+**4. Execute SQL query.** El triángulo naranja es el botón principal del editor: envía al servidor la nota en la que está el cursor. Si ponemos el ratón encima, DBeaver muestra el nombre y la combinación de teclas: **Execute SQL query (⌘↩)**, es decir, Command y Return. En Windows y Linux, Control y Enter [2]. Debajo hay algunos botones más, cuyos nombres también se ven al poner el ratón encima. Necesitaremos dos: **Execute SQL in new tab** ejecuta y muestra la respuesta en una pestaña nueva, y **Execute SQL script** ejecuta una tras otra todas las notas de la hoja.
 
 **5. La hoja.** Un campo grande donde escribimos las notas.
 
@@ -130,7 +128,7 @@ Ponemos el cursor en la línea y pulsamos `⌘↩`. Debajo de la hoja se abre un
 
 ![Fig. 11. La primera respuesta: la nota (1), la misma nota encima de la respuesta (2), la respuesta, una tabla con la columna ?column? y el valor 2 (3), formas de mostrarla Grid, Text, Record (4), línea de resumen (5).](../../images/ch01/01-04-11-first-result.png)
 
-La respuesta es 2, claro. Pero más importante que el dos es la forma de la respuesta: **es una tabla**. Una fila (a la izquierda, su número, `1`) y una columna. SQL responde a cualquier nota con una tabla, aunque la respuesta sea un solo número. Es una de las ideas principales de todo el libro: como la respuesta es siempre una tabla, se le pueden volver a hacer preguntas, y así se construyen las consultas complejas.
+La respuesta es 2, claro. Pero más importante que el dos es la forma de la respuesta: **es una tabla**. Una fila (a la izquierda, su número, `1`) y una columna. A cualquier pregunta `SELECT` el servidor responde con una tabla, aunque la respuesta sea un solo número. Es una de las ideas principales de todo el libro: como la respuesta es siempre una tabla, se le pueden volver a hacer preguntas, y así se construyen las consultas complejas.
 
 Miramos la respuesta con más atención.
 
@@ -216,7 +214,7 @@ La nota estropeada ya ha cumplido su función. Borramos esa línea: en la hoja d
 
 Mientras la hoja no está guardada, su pestaña lleva un punto blanco. Abrimos el menú **File** en la barra superior de la pantalla:
 
-![Fig. 14. Menú File: Save (1) y Save As (2).](../../images/ch01/01-04-14-file-menu.png)
+![Fig. 14. Menú File: Save (1) y Save As (2). La captura se hizo después de guardar, por eso Save ya está apagado.](../../images/ch01/01-04-14-file-menu.png)
 
 **Save** (`⌘S`) guarda la hoja. **Save As** guarda una copia con otro nombre en otro sitio. Necesitamos **Save**. Después, el punto blanco de la pestaña se convertirá en una cruz, y la opción **Save** se apagará: ya no hay nada que guardar. Si se abre la ventana **Save as file**, que propone guardar el archivo en otra carpeta, no la necesitamos: pulsamos **Cancel** y miramos si ha desaparecido el punto blanco.
 
@@ -228,7 +226,7 @@ Es el archivo `Script.sql`. Tiene nuestras tres notas, como texto normal: un arc
 
 ## Lo que hemos entendido
 
-Una conexión es la dirección guardada de un servidor: el ordenador (Host), la puerta (Port), la base de datos (Database) y el nombre (Username). DBeaver habla con el servidor a través del driver, un intérprete JDBC que descarga en la primera conexión. En el árbol de la conexión se ve el camino servidor → base de datos → esquema → tablas. Las notas se escriben en una hoja del editor SQL. `⌘↩` ejecuta una nota: la que tiene el cursor. La respuesta llega siempre en forma de tabla. `AS` da nombre a una columna, y `version()` es una función que habla del servidor. Si una nota está estropeada, el servidor no ejecuta nada y responde con un mensaje que lleva el código, el texto y el sitio del error. La hoja se guarda en la carpeta **Scripts** como un archivo `.sql` normal.
+Una conexión es la dirección guardada de un servidor: el ordenador (Host), la puerta (Port), la base de datos (Database) y el nombre (Username). DBeaver habla con el servidor a través del driver, un intérprete JDBC que descarga en la primera conexión. En el árbol de la conexión se ve el camino servidor → base de datos → esquema → tablas. Las notas se escriben en una hoja del editor SQL. `⌘↩` ejecuta una nota: la que tiene el cursor. La respuesta a `SELECT` llega siempre en forma de tabla. `AS` da nombre a una columna, y `version()` es una función que habla del servidor. Si una nota está estropeada, el servidor no ejecuta nada y responde con un mensaje que lleva el código, el texto y el sitio del error. La hoja se guarda en la carpeta **Scripts** como un archivo `.sql` normal.
 
 ## Trucos de programador
 
@@ -242,7 +240,7 @@ En la barra de herramientas hay un candado. Si ponemos el ratón encima, DBeaver
 
 ## Dato curioso
 
-En el Mac donde se han hecho las capturas del libro, la línea de `version()` dice `aarch64`, que es como se llaman los procesadores Apple M1 y posteriores. Pero este Mac tiene un procesador Intel Core i9, y el sistema se presenta como `x86_64`. El misterio se resuelve fácilmente. El archivo del servidor de Postgres\.app contiene dos programas a la vez, uno para Intel y otro para Apple; el comando `file` muestra «universal binary with 2 architectures». El ordenador arranca el que corresponde a su procesador. Y la línea de `version()` se escribe en el programa una sola vez, al compilarlo, y en ella ha quedado la marca de la máquina en la que se compiló. Conclusión: `version()` muestra de forma fiable la versión de PostgreSQL, pero no conviene analizar su texto para nada más. La documentación de PostgreSQL aconseja expresamente a los programas tomar el número de versión de otro sitio, `server_version_num`, en lugar de analizar esta línea [3].
+En el Mac donde se han hecho las capturas del libro, la línea de `version()` dice `aarch64`, que es como se designa la arquitectura de los procesadores Apple (M1 y posteriores). Pero este Mac tiene un procesador Intel Core i9, y el sistema se presenta como `x86_64`. El misterio se resuelve fácilmente. El archivo del servidor de Postgres\.app contiene dos programas a la vez, uno para Intel y otro para Apple; el comando `file` muestra «universal binary with 2 architectures». El ordenador arranca el que corresponde a su procesador. Y la línea de `version()` se escribe en el programa una sola vez, al compilarlo, y en ella ha quedado la marca de la máquina en la que se compiló. Conclusión: `version()` muestra de forma fiable la versión de PostgreSQL, pero no conviene analizar su texto para nada más. La documentación de PostgreSQL aconseja expresamente a los programas tomar el número de versión de otro sitio, `server_version_num`, en lugar de analizar esta línea [3].
 
 ## Errores posibles
 

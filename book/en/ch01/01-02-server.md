@@ -37,9 +37,9 @@ On a Mac the easiest choice is Postgres\.app. It is an ordinary application that
 https://postgresapp.com/downloads.html
 ```
 
-At the top of the page is the new Postgres\.app 3.0 with PostgreSQL 19. We do not take it. Further down we find the line **v2.9.7, PostgreSQL 18** and download the file `Postgres-2.9.7-18.dmg`, about 123 MB. It contains PostgreSQL 18.7 and PostGIS 3.6.3.
+At the top of the page is the new Postgres\.app 3.0 with PostgreSQL 19. We do not take it. Further down we find the line **v2.9.7, PostgreSQL 18** and download the file `Postgres-2.9.7-18.dmg`, about 123 MB. It contains PostgreSQL 18.7 and PostGIS 3.6.3 [1].
 
-**2. Move it to Applications.** We open the downloaded `.dmg` file. The window shows the Postgres\.app elephant icon and the Applications folder. We drag the elephant onto the folder. This puts the application where all programs live on a Mac, and it will start from there.
+**2. Move it to Applications.** We open the downloaded `.dmg` file. The window shows the Postgres\.app elephant icon and the Applications folder. We drag the elephant onto the folder. This puts the application where all programs live on a Mac, and it will start from there [5].
 
 **3. Start it and click Initialize.** We open Postgres\.app from the Applications folder. The first time, it offers an **Initialize** button. We click it.
 
@@ -67,20 +67,20 @@ On a Mac no password is needed: Postgres\.app lets programs on the same computer
 
 ## On Windows: the EDB installer
 
-On Windows the server is installed with the official installer from the company EDB.
+On Windows the server is installed with the official installer from the company EDB [5]. We describe this path from the documentation: we have not gone through it on our own computer.
 
 1. We open the page `https://www.enterprisedb.com/downloads/postgres-postgresql-downloads` and download PostgreSQL 18 for Windows x86-64.
 2. We run the installer. In the **Select Components** window we leave everything as it is. The server and Stack Builder are already ticked. Stack Builder is a helper that installs add-ons.
 3. In the **Password** window we choose a password for the user `postgres` and **write it down**. `postgres` is the main user of the server and may do anything. On Windows DBeaver cannot connect to the server without this password.
 4. We leave the port as `5432` and the language (locale) at its default.
 5. In the last window we leave the box that starts **Stack Builder** ticked and click **Finish**.
-6. In Stack Builder we choose our PostgreSQL 18 server from the list, open the **Spatial Extensions** section, tick PostGIS for PostgreSQL 18 and go through the installation to the end. This puts the PostGIS files next to the server.
+6. In Stack Builder we choose our PostgreSQL 18 server from the list, open the **Spatial Extensions** section, tick PostGIS for PostgreSQL 18 and go through the installation to the end. This puts the PostGIS files next to the server [3].
 
 On Windows the server runs as a system service. It starts by itself together with the computer, and it has no separate switch window.
 
 ## On Linux (Ubuntu, Debian)
 
-On Linux the server is installed from the official PostgreSQL package repository. We run all the commands in Terminal.
+On Linux the server is installed from the official PostgreSQL package repository [2]. We also describe this path from the documentation, without testing it on our own computer. We run all the commands in Terminal.
 
 First we add this repository:
 
@@ -141,7 +141,7 @@ We do not go into the server's data folder (`var-18`) and we touch nothing there
 
 ## Worth knowing
 
-The PostgreSQL symbol is an elephant, and it has a name: Slonik [4]. The idea came up in an exchange between the developers. Someone suggested an animal for the logo and asked: what about an elephant? Someone else remembered Agatha Christie's novel *Elephants Can Remember*. An elephant that forgets nothing is a good symbol for a program that keeps data for years.
+The PostgreSQL symbol is an elephant, and it has a name: Slonik [4]. The idea came up in an exchange between the developers. One of them suggested an animal for the logo, asked what about an elephant, and in the same message recalled Agatha Christie's novel *Elephants Can Remember*. An elephant that forgets nothing is a good symbol for a program that keeps data for years.
 
 That is why Postgres\.app greets us with an elephant too.
 

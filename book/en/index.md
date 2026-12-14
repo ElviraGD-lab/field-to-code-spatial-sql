@@ -10,7 +10,7 @@ This book teaches databases to readers who have never worked with one, the way t
 
 We work the way companies do: SQL in DBeaver, maps in QGIS, files loaded with DBeaver and `ogr2ogr`.
 
-The code in every lesson can be copied and run as it is.
+The code of the lessons, from lesson 1.4 on, can be copied and run as it is.
 
 
 *Work in progress. Lessons are published as they are written.*

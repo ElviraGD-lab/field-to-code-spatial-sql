@@ -1,12 +1,10 @@
 ---
 title: "Lesson 1.4. The connection and the first note"
-site:
-  hide_footer_links: true
 ---
 
 In lesson 1.2 we installed the PostgreSQL server: it runs in the background and waits for questions at door 5432. In lesson 1.3 we took apart the window of DBeaver, our client. So far the two know nothing about each other. Today we introduce them: we create a connection to the server in DBeaver, look inside the server and send it our first notes in SQL.
 
-The idea of the lesson: a connection is an address. Once DBeaver knows where the server is, which door to knock on, which database to go to and in whose name, it can pass on our notes and bring back the answers. And the answer to a note always comes in the same form: a table.
+The idea of the lesson: a connection is an address. Once DBeaver knows where the server is, which door to knock on, which database to go to and in whose name, it can pass on our notes and bring back the answers. And the server always answers a question in the same form: a table.
 
 ## What a connection is
 
@@ -78,7 +76,7 @@ We click the **>** arrow to the left of `PostgreSQL@localhost`. DBeaver connects
 
 ![Fig. 8. The connection tree: the postgres database (1), the public schema (2), the Tables folder (3).](../../images/ch01/01-04-08-tree.png)
 
-This is the address we talked about in lesson 1.1, only now we have walked along it ourselves: **server** `PostgreSQL@localhost` → **database** `postgres` → **schema** `public` → **tables**.
+This is the path from figure 1 of lesson 1.1, only now we have walked along it ourselves: **server** `PostgreSQL@localhost` → **database** `postgres` → **schema** `public` → **tables**.
 
 - **Databases** are the databases on this server. Only one is visible, `postgres`, because we did not tick **Show all databases**: DBeaver shows only the database we named in the connection.
 - **Schemas** are the schemas. A schema is like a department in an archive: one database can be divided into several schemas, and tables live in schemas. Every new database has the `public` schema. If we do not name a schema, everything is created in it.
@@ -106,7 +104,7 @@ We go through it by number.
 
 **3. The sheet tab.** `<PostgreSQL@localhost> Script`. In the angle brackets is the name of the connection: the sheet knows where to send what we write. The window title repeats the same address.
 
-**4. Execute SQL query.** The orange triangle is the main button of the editor: it sends the server the note where the cursor is. If we hover the mouse over it, DBeaver shows its name and shortcut: **Execute SQL query (⌘↩)**, that is, Command and Return. On Windows and Linux it is Control and Enter [2]. Below it are three more buttons, whose names also appear on hover. **Execute SQL in new tab** runs the note and shows the answer in a new tab. **Execute SQL script** runs all the notes on the sheet in turn. **SQL Terminal** is a different way of working that we will not need.
+**4. Execute SQL query.** The orange triangle is the main button of the editor: it sends the server the note where the cursor is. If we hover the mouse over it, DBeaver shows its name and shortcut: **Execute SQL query (⌘↩)**, that is, Command and Return. On Windows and Linux it is Control and Enter [2]. Below it are a few more buttons, whose names also appear on hover. We will need two of them. **Execute SQL in new tab** runs the note and shows the answer in a new tab. **Execute SQL script** runs all the notes on the sheet in turn.
 
 **5. The sheet.** The large area where we write our notes.
 
@@ -130,7 +128,7 @@ We put the cursor on the line and press `⌘↩`. A panel with the answer opens 
 
 ![Fig. 11. The first answer: the note (1), the same note above the answer (2), the answer as a table with the column ?column? and the value 2 (3), the Grid, Text and Record views (4), the summary line (5).](../../images/ch01/01-04-11-first-result.png)
 
-The answer is 2, of course. But more important than the two is the form of the answer: **it is a table**. One row (its number `1` is on the left) and one column. SQL answers every note with a table, even when the answer is a single number. This is one of the main ideas of the whole book: since the answer is always a table, we can ask it something again, and this is how complex queries are built.
+The answer is 2, of course. But more important than the two is the form of the answer: **it is a table**. One row (its number `1` is on the left) and one column. The server answers every `SELECT` question with a table, even when the answer is a single number. This is one of the main ideas of the whole book: since the answer is always a table, we can ask it something again, and this is how complex queries are built.
 
 We look at the answer more closely.
 
@@ -216,7 +214,7 @@ The broken note has done its job. We delete this line, so that only working note
 
 While the sheet is not saved, its tab shows a white dot. We open the **File** menu in the top bar of the screen:
 
-![Fig. 14. The File menu: Save (1) and Save As (2).](../../images/ch01/01-04-14-file-menu.png)
+![Fig. 14. The File menu: Save (1) and Save As (2). The screenshot was taken after saving, so Save is already pale.](../../images/ch01/01-04-14-file-menu.png)
 
 **Save** (`⌘S`) saves the sheet. **Save As** saves a copy under another name in another place. We need **Save**. After it, the white dot on the tab turns into a cross, and the **Save** item itself turns pale: there is nothing more to save. If a **Save as file** window opens, offering to save the file in another folder, we do not need it: we click **Cancel** and check whether the white dot has gone.
 
@@ -228,7 +226,7 @@ This is the file `Script.sql`. It holds our three notes as plain text: such a fi
 
 ## What we understood
 
-A connection is the saved address of a server: the computer (Host), the door (Port), the database (Database) and the name (Username). DBeaver talks to the server through a JDBC driver, an interpreter it downloads on the first connection. The connection tree shows the path server → database → schema → tables. We write notes on a sheet in the SQL editor. `⌘↩` runs one note, the one where the cursor is. The answer always comes as a table. `AS` gives a column a name, and `version()` is a function that tells us about the server. If a note is broken, the server runs nothing and answers with a message giving the code, the text and the place of the error. The sheet is saved in the **Scripts** folder as an ordinary `.sql` file.
+A connection is the saved address of a server: the computer (Host), the door (Port), the database (Database) and the name (Username). DBeaver talks to the server through a JDBC driver, an interpreter it downloads on the first connection. The connection tree shows the path server → database → schema → tables. We write notes on a sheet in the SQL editor. `⌘↩` runs one note, the one where the cursor is. The answer to `SELECT` always comes as a table. `AS` gives a column a name, and `version()` is a function that tells us about the server. If a note is broken, the server runs nothing and answers with a message giving the code, the text and the place of the error. The sheet is saved in the **Scripts** folder as an ordinary `.sql` file.
 
 ## Programmer's tricks
 
@@ -242,7 +240,7 @@ There is a padlock on the toolbar. If we hover over it, DBeaver shows a hint: **
 
 ## Worth knowing
 
-On the Mac where the book's screenshots were made, the `version()` line says `aarch64`, the name for Apple M1 and later processors. But this Mac has an Intel Core i9 processor, and the system calls itself `x86_64`. The puzzle has a simple answer. The server file in Postgres\.app contains two programs at once, one for Intel and one for Apple; the `file` command shows "universal binary with 2 architectures". The computer runs the one that suits its processor. But the line for `version()` is written into the program once, when it is built, and it kept the mark of the machine it was built on. The lesson: `version()` reliably shows the PostgreSQL version, but its text is not worth parsing for anything more. The PostgreSQL documentation directly advises programs to take the version number from another place, `server_version_num`, rather than parse this line [3].
+On the Mac where the book's screenshots were made, the `version()` line says `aarch64`, the name of the architecture of Apple processors (M1 and later). But this Mac has an Intel Core i9 processor, and the system calls itself `x86_64`. The puzzle has a simple answer. The server file in Postgres\.app contains two programs at once, one for Intel and one for Apple; the `file` command shows "universal binary with 2 architectures". The computer runs the one that suits its processor. But the line for `version()` is written into the program once, when it is built, and it kept the mark of the machine it was built on. The lesson: `version()` reliably shows the PostgreSQL version, but its text is not worth parsing for anything more. The PostgreSQL documentation directly advises programs to take the version number from another place, `server_version_num`, rather than parse this line [3].
 
 ## Possible errors
 
