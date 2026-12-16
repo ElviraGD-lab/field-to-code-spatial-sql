@@ -68,7 +68,7 @@ SELECT count(*) FROM calls_112_raw WHERE fecha = '28/10/2018';
 
 ![Рис. 3. Отбор по дате (1) и ответ — 227 строк (2).](../../images/ch02/02-02-03-where-count.png)
 
-227 строк за один день. Много это или мало? Мы посчитали по той же таблице (как это делается, разберём позже): в ней 4 515 дней, в которые был хотя бы один вызов, и в обычный день, по медиане, приходится 4 строки. 28/10/2018 — второй день во всей таблице по числу строк. Больше было только 03/11/2019: 306 строк. Такие дни редки, но именно в них сосредоточена нагрузка.
+227 строк за один день. Много это или мало? Пока мы умеем только считать строки за один день и сравнить этот день с остальными ещё не можем. Как посчитать строки за каждый день сразу и найти самые тяжёлые дни, разберём в уроке 3.3 «Итоги по группам».
 
 Столбец ответа называется `count`: имени через `AS` мы не дали, и сервер назвал его по функции.
 
@@ -102,7 +102,7 @@ SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC LIMIT 5;
 
 ![Рис. 5. Сортировка по убыванию (1): 19, 13, 12, 10, 9 (2).](../../images/ch02/02-02-05-order-by.png)
 
-Первым стоит 03/11/2019, Gijón: 19 инцидентов «Caída de árbol» в одной строке. Это тот же день, в который в таблице больше всего строк.
+Первым стоит 03/11/2019, Gijón: 19 инцидентов «Caída de árbol» в одной строке.
 
 В верхушке крупные города, Gijón и Avilés. Это напоминание о природе данных: таблица считает **вызовы в 112**, а не ущерб. Где больше людей и улиц с деревьями, там больше и звонков. Для Pajares важен не город, а горный склон под линией, и там один инцидент может значить больше, чем десять в городе.
 
@@ -246,8 +246,8 @@ WHERE fecha = '28/10/2018' AND concejo = 'Lena' AND localidad = 'CAMPOMANES';
 
 ## Источники
 
-1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: без `ORDER BY` порядок строк неизвестен, и `LIMIT` вернёт непредсказуемую часть строк — https://www.postgresql.org/docs/current/queries-limit.html (проверено 14.12.2026).
-2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): без сортировки строки возвращаются в неопределённом порядке; `ASC` — порядок по умолчанию — https://www.postgresql.org/docs/current/queries-order.html (проверено 14.12.2026).
-3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; сравнение с `NULL` даёт `NULL`, то есть «неизвестно» — https://www.postgresql.org/docs/current/functions-comparison.html (проверено 14.12.2026).
+1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: без `ORDER BY` порядок строк неизвестен, и `LIMIT` вернёт непредсказуемую часть строк — https://www.postgresql.org/docs/18/queries-limit.html (проверено 14.12.2026).
+2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): без сортировки строки возвращаются в неопределённом порядке; `ASC` — порядок по умолчанию — https://www.postgresql.org/docs/18/queries-order.html (проверено 14.12.2026).
+3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; сравнение с `NULL` даёт `NULL`, то есть «неизвестно» — https://www.postgresql.org/docs/18/functions-comparison.html (проверено 14.12.2026).
 4. Oracle Database SQL Language Reference, Nulls: Oracle хранит текст длиной ноль знаков как `NULL` — https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Nulls.html (проверено 14.12.2026).
 5. Паспорт данных книги, `data/README.md` — https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Данные: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Все числа урока получены запросами к таблице `calls_112_raw` 14.12.2026.

@@ -291,5 +291,5 @@ SELECT 7 * 24 AS hours_per_week;
 
 1. DBeaver, репозиторий проекта на GitHub (README: DBeaver написан на Java и подключается к базам через JDBC) — https://github.com/dbeaver/dbeaver (проверено 13.12.2026).
 2. DBeaver Documentation, «SQL Execution»: выполнение записки под курсором, разделитель «;» — https://dbeaver.com/docs/dbeaver/SQL-Execution/ ; «Create connection» — https://dbeaver.com/docs/dbeaver/Create-Connection/ (проверено 13.12.2026).
-3. PostgreSQL Documentation, «System Information Functions and Operators»: функция `version()` — https://www.postgresql.org/docs/current/functions-info.html (проверено 13.12.2026).
-4. PostgreSQL Documentation, «Appendix A. PostgreSQL Error Codes»: код 42601 `syntax_error`, класс 42 — https://www.postgresql.org/docs/current/errcodes-appendix.html (проверено 13.12.2026).
+3. PostgreSQL Documentation, «System Information Functions and Operators»: функция `version()` — https://www.postgresql.org/docs/18/functions-info.html (проверено 13.12.2026).
+4. PostgreSQL Documentation, «Appendix A. PostgreSQL Error Codes»: код 42601 `syntax_error`, класс 42 — https://www.postgresql.org/docs/18/errcodes-appendix.html (проверено 13.12.2026).

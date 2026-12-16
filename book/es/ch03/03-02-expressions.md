@@ -1,5 +1,7 @@
 ---
 title: "Lección 3.2. Calculamos en la consulta"
+site:
+  hide_footer_links: true
 ---
 
 Hasta ahora, el servidor nos devolvía los valores tal como están en la tabla, o contaba filas enteras. Hoy vamos a calcular directamente en la nota, fila a fila: sacar de una fecha el año y el mes, rotular las filas con una regla propia mediante `CASE`, trabajar con texto y poner una marca comprensible en lugar de `NULL`. Saldrán columnas nuevas que no existen en la tabla: el servidor las calcula solo para nuestra respuesta.
