@@ -1,5 +1,7 @@
 ---
 title: "Lesson 3.4. Someone else's table in the database"
+site:
+  hide_footer_links: true
 ---
 
 Statistics offices, ministries and companies publish tables for people to read. In such tables thousands are separated by a point, totals stand among the rows, and the code and the name are written in one cell. Today we load such a table, the population of the municipalities of Asturias from INE (the National Statistics Institute of Spain), find everything in it that will get in the way of calculating, and build a clean table from it. This is the path we take with any table from someone else, from any source and in any database.

@@ -90,6 +90,8 @@ project:
           children:
             - file: ru/ch03/03-01-filters.md
             - file: ru/ch03/03-02-expressions.md
+            - file: ru/ch03/03-03-groups.md
+            - file: ru/ch03/03-04-population.md
 site:
   template: book-theme
   options:

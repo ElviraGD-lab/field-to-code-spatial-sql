@@ -1,7 +1,5 @@
 ---
 title: "Lesson 3.2. Calculating in the query"
-site:
-  hide_footer_links: true
 ---
 
 Until now the server has given us values as they lie in the table, or counted whole rows. Today we calculate right in the note, for each row: we take the year and month out of a date, label rows by our own rule with `CASE`, work with text, and put a clear label in place of `NULL`. We get new columns that the table does not have: the server calculates them only for our answer.

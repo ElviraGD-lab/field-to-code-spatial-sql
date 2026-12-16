@@ -1,5 +1,7 @@
 ---
 title: "Lección 3.4. Una tabla ajena en la base de datos"
+site:
+  hide_footer_links: true
 ---
 
 Los servicios de estadística, los ministerios y las empresas publican tablas para que las lean personas. En esas tablas los miles van separados con un punto, entre las filas hay totales, y el código y el nombre están escritos en la misma celda. Hoy cargamos una tabla así, la población de los municipios de Asturias del INE (Instituto Nacional de Estadística), buscamos en ella todo lo que nos impida calcular y construimos a partir de ella una tabla limpia. Este es el camino que se sigue con cualquier tabla ajena, de cualquier fuente y en cualquier base de datos.
