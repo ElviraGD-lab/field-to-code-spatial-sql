@@ -46,6 +46,8 @@ project:
           children:
             - file: es/ch03/03-01-filters.md
             - file: es/ch03/03-02-expressions.md
+            - file: es/ch03/03-03-groups.md
+            - file: es/ch03/03-04-population.md
     - title: English
       children:
         - file: en/index.md
@@ -66,6 +68,8 @@ project:
           children:
             - file: en/ch03/03-01-filters.md
             - file: en/ch03/03-02-expressions.md
+            - file: en/ch03/03-03-groups.md
+            - file: en/ch03/03-04-population.md
     - title: Русский
       children:
         - file: ru/index.md
