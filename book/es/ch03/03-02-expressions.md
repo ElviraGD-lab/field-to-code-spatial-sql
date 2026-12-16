@@ -1,7 +1,5 @@
 ---
 title: "Lección 3.2. Calculamos en la consulta"
-site:
-  hide_footer_links: true
 ---
 
 Hasta ahora, el servidor nos devolvía los valores tal como están en la tabla, o contaba filas enteras. Hoy vamos a calcular directamente en la nota, fila a fila: sacar de una fecha el año y el mes, rotular las filas con una regla propia mediante `CASE`, trabajar con texto y poner una marca comprensible en lugar de `NULL`. Saldrán columnas nuevas que no existen en la tabla: el servidor las calcula solo para nuestra respuesta.
@@ -286,9 +284,9 @@ PostgreSQL tiene dos formas de pegar textos, y con `NULL` se comportan de forma 
 
 **Los meses no han salido en orden de calendario.** Hemos ordenado por el texto de `to_char(…, 'Mon')`. Ordenamos por la fecha o por `extract(month …)`.
 
-**`syntax error at or near "FROM"`, código `42601`.** A `CASE` le falta el `END` de cierre, y el servidor ha llegado hasta `FROM` sin encontrar el final de la elección [6].
+**`syntax error at or near "AS"`, código `42601`.** A `CASE` le falta el `END` de cierre, y el servidor ha llegado hasta `AS season` sin encontrar el final de la elección [6].
 
-**`operator does not exist: text | text`, código `42883`.** Se ha escrito una sola barra `|` en lugar de dos, `||` [6].
+**`operator does not exist: text | unknown`, código `42883`.** Se ha escrito una sola barra `|` en lugar de dos, `||`. La palabra `unknown` se refiere aquí al texto entre comillas `' / '`: el servidor todavía no ha decidido su tipo [6].
 
 **`COALESCE types text and integer cannot be matched`, código `42804`.** La marca es de otro tipo que la columna: `coalesce(locality, 0)`. Para una columna de texto, la marca también tiene que ser texto, entre comillas [6].
 

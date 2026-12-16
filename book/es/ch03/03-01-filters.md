@@ -143,7 +143,7 @@ Hacemos una estimación. En la lección 2.2 vimos que solo el 28 de octubre hay 
 
 ![Fig. 5. La nota con BETWEEN (1) y la respuesta: 324 filas y 361 incidencias (2).](../../images/ch03/03-01-05-between.png)
 
-**324 filas y 361 incidencias en tres días.** De las 324 filas, 227 corresponden a un solo día, el 28 de octubre: el golpe principal llegó ese día.
+**324 filas y 361 incidencias en tres días.** De las 324 filas, 227 corresponden a un solo día, el 28 de octubre: ese día se concentró la mayor parte de las llamadas.
 
 ## Parte de un texto: `LIKE`
 

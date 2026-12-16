@@ -143,7 +143,7 @@ We estimate. In lesson 2.2 we learnt that the table has 227 rows for 28 October 
 
 ![Fig. 5. The note with BETWEEN (1) and the answer: 324 rows and 361 incidents (2).](../../images/ch03/03-01-05-between.png)
 
-**324 rows and 361 incidents in three days.** Of the 324 rows, 227 fall on one day, 28 October: that day took the main blow.
+**324 rows and 361 incidents in three days.** Of the 324 rows, 227 fall on one day, 28 October: most of the calls came on that day.
 
 ## Part of a text: `LIKE`
 

@@ -1,7 +1,5 @@
 ---
 title: "Lesson 3.2. Calculating in the query"
-site:
-  hide_footer_links: true
 ---
 
 Until now the server has given us values as they lie in the table, or counted whole rows. Today we calculate right in the note, for each row: we take the year and month out of a date, label rows by our own rule with `CASE`, work with text, and put a clear label in place of `NULL`. We get new columns that the table does not have: the server calculates them only for our answer.
@@ -286,9 +284,9 @@ PostgreSQL has two ways of joining texts, and they behave differently with `NULL
 
 **The months came out in non-calendar order.** We sorted by the text `to_char(…, 'Mon')`. We sort by the date or by `extract(month …)`.
 
-**`syntax error at or near "FROM"`, code `42601`.** The `CASE` has no closing `END`, and the server reached `FROM` without finding the end of the choice [6].
+**`syntax error at or near "AS"`, code `42601`.** The `CASE` has no closing `END`, and the server reached `AS season` without finding the end of the choice [6].
 
-**`operator does not exist: text | text`, code `42883`.** One bar `|` was written instead of two, `||` [6].
+**`operator does not exist: text | unknown`, code `42883`.** One bar `|` was written instead of two, `||`. The word `unknown` here stands for the quoted text `' / '`: the server has not yet decided its type [6].
 
 **`COALESCE types text and integer cannot be matched`, code `42804`.** The label is of a different type from the column: `coalesce(locality, 0)`. For a text column the label must be text too, in quotes [6].
 
