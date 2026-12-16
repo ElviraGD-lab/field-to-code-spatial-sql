@@ -1,7 +1,5 @@
 ---
 title: "Lesson 2.2. First questions"
-site:
-  hide_footer_links: true
 ---
 
 In lesson 2.1 the table of 112 calls came into the database in full. Now we learn to ask it questions. For this a `SELECT` note has several parts, and each has its own job:
@@ -70,7 +68,7 @@ SELECT count(*) FROM calls_112_raw WHERE fecha = '28/10/2018';
 
 ![Fig. 3. Filtering by date (1) and the answer, 227 rows (2).](../../images/ch02/02-02-03-where-count.png)
 
-227 rows in one day. Is that a lot or a little? We counted from the same table (we will see how later): it has 4,515 days with at least one call, and an ordinary day has, by the median, 4 rows. 28/10/2018 is the second day in the whole table by number of rows. Only 03/11/2019 had more: 306 rows. Such days are rare, but that is exactly where the load is concentrated.
+227 rows in one day. Is that a lot or a little? So far we can only count the rows of one day, and we cannot yet compare it with the others. In lesson 3.3, "Totals by group", we will see how to count the rows of every day at once and find the hardest days.
 
 The answer column is called `count`: we did not give it a name with `AS`, so the server named it after the function.
 
@@ -104,7 +102,7 @@ SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC LIMIT 5;
 
 ![Fig. 5. Sorting in descending order (1): 19, 13, 12, 10, 9 (2).](../../images/ch02/02-02-05-order-by.png)
 
-First comes 03/11/2019, Gijón: 19 "Caída de árbol" incidents in one row. It is the same day that has the most rows in the table.
+First comes 03/11/2019, Gijón: 19 "Caída de árbol" incidents in one row.
 
 The top of the list holds large towns, Gijón and Avilés. This is a reminder of what the data are: the table counts **calls to 112**, not damage. Where there are more people and more streets with trees, there are more calls. For Pajares what matters is not the town but the mountain slope under the line, and there one incident can mean more than ten in a town.
 
@@ -248,8 +246,8 @@ The server returns **5**: 1 "Caída de tendido eléctrico o poste", 2 "Caída de
 
 ## Sources
 
-1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: without `ORDER BY` the order of rows is unknown, and `LIMIT` returns an unpredictable subset of rows – https://www.postgresql.org/docs/current/queries-limit.html (checked 14.12.2026).
-2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): without sorting, rows are returned in an unspecified order; `ASC` is the default – https://www.postgresql.org/docs/current/queries-order.html (checked 14.12.2026).
-3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; a comparison with `NULL` gives `NULL`, that is, "unknown" – https://www.postgresql.org/docs/current/functions-comparison.html (checked 14.12.2026).
+1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: without `ORDER BY` the order of rows is unknown, and `LIMIT` returns an unpredictable subset of rows – https://www.postgresql.org/docs/18/queries-limit.html (checked 14.12.2026).
+2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): without sorting, rows are returned in an unspecified order; `ASC` is the default – https://www.postgresql.org/docs/18/queries-order.html (checked 14.12.2026).
+3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; a comparison with `NULL` gives `NULL`, that is, "unknown" – https://www.postgresql.org/docs/18/functions-comparison.html (checked 14.12.2026).
 4. Oracle Database SQL Language Reference, Nulls: Oracle stores a zero-length string as `NULL` – https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Nulls.html (checked 14.12.2026).
 5. The book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» All the numbers in the lesson were obtained with queries to the table `calls_112_raw` on 14.12.2026.

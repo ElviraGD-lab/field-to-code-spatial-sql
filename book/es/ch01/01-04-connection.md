@@ -291,5 +291,5 @@ El signo `*` significa multiplicación en SQL. El servidor devolverá una tabla 
 
 1. DBeaver, repositorio del proyecto en GitHub (README: DBeaver está escrito en Java y se conecta a las bases de datos mediante JDBC) — https://github.com/dbeaver/dbeaver (consultado el 13.12.2026).
 2. DBeaver Documentation, «SQL Execution»: ejecución de la nota bajo el cursor, separador «;» — https://dbeaver.com/docs/dbeaver/SQL-Execution/ ; «Create connection» — https://dbeaver.com/docs/dbeaver/Create-Connection/ (consultado el 13.12.2026).
-3. PostgreSQL Documentation, «System Information Functions and Operators»: la función `version()` — https://www.postgresql.org/docs/current/functions-info.html (consultado el 13.12.2026).
-4. PostgreSQL Documentation, «Appendix A. PostgreSQL Error Codes»: código 42601 `syntax_error`, clase 42 — https://www.postgresql.org/docs/current/errcodes-appendix.html (consultado el 13.12.2026).
+3. PostgreSQL Documentation, «System Information Functions and Operators»: la función `version()` — https://www.postgresql.org/docs/18/functions-info.html (consultado el 13.12.2026).
+4. PostgreSQL Documentation, «Appendix A. PostgreSQL Error Codes»: código 42601 `syntax_error`, clase 42 — https://www.postgresql.org/docs/18/errcodes-appendix.html (consultado el 13.12.2026).

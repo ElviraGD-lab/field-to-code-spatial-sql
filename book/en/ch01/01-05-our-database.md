@@ -251,8 +251,8 @@ There will be no error. **Output** will again show the notice `extension "postgi
 
 ## Sources
 
-1. PostgreSQL Documentation, "Appendix A. PostgreSQL Error Codes": 42P04 `duplicate_database` – https://www.postgresql.org/docs/current/errcodes-appendix.html (checked 14.12.2026).
-2. PostgreSQL Documentation, "CREATE EXTENSION": loading an extension into the current database, `IF NOT EXISTS` – https://www.postgresql.org/docs/current/sql-createextension.html (checked 14.12.2026).
+1. PostgreSQL Documentation, "Appendix A. PostgreSQL Error Codes": 42P04 `duplicate_database` – https://www.postgresql.org/docs/18/errcodes-appendix.html (checked 14.12.2026).
+2. PostgreSQL Documentation, "CREATE EXTENSION": loading an extension into the current database, `IF NOT EXISTS` – https://www.postgresql.org/docs/18/sql-createextension.html (checked 14.12.2026).
 3. PostGIS Documentation, "PostGIS_Full_Version" – https://postgis.net/docs/PostGIS_Full_Version.html (checked 14.12.2026).
 4. EPSG Geodetic Parameter Dataset (IOGP) – https://epsg.org/home.html (checked 14.12.2026).
-5. PostgreSQL Documentation, "Creating a Database": the first database, `postgres`, is created by `initdb`; to create the first ordinary database, we connect to `postgres` – https://www.postgresql.org/docs/current/manage-ag-createdb.html (checked 14.12.2026).
+5. PostgreSQL Documentation, "Creating a Database": the first database, `postgres`, is created by `initdb`; to create the first ordinary database, we connect to `postgres` – https://www.postgresql.org/docs/18/manage-ag-createdb.html (checked 14.12.2026).

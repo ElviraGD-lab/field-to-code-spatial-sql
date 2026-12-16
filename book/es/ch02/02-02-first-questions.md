@@ -1,7 +1,5 @@
 ---
 title: "Lección 2.2. Primeras preguntas"
-site:
-  hide_footer_links: true
 ---
 
 En la lección 2.1, la tabla de llamadas al 112 llegó entera a la base de datos. Ahora aprendemos a hacerle preguntas. Para eso, la nota `SELECT` tiene varias partes, y cada una se encarga de lo suyo:
@@ -70,7 +68,7 @@ Ahora `count(*)` no cuenta toda la tabla, sino solo las filas que han pasado por
 
 ![Fig. 3. El filtro por fecha (1) y la respuesta: 227 filas (2).](../../images/ch02/02-02-03-where-count.png)
 
-227 filas en un solo día. ¿Es mucho o poco? Lo hemos calculado con la misma tabla (cómo se hace lo veremos más adelante): tiene 4 515 días con al menos una llamada, y un día normal, según la mediana, tiene 4 filas. El 28/10/2018 es el segundo día de toda la tabla por número de filas. Solo el 03/11/2019 tuvo más: 306 filas. Días así son raros, pero en ellos se concentra la carga de trabajo.
+227 filas en un solo día. ¿Es mucho o poco? Por ahora solo sabemos contar las filas de un día, y todavía no podemos compararlo con los demás. En la lección 3.3, «Totales por grupos», veremos cómo contar las filas de cada día a la vez y encontrar los días más duros.
 
 La columna de la respuesta se llama `count`: no le hemos dado nombre con `AS`, y el servidor la ha llamado como la función.
 
@@ -104,7 +102,7 @@ SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC LIMIT 5;
 
 ![Fig. 5. Orden descendente (1): 19, 13, 12, 10, 9 (2).](../../images/ch02/02-02-05-order-by.png)
 
-En primer lugar está el 03/11/2019 en Gijón: 19 incidencias de «Caída de árbol» en una sola fila. Es el mismo día que tiene más filas en la tabla.
+En primer lugar está el 03/11/2019 en Gijón: 19 incidencias de «Caída de árbol» en una sola fila.
 
 Arriba del todo están las ciudades grandes, Gijón y Avilés. Es un recordatorio de la naturaleza de los datos: la tabla cuenta **llamadas al 112**, no daños. Donde hay más gente y más calles con árboles, hay más llamadas. Para Pajares no importa la ciudad, sino la ladera de montaña bajo la línea, y allí una sola incidencia puede pesar más que diez en una ciudad.
 
@@ -248,8 +246,8 @@ El servidor devolverá **5**: 1 «Caída de tendido eléctrico o poste», 2 «Ca
 
 ## Fuentes
 
-1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: sin `ORDER BY`, el orden de las filas es desconocido y `LIMIT` devuelve una parte imprevisible de las filas — https://www.postgresql.org/docs/current/queries-limit.html (consultado el 14.12.2026).
-2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): sin ordenación, las filas se devuelven en un orden indeterminado; `ASC` es el orden por defecto — https://www.postgresql.org/docs/current/queries-order.html (consultado el 14.12.2026).
-3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; comparar con `NULL` da `NULL`, es decir, «desconocido» — https://www.postgresql.org/docs/current/functions-comparison.html (consultado el 14.12.2026).
+1. PostgreSQL 18 Documentation, 7.6. LIMIT and OFFSET: sin `ORDER BY`, el orden de las filas es desconocido y `LIMIT` devuelve una parte imprevisible de las filas — https://www.postgresql.org/docs/18/queries-limit.html (consultado el 14.12.2026).
+2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): sin ordenación, las filas se devuelven en un orden indeterminado; `ASC` es el orden por defecto — https://www.postgresql.org/docs/18/queries-order.html (consultado el 14.12.2026).
+3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; comparar con `NULL` da `NULL`, es decir, «desconocido» — https://www.postgresql.org/docs/18/functions-comparison.html (consultado el 14.12.2026).
 4. Oracle Database SQL Language Reference, Nulls: Oracle guarda un texto de longitud cero como `NULL` — https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Nulls.html (consultado el 14.12.2026).
 5. Ficha de los datos del libro, `data/README.md` — https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Datos: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Todos los números de la lección se han obtenido con consultas a la tabla `calls_112_raw` el 14.12.2026.

@@ -41,6 +41,11 @@ project:
           children:
             - file: es/ch02/02-01-file-into-database.md
             - file: es/ch02/02-02-first-questions.md
+            - file: es/ch02/02-03-own-table.md
+        - title: "3. Seleccionar y calcular"
+          children:
+            - file: es/ch03/03-01-filters.md
+            - file: es/ch03/03-02-expressions.md
     - title: English
       children:
         - file: en/index.md
@@ -56,6 +61,11 @@ project:
           children:
             - file: en/ch02/02-01-file-into-database.md
             - file: en/ch02/02-02-first-questions.md
+            - file: en/ch02/02-03-own-table.md
+        - title: "3. Selecting and calculating"
+          children:
+            - file: en/ch03/03-01-filters.md
+            - file: en/ch03/03-02-expressions.md
     - title: Русский
       children:
         - file: ru/index.md
