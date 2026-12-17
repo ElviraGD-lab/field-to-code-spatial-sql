@@ -329,13 +329,13 @@ FROM calls_112;
 - `avg(incidents)` is the average number of incidents per row. `avg` divides with a fractional part by itself [2].
 - `round(value, 1)` rounds to one digit after the point. Unlike integer division, `round` really rounds; if the digit is exactly half way, it rounds away from zero [5].
 
-**Prediction.** From 15 June 2012 to 19 November 2026 there are 5271 calendar days. Will `n_days` match that number?
+**Prediction.** From 15 June 2012 to 19 November 2026 there are 5,271 calendar days. Will `n_days` match that number?
 
 ![Fig. 8. The whole table as one pile (1); one row of answer (2).](../../images/ch03/03-03-08-avg.png)
 
 **4,515 days** with at least one call, **`7.3` rows per day with calls** on average, and **`1.08` incidents per row**. An average always answers the question "what per what": rows per day, incidents per row. "An average of `7.3`" means nothing without it.
 
-The prediction did not match, and that matters. `n_days` is 4515, not 5271: the server counts only the days that are in the table, and a day without a single call never gets into the table. There are 756 such days. So `7.3` is rows **per day with calls**. Per calendar day it would be less: 32,847 rows over 5271 days, `6.2`. How to add the empty days to the answer we will see when we learn to build a calendar with a query.
+The prediction did not match, and that matters. `n_days` is 4,515, not 5271: the server counts only the days that are in the table, and a day without a single call never gets into the table. There are 756 such days. So `7.3` is rows **per day with calls**. Per calendar day it would be less: 32,847 rows over 5,271 days, `6.2`. How to add the empty days to the answer we will see when we learn to build a calendar with a query.
 
 And one more property of the average: one large value pulls it up. The record of 306 rows in a day is far above `7.3`, and there are few such days. So the average does not tell us what an "ordinary" day was like. For that there is another measure, the median: the value in the middle when all the days are put in order.
 
@@ -391,7 +391,7 @@ SELECT round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day 
 `7.3`.
 :::
 
-**6.** We wanted to know in how many different places each incident type happened. For "Caída de árbol" the answer is 7300.
+**6.** We wanted to know in how many different places each incident type happened. For "Caída de árbol" the answer is 7,300.
 
 ```sql
 SELECT incident_type, count(locality) AS n_places
@@ -408,17 +408,17 @@ FROM calls_112
 GROUP BY incident_type;
 ```
 
-For "Caída de árbol", 2015 different names. And since names repeat, this number too is of names, not places.
+For "Caída de árbol", 2015 different names. Names repeat, so this number too counts names, not places.
 :::
 
-**7.** We wanted to know in how many different places of Asturias there were calls. The answer is 2939.
+**7.** We wanted to know in how many different places of Asturias there were calls. The answer is 2,939.
 
 ```sql
 SELECT count(DISTINCT locality) AS n_places FROM calls_112;
 ```
 
 :::{dropdown} Answer
-2939 is the number of different **names**. One name appears in several municipalities (`VILLANUEVA`, in 14), so a place is the pair "municipality + locality":
+2,939 is the number of different **names**. One name appears in several municipalities (`VILLANUEVA`, in 14), so a place is the pair "municipality + locality":
 
 ```sql
 SELECT count(DISTINCT (municipality, locality)) AS n_places
@@ -426,7 +426,7 @@ FROM calls_112
 WHERE locality IS NOT NULL;
 ```
 
-3477 different places. `count(DISTINCT (a, b))` counts different pairs; the brackets around the two columns join them into one value.
+3,477 different places. `count(DISTINCT (a, b))` counts different pairs; the brackets around the two columns join them into one value.
 :::
 
 **8.** We wanted to find the hardest day in Lena, the day with the most incidents. The answer is 2026-11-08.
@@ -462,7 +462,7 @@ GROUP BY incident_type
 ORDER BY n_rows DESC;
 ```
 
-Five rows. The most frequent is "Árbol o rama sobre vía o vehículo", with 15,588 rows; then "Caída de árbol", 10,902; "Caída de tendido eléctrico o poste", 4398; "Falta de suministro eléctrico", 1469; and "Árbol o rama sobre tendido eléctrico", 490.
+Five rows. The most frequent is "Árbol o rama sobre vía o vehículo", with 15,588 rows; then "Caída de árbol", 10,902; "Caída de tendido eléctrico o poste", 4,398; "Falta de suministro eléctrico", 1,469; and "Árbol o rama sobre tendido eléctrico", 490.
 :::
 
 **10.** In which year did Lena have the most rows, and how many?
@@ -480,7 +480,7 @@ LIMIT 1;
 The year 2018, with 84 rows.
 :::
 
-**11.** Which municipalities have 1000 rows or more? How many are there?
+**11.** Which municipalities have 1,000 rows or more? How many are there?
 
 :::{dropdown} Answer
 ```sql
@@ -491,7 +491,7 @@ HAVING count(*) >= 1000
 ORDER BY n_rows DESC;
 ```
 
-Seven municipalities: Gijón, 2219; Oviedo, 2143; Valdés, 1651; Llanes, 1634; Siero, 1631; Villaviciosa, 1136; Mieres, 1082.
+Seven municipalities: Gijón, 2,219; Oviedo, 2,143; Valdés, 1,651; Llanes, 1,634; Siero, 1,631; Villaviciosa, 1,136; Mieres, 1,082.
 :::
 
 **12.** How many incidents are there on average in one row of Lena? We round to two decimals.
@@ -640,7 +640,7 @@ GROUP BY incident_type
 ORDER BY n_municipalities DESC;
 ```
 
-The answer has five rows, one per type. `count(DISTINCT locality)` skips the rows without a locality (`NULL`), so it counts only the recorded names. No type has more than 78 municipalities: that is how many municipalities there are in Asturias and in our table. And one caveat: locality names repeat in different municipalities, so `n_localities` is the number of different **names**, not places. The whole table has 2939 different names but 3477 different pairs of "municipality + locality".
+The answer has five rows, one per type. `count(DISTINCT locality)` skips the rows without a locality (`NULL`), so it counts only the recorded names. No type has more than 78 municipalities: that is how many municipalities there are in Asturias and in our table. And one caveat: locality names repeat in different municipalities, so `n_localities` is the number of different **names**, not places. The whole table has 2,939 different names but 3,477 different pairs of "municipality + locality".
 :::
 
 ## Sources

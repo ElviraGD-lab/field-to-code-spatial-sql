@@ -53,7 +53,7 @@ In **Connections** we expand **pajares → Databases → pajares → Schemas →
 
 ![Fig. 1. The Tables folder menu: Import Data (1).](../../images/ch02/02-01-01-tables-menu.png)
 
-This is the menu of actions on tables. Here we can create a table with a form (**Create New Table**), look at the diagram of links (**View Diagram**, which we will need in chapter 4), or refresh the tree (**Refresh**, `F5`, which we know from lesson 1.5). We need **Import Data**: load data from a file into a table. We opened the menu on the **Tables** folder of the `public` schema, so DBeaver already knows where to load.
+This is the menu of actions on tables. Here we can create a table with a form (**Create New Table**), look at the diagram of links (**View Diagram**, which we will need in chapter 4), or refresh the tree (**Refresh**, `F5`). We need **Import Data**: load data from a file into a table. We opened the menu on the **Tables** folder of the `public` schema, so DBeaver already knows where to load.
 
 The **Data Transfer** wizard opens: this is DBeaver's name for both loading into a database and exporting from it. On the left are the five pages of the wizard: **Import source** (where from), **Input file(s)** (which file), **Tables mapping** (into which table, and how the columns will map), **Data load settings** (how to load) and **Confirm** (a summary before the run).
 
@@ -61,7 +61,7 @@ The **Data Transfer** wizard opens: this is DBeaver's name for both loading into
 
 **Target: public** is where we load. **Source format: CSV** is the file format. We select **CSV** and click **Next >**.
 
-At the bottom there are two more buttons worth knowing about. **Proceed** starts the load at once, from any page of the wizard. Until all the settings have been checked, we do not click it. **Save as task** saves all the settings as a task, so that the load can later be repeated with one button. This is the **Database Tasks** panel from lesson 1.3.
+At the bottom there are two more buttons worth knowing about. **Proceed** starts the load at once, from any page of the wizard. Until all the settings have been checked, we do not click it. **Save as task** saves all the settings as a task, so that the load can later be repeated with one button. Saved tasks are kept in the **Database Tasks** panel.
 
 ## How to read the file
 
@@ -104,7 +104,7 @@ The names stay Spanish: this is a raw table, where everything is as in the file,
 - `numero_incidencias` is `integer`: a whole number. DBeaver recognised it correctly.
 - `fecha` is text, not a date. We leave it that way: in lesson 2.3 we will see why a date stored as text "lies", and fix it.
 
-DBeaver chose the length 50 after looking at the first lines of the file. We checked the whole file: the longest value in it is in the `Localidad` column, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, 43 characters. It fits, so the load will go through, but there are only 7 characters to spare. PostgreSQL has the type `text` for text with no length limit. We will use it in lesson 2.3, when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
+DBeaver chose the length 50 after looking at the lines at the start of the file: how many it looks at is set by the import setting **Sample rows count** [3]. We checked the whole file: the longest value in it is in the `Localidad` column, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, 43 characters. It fits, so the load will go through, but there are only 7 characters to spare. PostgreSQL has the type `text` for text with no length limit. We will use it in lesson 2.3, when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
 
 **We look at how DBeaver will read the data.** The **Preview data** button shows the first rows:
 
@@ -126,7 +126,7 @@ After the load DBeaver opens the table in a separate **`calls_112_raw`** tab:
 
 This is the table editor. At the top there are three tabs: **Properties** (how the table is built), **Data** (the rows themselves) and **Diagram**. At the bottom of **Properties** are our five columns: four `varchar(50)` and `numero_incidencias` with the type `int4`, which is another name for the same `integer`, a 4-byte whole number. The **Not Null** column is empty everywhere: empty values are allowed in the table.
 
-In the tree on the left, **Tables** now holds two tables: `calls_112_raw` with a `3M` label, and the reference table `spatial_ref_sys` from lesson 1.5. The file is 2 MB, but the table is about 3: next to the data, the server keeps system information about each row.
+In the tree on the left, **Tables** now holds two tables: `calls_112_raw` with a `3M` label, and the coordinate system reference table `spatial_ref_sys`, which PostGIS brought. The file is 2 MB, but the table is about 3: next to the data, the server keeps system information about each row.
 
 ## The check
 
@@ -164,11 +164,11 @@ We switch to the **`calls_112_raw`** tab and, in it, to the **Data** tab:
 
 ![Fig. 11. The table data: DBeaver showed the first 200 rows (1, 2); an empty localidad cell (3).](../../images/ch02/02-01-11-data-tab.png)
 
-These are the rows of the table themselves. At the bottom it says `200 row(s) fetched` and `200+`: DBeaver fetched the first 200 rows from the server, not all 32,847. We remember the **200** box from lesson 1.4: that is how many rows DBeaver fetches at a time. The other rows are in the database, and we have just counted them; they simply come to the screen in portions. Something else is visible too: many rows have an empty `localidad` cell. The 112 operator did not always record the locality. We will see how to find such rows in lesson 2.2.
+These are the rows of the table themselves. At the bottom it says `200 row(s) fetched` and `200+`: DBeaver fetched the first 200 rows from the server, not all 32,847. The **200** is a DBeaver setting: that is how many rows DBeaver fetches at a time. The other rows are in the database, and we have just counted them; they simply come to the screen in portions. Something else is visible too: many rows have an empty `localidad` cell. The 112 operator did not always record the locality. We will see how to find such rows in lesson 2.2.
 
 ## We save the sheet
 
-We save the check sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the sheet tab → **Rename File**. The new name is `02_01_import_check.sql`: the study script of lesson 2.1, the check of the load. From now on we call it by this name.
+We save the check sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File**. The new name is `02_01_import_check.sql`: the study script of lesson 2.1, the check of the load. From now on we call it by this name.
 
 
 ## Spot the error
@@ -222,7 +222,7 @@ A whole number that takes 4 bytes. It is another name for the same type `integer
 SELECT count(*) AS n_rows FROM spatial_ref_sys;
 ```
 
-8500 rows: one for each coordinate system.
+8,500 rows: one for each coordinate system.
 :::
 
 **10.** What does the number returned by this note mean, and what does it tell us?
@@ -232,7 +232,7 @@ SELECT sum(numero_incidencias) - count(*) AS extra FROM calls_112_raw;
 ```
 
 :::{dropdown} Answer
-2614. If every row had exactly one incident, the sum would equal the number of rows and the answer would be 0. So some rows record more than one incident: 2614 more than there are rows in total.
+2,614. If every row had exactly one incident, the sum would equal the number of rows and the answer would be 0. So some rows record more than one incident: 2,614 more than there are rows in total.
 :::
 
 **11.** The column `localidad` has the type `varchar(50)`. What would happen during the load if the file had a name 60 characters long?
@@ -342,4 +342,5 @@ The server returns **78**, the number of municipalities recorded in the data she
 ## Sources
 
 1. The book's data sheet, `data/README.md` in the repository – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» These are calls to 112 and processed incidents, not verified damage.
-2. Cisco, "Resolve Excel CSV Delimiter and Locale Issues": in countries where the comma is the decimal sign, Excel separates CSV fields with a semicolon by default – https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (checked 14.12.2026).
+2. Cisco, "Resolve Excel CSV Delimiter and Quotation Issues": in countries where the comma is the decimal sign, Excel separates CSV fields with a semicolon by default – https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (checked 14.12.2026).
+3. DBeaver Documentation, "Data import" (CSV settings: **Sample rows count**, how many rows are read to guess the length and type of columns) – https://dbeaver.com/docs/dbeaver/Data-import/ (checked 17.12.2026).

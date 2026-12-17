@@ -41,7 +41,7 @@ En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL sc
 
 ## El año y el mes de una fecha: `extract`
 
-Volvemos a las 13 filas de Pajares de la lección 3.1 y les preguntamos algo nuevo: en qué año y en qué mes ocurrió cada una. De una fecha se puede sacar cualquiera de sus partes:
+Volvemos a las 13 filas cuya localidad es Pajares y les preguntamos algo nuevo: en qué año y en qué mes ocurrió cada una. De una fecha se puede sacar cualquiera de sus partes:
 
 ```sql
 SELECT incident_date,
@@ -57,9 +57,9 @@ ORDER BY incident_date;
 Vamos palabra por palabra:
 
 - **`extract(year FROM incident_date)`**: «saca el año de la fecha». Entre paréntesis va primero **qué** sacar (`year`, el año; `month`, el mes, de 1 a 12), después la palabra `FROM` y **de dónde** [1].
-- Este `FROM` no tiene nada que ver con el `FROM calls_112` de más abajo. Igual que en la lección 3.1 el `AND` de dentro de `BETWEEN` no era el «y» lógico. En SQL las palabras se repiten, y su sentido lo da el sitio que ocupan en la nota.
+- Este `FROM` no tiene nada que ver con el `FROM calls_112` de más abajo. Igual que el `AND` de dentro de `BETWEEN` no es el «y» lógico. En SQL las palabras se repiten, y su sentido lo da el sitio que ocupan en la nota.
 - **`AS year`, `AS month`**: los nombres de las columnas nuevas de la respuesta.
-- **`WHERE locality = 'PAJARES'`**: en la lección 3.1 vimos que el nombre está escrito exactamente así, de modo que ya no hace falta `LIKE`; basta con `=`.
+- **`WHERE locality = 'PAJARES'`**: en los datos el nombre está escrito exactamente así, en mayúsculas, de modo que ya no hace falta `LIKE`; basta con `=`.
 
 Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula** dos valores nuevos. Tomemos la primera fila: la fecha `2016-02-15`. De ella, `extract(year …)` dará 2016, y `extract(month …)`, 2. En la tabla no hay columnas así ni las habrá: el servidor las ha calculado solo para esta respuesta, como `n_rows` en la lección 3.1.
 
@@ -72,11 +72,11 @@ Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula
 
 ![Fig. 1. La nota con extract (1); las columnas nuevas year y month con el icono 123 (2); han llegado 13 filas (3).](../../images/ch03/03-02-01-extract.png)
 
-**13 filas**, las mismas que en la lección 3.1. `year` y `month` llevan el icono `123`: `extract` devuelve un **número** [1], y por eso DBeaver ha alineado los valores a la derecha.
+**13 filas**, todas las de Pajares. `year` y `month` llevan el icono `123`: `extract` devuelve un **número** [1], y por eso DBeaver ha alineado los valores a la derecha.
 
 El año aparece como `2,016`. Es la coma inglesa de los miles que ya conocemos de la lección 3.1: DBeaver la pone en cualquier número mayor que 999. En `23,314` no molestaba, pero un año con coma se lee de forma muy rara. Dentro de un paso veremos cómo evitarlo.
 
-Miremos ahora la columna `month`. La última fila, la decimotercera, no cabe en la pantalla, pero la vimos en la lección 3.1: 2026-03-03, marzo. Repartimos los meses:
+Miremos ahora la columna `month`. La última fila, la decimotercera, no cabe en la pantalla, así que la damos aquí: 2026-03-03, marzo. Repartimos los meses:
 
 | Meses | Filas | Cuántas |
 |---|---|---|
@@ -87,7 +87,7 @@ Miremos ahora la columna `month`. La última fila, la decimotercera, no cabe en 
 
 ## La fecha como texto: `to_char`
 
-En la lección 2.3, la función `to_date` convertía el texto `15/06/2012` en una fecha según el patrón `DD/MM/YYYY`. Tiene una pareja que trabaja en sentido contrario: **`to_char` toma una fecha y la escribe como texto según un patrón** [2]. Los patrones son los que ya conocemos, más uno nuevo:
+La función `to_date` convierte el texto `15/06/2012` en una fecha según el patrón `DD/MM/YYYY`. Tiene una pareja que trabaja en sentido contrario: **`to_char` toma una fecha y la escribe como texto según un patrón** [2]. Los patrones son los que ya conocemos, más uno nuevo:
 
 ```sql
 SELECT incident_date,
@@ -122,7 +122,7 @@ De aquí sale una regla sencilla:
 | contar, comparar, sumar | `extract` | un número |
 | leer, mostrar en un informe | `to_char` | un texto |
 
-El texto tiene un precio. Los meses como texto se comparan como palabras, letra por letra: por orden alfabético, `Apr` va antes que `Jan`, y `Dec`, antes que `Feb`. Es el mismo problema que con las fechas como texto de la lección 2.3. Por eso ordenamos y contamos por el número o por la fecha, y el texto lo dejamos para la vista.
+El texto tiene un precio. Los meses como texto se comparan como palabras, letra por letra: por orden alfabético, `Apr` va antes que `Jan`, y `Dec`, antes que `Feb`. Es el mismo problema que con las fechas guardadas como texto. Por eso ordenamos y contamos por el número o por la fecha, y el texto lo dejamos para la vista.
 
 ## Un rótulo propio: `CASE`
 
@@ -144,7 +144,7 @@ ORDER BY incident_date;
 `CASE` es una pequeña tabla de reglas dentro de la nota. Quien haya usado la función SI de Excel la reconocerá, solo que escrita con palabras:
 
 - **`CASE`** abre la elección.
-- **`WHEN condición THEN valor`**: «cuando la condición se cumpla, escribe este valor». La condición aquí es conocida: el mes `IN` una lista, de la lección 3.1.
+- **`WHEN condición THEN valor`**: «cuando la condición se cumpla, escribe este valor». La condición aquí es conocida: el mes `IN` una lista.
 - **`ELSE valor`**: «en todos los demás casos, escribe esto».
 - **`END`** cierra la elección, y `AS season` le da nombre a la columna nueva.
 
@@ -172,7 +172,7 @@ Lo importante de este paso. Hace un momento rotulábamos las filas a ojo, mirand
 
 ## Trabajamos con texto
 
-Tomamos el día de la nevada, el 28 de octubre de 2018, en Lena: en la lección 2.2 vimos que ese día allí hay 15 filas. Miramos los nombres de las localidades y le pedimos al servidor que los transforme de tres maneras:
+Tomamos el día de la nevada, el 28 de octubre de 2018, en Lena: ese día allí hay 15 filas. Miramos los nombres de las localidades y le pedimos al servidor que los transforme de tres maneras:
 
 ```sql
 SELECT locality,
@@ -208,7 +208,7 @@ Para una fila:
 
 **`||`** ha pegado los textos: `Lena / CAMPOMANES`. Pero en las filas 13 a 15, donde la localidad no está anotada, en `place` pone **`[NULL]`**: ha desaparecido todo el texto, aunque `Lena` sí está en esas filas.
 
-La lógica es la misma que con `NULL = NULL` en la lección 3.1. Le pedimos «pega a `Lena / ` un texto desconocido». Si pegamos algo desconocido, el resultado también es desconocido. El servidor no adivina ni se salta el hueco: responde honestamente `NULL`. Así se comportan casi todos los cálculos: **si al menos una parte es desconocida, todo el resultado es desconocido.**
+La lógica es la misma que en la comparación `NULL = NULL`. Le pedimos «pega a `Lena / ` un texto desconocido». Si pegamos algo desconocido, el resultado también es desconocido. El servidor no adivina ni se salta el hueco: responde honestamente `NULL`. Así se comportan casi todos los cálculos: **si al menos una parte es desconocida, todo el resultado es desconocido.**
 
 Las filas con `NULL` han quedado al final. Hemos ordenado las filas por `locality`, y por defecto, al ordenar de forma ascendente, el valor desconocido va después de todos los conocidos [5].
 
@@ -234,7 +234,7 @@ ORDER BY locality;
 - **`coalesce(locality, '(not recorded)')`**: «toma `locality`, y si ahí hay `NULL`, toma `'(not recorded)'`». El servidor recorre los valores entre paréntesis de izquierda a derecha y devuelve el primero que no es `NULL` [3].
 - La marca la escribimos nosotros, entre comillas. `'(not recorded)'` significa «no registrado»; los paréntesis sirven para que nadie confunda la marca con el nombre de un lugar real.
 
-En la documentación, `coalesce` está junto a `NULLIF`, de la lección 2.3, y son dos operaciones opuestas:
+En la documentación, `coalesce` está junto a `NULLIF`, con la que convertimos el texto vacío en `NULL`, y son dos operaciones opuestas:
 
 | Función | Qué hace | Ejemplo |
 |---|---|---|
@@ -247,11 +247,11 @@ En las filas 13 a 15, en `locality_filled` pone `(not recorded)`, y en `place`, 
 
 Aquí el orden importa. El servidor calcula la expresión de dentro hacia fuera, como la aritmética con paréntesis: primero `coalesce(locality, '(not recorded)')` convierte `NULL` en texto, y solo después `||` pega ese texto a `Lena / `.
 
-En la columna `locality` sigue habiendo `[NULL]`. `coalesce` no cambia nada en la tabla: en `calls_112` hay `NULL`, e `IS NULL` sigue encontrando 9 533 filas. Así está pensado: en la tabla guardamos la verdad («no lo sabemos»), y en el informe, para la vista, escribimos un rótulo comprensible. La documentación describe precisamente este uso habitual de `coalesce`: poner un valor en lugar de `NULL` cuando los datos se sacan para mostrarlos [3].
+En la columna `locality` sigue habiendo `[NULL]`. `coalesce` no cambia nada en la tabla: en `calls_112` hay `NULL`, e `IS NULL` sigue encontrando 9533 filas. Así está pensado: en la tabla guardamos la verdad («no lo sabemos»), y en el informe, para la vista, escribimos un rótulo comprensible. La documentación describe precisamente este uso habitual de `coalesce`: poner un valor en lugar de `NULL` cuando los datos se sacan para mostrarlos [3].
 
 ## Buscar sin distinguir mayúsculas en cualquier base de datos: `lower`
 
-En la lección 3.1 encontramos Pajares con `ILIKE` y vimos que `ILIKE` solo existe en PostgreSQL. Esta es la forma que funciona en cualquier base de datos SQL: **primero pasar todo el texto a minúsculas o a mayúsculas, y después comparar.**
+Pajares se puede encontrar con `ILIKE`, pero `ILIKE` solo existe en PostgreSQL. Esta es la forma que funciona en cualquier base de datos SQL: **primero pasar todo el texto a minúsculas o a mayúsculas, y después comparar.**
 
 ```sql
 SELECT count(*) AS n_rows
@@ -272,7 +272,7 @@ El patrón lo escribimos en minúsculas, porque a la izquierda ahora siempre hay
 
 ![Fig. 6. La nota con lower (1): 13 filas (2).](../../images/ch03/03-02-06-lower.png)
 
-**13 filas**, exactamente como con `ILIKE` en la lección 3.1:
+**13 filas**, exactamente las mismas que con `ILIKE`:
 
 | Forma | Dónde funciona | Cómo piensa el servidor |
 |---|---|---|

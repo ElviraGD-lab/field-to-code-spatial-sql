@@ -35,7 +35,7 @@ It tells the server "switch it on if it is not on yet". When repeated, the comma
 
 ## Where text lies
 
-In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line, as in lesson 2.2.
+In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line.
 
 We ask which day in the table is the first and which is the last. There are two functions for this: `min()` returns the smallest value in a column, and `max()` the largest.
 
@@ -83,7 +83,7 @@ The date is shown as year-month-day. This is how DBeaver shows any date.
 
 ## We design our own table
 
-In lesson 2.1 the import wizard designed the table for us: everything is text `varchar(50)`, with names as in the file. Now we design the table ourselves, the way an engineer designs a register: which columns, what goes in each, and which rules apply.
+The raw table was designed for us by the import wizard: everything is text `varchar(50)`, with names as in the file. Now we design the table ourselves, the way an engineer designs a register: which columns, what goes in each, and which rules apply.
 
 ```sql
 CREATE TABLE calls_112 (
@@ -101,23 +101,23 @@ We go through the columns:
 |---|---|---|---|
 | `incident_date` | `date`: a date | `NOT NULL`: cannot be empty | a call without a date makes no sense |
 | `municipality` | `text`: text of any length | `NOT NULL` | every row has a municipality |
-| `locality` | `text` | no rule, may be empty | 29% of rows have no locality recorded, as we found in lesson 2.2 |
+| `locality` | `text` | no rule, may be empty | 29% of rows have no locality recorded |
 | `incident_type` | `text` | `NOT NULL` | there is always a type |
 | `incidents` | `integer`: a whole number | `NOT NULL` and `CHECK (incidents > 0)` | a row only appears if there was at least one incident |
 
 Three more things.
 
-**The names are English,** the same ones we saw in the note in lesson 1.1: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. The table is called `calls_112`, without `_raw`: this is our clean table. From now on in the book we work with it, and `calls_112_raw` stays as the original, as we agreed in lesson 2.1.
+**The names are English,** the same ones we saw in the note in lesson 1.1: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. The table is called `calls_112`, without `_raw`: this is our clean table. From now on in the book we work with it, and `calls_112_raw` stays as the original.
 
 **`NOT NULL` and `CHECK` are rules the server checks by itself** [2]. `NOT NULL` does not let an empty value in. `CHECK` does not let in a value for which the condition in brackets is false. If someone tries to put in a row without a date or with zero incidents, the server will refuse. A CSV file cannot do this, as we said in lesson 1.1.
 
-**The `text` type is text of any length.** In lesson 2.1 the import wizard chose `varchar(50)`, and the longest value, 43 characters, fitted with only 7 to spare. `text` has no limit, and for names it is the usual choice in PostgreSQL.
+**The `text` type is text of any length.** For the raw table the import wizard chose `varchar(50)`, and the longest value, 43 characters, fitted with only 7 to spare. `text` has no limit, and for names it is the usual choice in PostgreSQL.
 
 For now `CREATE TABLE` only builds an empty table: columns and rules, without a single row. `⌘↩`:
 
 ![Fig. 3. The CREATE TABLE command (1); the answer on the Statistics tab: Updated Rows 0 (2).](../../images/ch02/02-03-03-create-table.png)
 
-As in lesson 1.5, DBeaver answered the `CREATE` command with the **Statistics** tab. **`Updated Rows 0`**: no row changed. That is as it should be: the table is empty. In the **Query** line the server repeated our command, which means it accepted it in full.
+DBeaver answers a `CREATE` command with the **Statistics** tab. **`Updated Rows 0`**: no row changed. That is as it should be: the table is empty. In the **Query** line the server repeated our command, which means it accepted it in full.
 
 ## We move the data: `INSERT … SELECT`
 
@@ -161,7 +161,7 @@ To the left of the note DBeaver has put a yellow triangle, and `calls_112` is un
 
 ## Checking the new table
 
-As after the load in lesson 2.1, we first prove that the move lost nothing. Only now we also check what we built the table for: the dates and the empty localities.
+As after any load, we first prove that the move lost nothing. Only now we also check what we built the table for: the dates and the empty localities.
 
 ```sql
 SELECT count(*)              AS n_rows,
@@ -216,7 +216,7 @@ SQL Error [23514]: ERROR: new row for relation "calls_112" violates check constr
   Detail: Failing row contains (2018-10-28, Lena, null, Caída de árbol, 0).
 ```
 
-We take it apart, as in lesson 1.4:
+We take the server's answer apart:
 
 - **`23514`** is the error code. Codes starting with `23` are violations of data rules; `23514` means a `CHECK` rule was broken [7].
 - **"new row … violates check constraint"**: the new row breaks the `CHECK` rule.
@@ -227,7 +227,7 @@ The server inserted neither the whole row nor any part of it: the table still ha
 
 ## We save the sheet
 
-We save the sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the sheet tab → **Rename File** → `02_03_own_table.sql`. This is the study script of lesson 2.3: our clean table from design to the check of its rules. From now on until the end of the book we call it by this name.
+We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `02_03_own_table.sql`. This is the study script of lesson 2.3: our clean table from design to the check of its rules. From now on until the end of the book we call it by this name.
 
 ![Fig. 9. The sheet saved under the name 02_03_own_table (1).](../../images/ch02/02-03-09-saved.png)
 

@@ -20,7 +20,7 @@ Retengamos desde ya lo principal: DBeaver no guarda datos. Los datos están en e
 https://dbeaver.io/download/
 ```
 
-Cogemos **DBeaver Community**, versión 26.3.0. Todas las capturas del libro están hechas con ella.
+Cogemos **DBeaver Community**, versión 26.3.0 [1]. Todas las capturas del libro están hechas con ella.
 
 **2. Elegimos el archivo para nuestro ordenador.**
 
@@ -95,7 +95,7 @@ Qué hemos aprendido con el experimento: muchos botones abren paneles o ventanas
 
 ![Fig. 4. Menú Window: los paneles Connections, Projects, Files, Database Tasks; debajo, Show View, Customize Perspective, Reset Perspective, Preferences.](../../images/ch01/01-03-04-window-menu.png)
 
-En el centro del menú aparecen los paneles. Llevan una marca los que están abiertos ahora: en nuestro caso, **Connections** y **Files**. Un clic en un panel sin marca lo vuelve a abrir. **Show View** lleva a la lista completa de paneles de DBeaver. Y **Reset Perspective** devuelve toda la ventana a como estaba recién instalada, por si nos hemos liado del todo con los paneles.
+En el centro del menú aparecen los paneles. Llevan una marca los que están abiertos ahora: en nuestro caso, **Connections** y **Files**. Un clic en un panel sin marca lo vuelve a abrir. **Show View** lleva a la lista completa de paneles de DBeaver [2]. Y **Reset Perspective** devuelve toda la ventana a como estaba recién instalada, por si nos hemos liado del todo con los paneles.
 
 ## Dos ajustes antes de la primera nota
 

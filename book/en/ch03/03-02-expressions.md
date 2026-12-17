@@ -41,7 +41,7 @@ In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. W
 
 ## Year and month from a date: `extract`
 
-We go back to the 13 Pajares rows from lesson 3.1 and ask about them in a new way: in which year and which month did it happen? Any part of a date can be taken out of it:
+We go back to the 13 rows whose locality is Pajares and ask about them in a new way: in which year and which month did it happen? Any part of a date can be taken out of it:
 
 ```sql
 SELECT incident_date,
@@ -57,9 +57,9 @@ ORDER BY incident_date;
 We go through it word by word:
 
 - **`extract(year FROM incident_date)`** takes the year out of the date. Inside the brackets comes first **what** to take (`year` for the year, `month` for the month, from 1 to 12), then the word `FROM`, then **where from** [1].
-- This `FROM` has nothing to do with `FROM calls_112` below. In the same way, in lesson 3.1, the `AND` inside `BETWEEN` was not the logical "and". Words in SQL repeat, and their place in the note gives them their meaning.
+- This `FROM` has nothing to do with `FROM calls_112` below. In the same way, the `AND` inside `BETWEEN` is not the logical "and". Words in SQL repeat, and their place in the note gives them their meaning.
 - **`AS year`, `AS month`** are the names of the new answer columns.
-- **`WHERE locality = 'PAJARES'`**: in lesson 3.1 we found that the name is written exactly like this, so we no longer need `LIKE`; `=` is enough.
+- **`WHERE locality = 'PAJARES'`**: in the data the name is written exactly like this, in capitals, so we no longer need `LIKE`; `=` is enough.
 
 How the server works with such a note. For each Pajares row it **calculates** two new values. We take the first row: the date `2016-02-15`. From it `extract(year …)` gives 2016, and `extract(month …)` gives 2. The table has no such columns and will not get them: the server calculated them only for this answer, like `n_rows` in lesson 3.1.
 
@@ -72,11 +72,11 @@ How the server works with such a note. For each Pajares row it **calculates** tw
 
 ![Fig. 1. The note with extract (1); the new columns year and month with the 123 icon (2); 13 rows arrived (3).](../../images/ch03/03-02-01-extract.png)
 
-**13 rows**, the same as in lesson 3.1. `year` and `month` have the `123` icon: `extract` returns a **number** [1], so DBeaver aligned the values to the right.
+**13 rows**, all the Pajares rows. `year` and `month` have the `123` icon: `extract` returns a **number** [1], so DBeaver aligned the values to the right.
 
 The year is shown as `2,016`. This is the English thousands comma we know from lesson 3.1: DBeaver puts it into any number above 999. In `23,314` it did no harm, but a year with a comma looks absurd. In a moment we will see how to avoid it.
 
-Now we look at the `month` column. The last, thirteenth row did not fit on the screen, but we saw it in lesson 3.1: 2026-03-03, March. We sort out the months:
+Now we look at the `month` column. The last, thirteenth row did not fit on the screen, so here it is: 2026-03-03, March. We sort out the months:
 
 | Months | Rows | How many |
 |---|---|---|
@@ -87,7 +87,7 @@ Now we look at the `month` column. The last, thirteenth row did not fit on the s
 
 ## A date as text: `to_char`
 
-In lesson 2.3 the function `to_date` turned the text `15/06/2012` into a date by the pattern `DD/MM/YYYY`. It has a partner that works the other way round: **`to_char` takes a date and writes it as text by a pattern** [2]. The patterns are the ones we know, plus one new one:
+The function `to_date` turns the text `15/06/2012` into a date by the pattern `DD/MM/YYYY`. It has a partner that works the other way round: **`to_char` takes a date and writes it as text by a pattern** [2]. The patterns are the ones we know, plus one new one:
 
 ```sql
 SELECT incident_date,
@@ -122,7 +122,7 @@ From this comes a simple rule:
 | count, compare, add | `extract` | a number |
 | read, show in a report | `to_char` | text |
 
-Text has a price. Text months are compared like words, letter by letter: alphabetically `Apr` comes before `Jan`, and `Dec` before `Feb`. This is the same trouble as with dates stored as text in lesson 2.3. So we sort and count by the number or the date, and leave the text for the eye.
+Text has a price. Text months are compared like words, letter by letter: alphabetically `Apr` comes before `Jan`, and `Dec` before `Feb`. This is the same trouble as with dates stored as text. So we sort and count by the number or the date, and leave the text for the eye.
 
 ## Our own label: `CASE`
 
@@ -144,7 +144,7 @@ ORDER BY incident_date;
 `CASE` is a small table of rules inside the note. Anyone who has used the IF function in Excel will recognise it, only written in words:
 
 - **`CASE`** opens the choice.
-- **`WHEN condition THEN value`**: when the condition is true, write this value. The condition here is a familiar one: the month `IN` a list, from lesson 3.1.
+- **`WHEN condition THEN value`**: when the condition is true, write this value. The condition here is a familiar one: the month `IN` a list.
 - **`ELSE value`**: in all other cases, write this.
 - **`END`** closes the choice, and `AS season` gives the new column its name.
 
@@ -172,7 +172,7 @@ The main point of this step. A moment ago we labelled the rows by eye, from a sc
 
 ## We work with text
 
-We take the day of the snowfall, 28 October 2018, in Lena: in lesson 2.2 we saw that there are 15 rows for that day. We look at the names of the localities and ask the server to rework them in three ways:
+We take the day of the snowfall, 28 October 2018, in Lena: there are 15 rows for that day. We look at the names of the localities and ask the server to rework them in three ways:
 
 ```sql
 SELECT locality,
@@ -208,7 +208,7 @@ For one row:
 
 **`||`** joined the texts: `Lena / CAMPOMANES`. But in rows 13–15, where the locality is not recorded, `place` shows **`[NULL]`**: the whole text has gone, although these rows do have `Lena`.
 
-The logic is the same as with `NULL = NULL` in lesson 3.1. We ask: "attach an unknown text to `Lena / `". If we attach something unknown, the result is unknown too. The server does not guess and does not skip the empty place; it honestly answers `NULL`. Almost all calculations behave this way: **if even one part is unknown, the whole result is unknown.**
+The logic is the same as in the comparison `NULL = NULL`. We ask: "attach an unknown text to `Lena / `". If we attach something unknown, the result is unknown too. The server does not guess and does not skip the empty place; it honestly answers `NULL`. Almost all calculations behave this way: **if even one part is unknown, the whole result is unknown.**
 
 The rows with `NULL` went to the end. We sorted the rows by `locality`, and by default an unknown value goes after all the known ones when sorting in ascending order [5].
 
@@ -234,7 +234,7 @@ ORDER BY locality;
 - **`coalesce(locality, '(not recorded)')`** takes `locality`, and if it is `NULL`, takes `'(not recorded)'` instead. The server looks at the values in the brackets from left to right and returns the first one that is not `NULL` [3].
 - We write the label ourselves, in quotes. `'(not recorded)'` says the place was not recorded; the brackets make sure the label cannot be taken for the name of a real place.
 
-In the documentation `coalesce` stands next to `NULLIF` from lesson 2.3, and they are opposite operations:
+In the documentation `coalesce` stands next to `NULLIF`, which we used to turn empty text into `NULL`, and they are opposite operations:
 
 | Function | What it does | Example |
 |---|---|---|
@@ -251,7 +251,7 @@ The `locality` column still shows `[NULL]`. `coalesce` changes nothing in the ta
 
 ## Searching without regard to case in any database: `lower`
 
-In lesson 3.1 we found Pajares with `ILIKE` and noted that `ILIKE` exists only in PostgreSQL. Here is a way that works in any SQL database: **first bring the text to one case, then compare.**
+Pajares can be found with `ILIKE`, but `ILIKE` exists only in PostgreSQL. Here is a way that works in any SQL database: **first bring the text to one case, then compare.**
 
 ```sql
 SELECT count(*) AS n_rows
@@ -272,7 +272,7 @@ We write the pattern in small letters, because the left side now always has smal
 
 ![Fig. 6. The note with lower (1): 13 rows (2).](../../images/ch03/03-02-06-lower.png)
 
-**13 rows**, exactly as with `ILIKE` in lesson 3.1:
+**13 rows**, exactly as many as with `ILIKE`:
 
 | Method | Where it works | How the server thinks |
 |---|---|---|
@@ -385,7 +385,7 @@ WHERE municipality = 'Lena'
 SELECT count(*) FROM calls_112 WHERE extract(year FROM incident_date) = 2019;
 ```
 
-3054 rows.
+3,054 rows.
 :::
 
 **11.** How many characters does the longest locality name in the table have? (A hint: `max()` also works with a calculated value.)
@@ -447,7 +447,7 @@ FROM calls_112
 WHERE lower(incident_type) LIKE '%tendido%';
 ```
 
-4888 rows and 2 types: both power line types. These are the same rows the two types give when we list them with `IN`.
+4,888 rows and 2 types: both power line types. These are the same rows the two types give when we list them with `IN`.
 :::
 
 ## Explain it in your own words

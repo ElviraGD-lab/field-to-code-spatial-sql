@@ -75,7 +75,7 @@ Before running it, we estimate. The answer is certainly less than the 32,847 row
 
 ![Fig. 1. The note with OR (1) and the answer: 4,888 rows and 5,037 incidents (2).](../../images/ch03/03-01-01-or.png)
 
-**4,888 rows, 5,037 incidents** from 2012 to 2026. There are more incidents than rows: as we learnt in lesson 2.2, one row can stand for several cases in one day.
+**4,888 rows, 5,037 incidents** from 2012 to 2026. There are more incidents than rows: one row can stand for several cases in one day.
 
 We split the note over four lines and put `OR` at the start of a line, under `WHERE`. The server does not care where the line breaks are: it reads the note up to the semicolon. The line breaks are for people, so that each condition stands on its own line.
 
@@ -163,12 +163,12 @@ WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
 
 - `BETWEEN '2018-10-27' AND '2018-10-29'` means "not before the 27th and not after the 29th". Both ends are **included** in the range [3].
 - It is the same as `incident_date >= '2018-10-27' AND incident_date <= '2018-10-29'`, only shorter [3]. Here `>=` means "greater than or equal to", and `<=` "less than or equal to".
-- We write dates as year-month-day: this way the server understands them without help, as we saw in lesson 2.3.
+- We write dates as year-month-day: this way the server understands them without help.
 - The word `AND` here is part of `BETWEEN`, not the logical "and". It only separates the start of the range from its end.
 
-`BETWEEN` works correctly because `incident_date` is stored as a date. If we asked the raw table this way, where the date is text, the server would compare letter by letter, and the range would catch quite different days. This is the very trouble we looked at in lesson 2.3.
+`BETWEEN` works correctly because `incident_date` is stored as a date. If we asked the raw table this way, where the date is text, the server would compare letter by letter, and the range would catch quite different days. That is why we keep the date as a date.
 
-We estimate. In lesson 2.2 we learnt that the table has 227 rows for 28 October alone. So for three days there will be more than 227 rows.
+We estimate. The table has 227 rows for 28 October alone. So for three days there will be more than 227 rows.
 
 ![Fig. 5. The note with BETWEEN (1) and the answer: 324 rows and 361 incidents (2).](../../images/ch03/03-01-05-between.png)
 
@@ -199,7 +199,7 @@ The pattern is always compared with the whole text [4]. So `'%PAJARES%'` means: 
 
 The last column shows that `LIKE` without `%` and `_` looks only for an exact match, like `=`.
 
-This time we ask not for a count but for the rows themselves, and we put them in date order with `ORDER BY` from lesson 2.2.
+This time we ask not for a count but for the rows themselves, and we put them in date order with `ORDER BY`.
 
 ![Fig. 6. The note with LIKE (1); PAJARES in every row of the locality column (2); 13 rows arrived (3).](../../images/ch03/03-01-06-like-pajares.png)
 
@@ -217,7 +217,7 @@ SELECT count(*) AS n_rows FROM calls_112 WHERE locality LIKE '%pajares%';
 
 ![Fig. 7. LIKE with small letters (1): 0 rows (2).](../../images/ch03/03-01-07-like-lower.png)
 
-**0 rows.** This is not an error but an honest answer to our question: there are no rows with `pajares` written in small letters. A quiet trap of the same kind as in lesson 2.2: the answer looks plausible, and if we did not know how the data are written, we might decide that nothing ever happened in Pajares.
+**0 rows.** This is not an error but an honest answer to our question: there are no rows with `pajares` written in small letters. A quiet trap: the answer looks plausible, and if we did not know how the data are written, we might decide that nothing ever happened in Pajares.
 
 PostgreSQL has `ILIKE`: the same as `LIKE`, but without the difference between capital and small letters [4]:
 
@@ -265,13 +265,13 @@ The answer is the same, 13 rows: the table has only one Pajares. But the note wi
 
 ## Why `= NULL` does not work
 
-In lesson 2.3 we turned the empty localities into a real `NULL`, "the value is unknown". There are 9,533 such rows. We try to find them with an ordinary `=` comparison. But first we work out how the server compares with `NULL` at all.
+In the clean table the empty localities are a real `NULL`, "the value is unknown". There are 9,533 such rows. We try to find them with an ordinary `=` comparison. But first we work out how the server compares with `NULL` at all.
 
 Imagine we are asked: "Is the locality in this row equal to PAJARES?" And the row says "unknown". The honest answer is neither "yes" nor "no" but "I don't know". Perhaps it was Pajares and it was just not recorded. Or perhaps not.
 
 The server reasons the same way. A comparison with `NULL` using `=` gives neither "yes" nor "no" but **a third answer, "unknown"**, and that is `NULL` too [3]. Even `NULL = NULL` is "unknown": two unknown values may be the same, or may not.
 
-For the question "is the value unknown?" there is a special test, `IS NULL`, which we know from lesson 2.2. It does not compare two values; it asks about the value itself, and its answer is always definite: "yes" or "no" [3].
+For the question "is the value unknown?" there is a special test, `IS NULL`. It does not compare two values; it asks about the value itself, and its answer is always definite: "yes" or "no" [3].
 
 We ask the server directly, without a table:
 
@@ -331,7 +331,7 @@ One more detail in the figure: the number is shown as `23,314`. The comma here i
 
 ## We save the sheet
 
-We save the sheet (`⌘S`) and rename it, as in earlier lessons: right-click the sheet tab → **Rename File** → `03_01_filters.sql`.
+We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `03_01_filters.sql`.
 
 ![Fig. 11. The sheet saved under the name 03_01_filters (1).](../../images/ch03/03-01-11-saved.png)
 
@@ -340,7 +340,7 @@ We save the sheet (`⌘S`) and rename it, as in earlier lessons: right-click the
 
 All four notes ran without an error, but the answer is not the right one. Let us find why.
 
-**5.** Question: "how many rows are there from 27 to 29 October 2018?". The raw table answered 2530, although the clean table has 324 rows for those days.
+**5.** Question: "how many rows are there from 27 to 29 October 2018?". The raw table answered 2,530, although the clean table has 324 rows for those days.
 
 ```sql
 SELECT count(*) FROM calls_112_raw WHERE fecha BETWEEN '27/10/2018' AND '29/10/2018';

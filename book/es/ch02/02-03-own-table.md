@@ -35,7 +35,7 @@ Le dice al servidor «actívalo si todavía no está activado». Al repetirla, l
 
 ## Donde el texto engaña
 
-En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva, como en la lección 2.2.
+En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva.
 
 Preguntemos cuál es el primer día de la tabla y cuál el último. Para eso hay dos funciones: `min()` devuelve el valor más pequeño de la columna, y `max()`, el más grande.
 
@@ -83,7 +83,7 @@ La fecha aparece en la forma año-mes-día. Así muestra DBeaver cualquier fecha
 
 ## Diseñamos nuestra tabla
 
-En la lección 2.1, la tabla la ideó por nosotros el asistente de importación: todo texto `varchar(50)`, con los nombres del archivo. Ahora la tabla la diseñamos nosotros, como un ingeniero diseña un estadillo: qué columnas hay, qué va en cada una y qué reglas se aplican.
+La tabla en bruto la ideó por nosotros el asistente de importación: todo texto `varchar(50)`, con los nombres del archivo. Ahora la tabla la diseñamos nosotros, como un ingeniero diseña un estadillo: qué columnas hay, qué va en cada una y qué reglas se aplican.
 
 ```sql
 CREATE TABLE calls_112 (
@@ -101,23 +101,23 @@ Vamos columna por columna:
 |---|---|---|---|
 | `incident_date` | `date`: fecha | `NOT NULL`: no puede estar vacía | una llamada sin fecha no tiene sentido |
 | `municipality` | `text`: texto de cualquier longitud | `NOT NULL` | cada fila tiene su municipio |
-| `locality` | `text` | sin regla, puede estar vacía | en el 29 % de las filas no se anotó la localidad, lo vimos en la lección 2.2 |
+| `locality` | `text` | sin regla, puede estar vacía | en el 29 % de las filas no se anotó la localidad |
 | `incident_type` | `text` | `NOT NULL` | el tipo siempre está |
 | `incidents` | `integer`: número entero | `NOT NULL` y `CHECK (incidents > 0)` | una fila solo aparece si hubo al menos una incidencia |
 
 Tres cosas más.
 
-**Los nombres están en inglés,** los mismos que vimos en la nota de la lección 1.1: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. La tabla se llama `calls_112`, sin `_raw`: es nuestra tabla limpia. A partir de aquí en el libro trabajamos con ella, y `calls_112_raw` se queda como original, tal como acordamos en la lección 2.1.
+**Los nombres están en inglés,** los mismos que vimos en la nota de la lección 1.1: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. La tabla se llama `calls_112`, sin `_raw`: es nuestra tabla limpia. A partir de aquí en el libro trabajamos con ella, y `calls_112_raw` se queda como original.
 
 **`NOT NULL` y `CHECK` son reglas que el servidor comprueba él solo** [2]. `NOT NULL` no deja pasar un valor vacío. `CHECK` no deja pasar un valor para el que la condición entre paréntesis sea falsa. Si alguien intenta meter una fila sin fecha o con cero incidencias, el servidor la rechazará. Un archivo CSV no sabe hacer esto, como vimos en la lección 1.1.
 
-**El tipo `text` es texto de cualquier longitud.** En la lección 2.1, el asistente de importación eligió `varchar(50)`, y el valor más largo, de 43 caracteres, cupo con un margen de solo 7 caracteres. `text` no tiene límite, y para nombres es la elección habitual en PostgreSQL.
+**El tipo `text` es texto de cualquier longitud.** Para la tabla en bruto, el asistente de importación eligió `varchar(50)`, y el valor más largo, de 43 caracteres, cupo con un margen de solo 7 caracteres. `text` no tiene límite, y para nombres es la elección habitual en PostgreSQL.
 
 De momento, `CREATE TABLE` solo construye una tabla vacía: columnas y reglas, sin una sola fila. `⌘↩`:
 
 ![Fig. 3. La orden CREATE TABLE (1); la respuesta en la pestaña Statistics: Updated Rows 0 (2).](../../images/ch02/02-03-03-create-table.png)
 
-Como en la lección 1.5, a la orden `CREATE` DBeaver ha respondido con la pestaña **Statistics**. **`Updated Rows 0`**: no ha cambiado ninguna fila. Es lo esperado, porque la tabla está vacía. En la línea **Query**, el servidor ha repetido nuestra orden, lo que significa que la ha aceptado entera.
+A la orden `CREATE`, DBeaver responde con la pestaña **Statistics**. **`Updated Rows 0`**: no ha cambiado ninguna fila. Es lo esperado, porque la tabla está vacía. En la línea **Query**, el servidor ha repetido nuestra orden, lo que significa que la ha aceptado entera.
 
 ## Pasamos los datos: `INSERT … SELECT`
 
@@ -161,7 +161,7 @@ A la izquierda de la nota, DBeaver ha puesto un triángulo amarillo, y debajo de
 
 ## Comprobamos la tabla nueva
 
-Como después de la carga en la lección 2.1, primero demostramos que el traspaso se ha hecho sin pérdidas. Solo que ahora comprobamos también aquello para lo que hemos construido la tabla: las fechas y las localidades vacías.
+Como después de cualquier carga, primero demostramos que el traspaso se ha hecho sin pérdidas. Solo que ahora comprobamos también aquello para lo que hemos construido la tabla: las fechas y las localidades vacías.
 
 ```sql
 SELECT count(*)              AS n_rows,
@@ -174,7 +174,7 @@ FROM calls_112;
 
 Lo nuevo aquí es **`count(locality)`**. El asterisco de `count(*)` significa «todas las filas». Con el nombre de una columna, `count` cuenta solo las filas que tienen valor en esa columna, es decir, que no son `NULL` [5]. Si `NULLIF` ha funcionado, en `locality` ya no quedan cadenas vacías, sino `NULL`, y `count(locality)` se las saltará.
 
-**Predicción.** Decimos los cinco números de antemano. Filas: 32 847; incidencias: 35 461, como en la ficha. Filas con localidad: 32 847 − 9 533 = 23 314. Fechas: 2012-06-15 y 2026-11-19.
+**Predicción.** Decimos los cinco números de antemano. Filas: 32 847; incidencias: 35 461, como en la ficha. Filas con localidad: 32 847 − 9533 = 23 314. Fechas: 2012-06-15 y 2026-11-19.
 
 ![Fig. 6. La nota de comprobación (1) y la respuesta: los cinco números coinciden con lo esperado (2).](../../images/ch02/02-03-06-check-new-table.png)
 
@@ -186,7 +186,7 @@ Lo nuevo aquí es **`count(locality)`**. El asterisco de `count(*)` significa «
 | `first_day` | 2012-06-15 | 2012-06-15 |
 | `last_day` | 2026-11-19 | 2026-11-19 |
 
-El traspaso se ha hecho sin pérdidas. Las fechas son ahora fechas, y `min` y `max` dicen la verdad. Y las 9 533 cadenas vacías se han convertido en un `NULL` de verdad.
+El traspaso se ha hecho sin pérdidas. Las fechas son ahora fechas, y `min` y `max` dicen la verdad. Y las 9533 cadenas vacías se han convertido en un `NULL` de verdad.
 
 Buscamos la tabla nueva en el árbol. En **Connections** desplegamos **pajares → Databases → pajares → Schemas → public**, hacemos clic en la propia carpeta **Tables** para seleccionarla y pulsamos `F5`. Hay que actualizar justo la carpeta en la que ha aparecido la tabla: si está seleccionada una tabla vecina, DBeaver actualizará solo esa tabla.
 
@@ -216,7 +216,7 @@ SQL Error [23514]: ERROR: new row for relation "calls_112" violates check constr
   Detail: Failing row contains (2018-10-28, Lena, null, Caída de árbol, 0).
 ```
 
-Lo desmontamos como en la lección 1.4:
+Desmontamos la respuesta del servidor por partes:
 
 - **`23514`** es el código de error. Los códigos que empiezan por `23` son infracciones de las reglas de los datos; `23514` significa que se ha incumplido una regla `CHECK` [7].
 - **«new row … violates check constraint»**: la fila nueva incumple una regla `CHECK`.
@@ -227,7 +227,7 @@ El servidor no ha insertado ni la fila entera ni una parte de ella: la tabla sig
 
 ## Guardamos la hoja
 
-Guardamos la hoja (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: botón derecho en la pestaña de la hoja → **Rename File** → `02_03_own_table.sql`. Es el script de la lección 2.3: contiene nuestra tabla limpia, desde el diseño hasta la comprobación de las reglas. Hasta el final del libro lo llamamos así.
+Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File** → `02_03_own_table.sql`. Es el script de la lección 2.3: contiene nuestra tabla limpia, desde el diseño hasta la comprobación de las reglas. Hasta el final del libro lo llamamos así.
 
 ![Fig. 9. La hoja guardada con el nombre 02_03_own_table (1).](../../images/ch02/02-03-09-saved.png)
 
@@ -255,7 +255,7 @@ SELECT count(*) FROM calls_112 WHERE locality = '';
 ```
 
 :::{dropdown} Respuesta
-En la tabla limpia ya no hay textos vacíos: `NULLIF` los ha convertido en `NULL`, y `NULL` no es igual ni siquiera a un texto vacío. Lo correcto es `WHERE locality IS NULL`: 9 533 filas.
+En la tabla limpia ya no hay textos vacíos: `NULLIF` los ha convertido en `NULL`, y `NULL` no es igual ni siquiera a un texto vacío. Lo correcto es `WHERE locality IS NULL`: 9533 filas.
 :::
 
 **7.** La copia ha funcionado, y la comprobación de filas, suma y fechas cuadra. Pero en la columna `municipality` ahora hay `Caída de árbol` y `Árbol o rama sobre vía o vehículo`.
@@ -426,7 +426,7 @@ En la tabla en bruto, `fecha` es texto, y el texto se compara carácter por car�
 **20. ¿Por qué la columna `locality` no tiene la regla `NOT NULL`?**
 
 :::{dropdown} Respuesta
-Porque en 9 533 filas no se anotó la localidad. Con la regla `NOT NULL`, el servidor se habría negado a pasar esas filas, y el traspaso entero no se habría hecho.
+Porque en 9533 filas no se anotó la localidad. Con la regla `NOT NULL`, el servidor se habría negado a pasar esas filas, y el traspaso entero no se habría hecho.
 :::
 
 **21. ¿En qué se diferencian `count(*)` y `count(locality)`?**

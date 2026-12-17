@@ -12,7 +12,7 @@ We recall lesson 1.1: the server is the archivist, and the client is the window 
 
 - **Host**: which computer the server runs on. Our server is on this same computer, and such a computer is always called `localhost`, meaning "here".
 - **Port**: which door to knock on. For PostgreSQL it is `5432` (lesson 1.2).
-- **Database**: which database to go to. One server can hold any number of databases. We do not have our own yet, so we go to `postgres`. This system database exists on every server from the very start.
+- **Database**: which database to go to. One server can hold any number of databases. We do not have our own yet, so we go to `postgres`. It is the default database, and it exists on every server from the very start.
 - **Username**: in whose name we enter. The main user of the server is also called `postgres`.
 
 A connection is simply this address and name saved in DBeaver. We create it once and then use it.
@@ -81,7 +81,7 @@ This is the path from figure 1 of lesson 1.1, only now we have walked along it o
 - **Databases** are the databases on this server. Only one is visible, `postgres`, because we did not tick **Show all databases**: DBeaver shows only the database we named in the connection.
 - **Schemas** are the schemas. A schema is like a department in an archive: one database can be divided into several schemas, and tables live in schemas. Every new database has the `public` schema. If we do not name a schema, everything is created in it.
 - `postgres` and `public` are in bold. This means our notes will go exactly here for now. We will see this on the toolbar too.
-- Inside `public` there are folders for the kinds of things a database stores. The main one is **Tables**. It has no **>** arrow, which means it is empty: the system database has no tables. Our tables will appear in our own database. **Views** are saved questions; we come to them in lesson 5.3. **Indexes** are tables of contents that speed up searches. **Functions** are functions, ready-made actions. We do not need the other folders yet.
+- Inside `public` there are folders for the kinds of things a database stores. The main one is **Tables**. It has no **>** arrow, which means it is empty: the default database has no tables. Our tables will appear in our own database. **Views** are saved questions; we come to them in lesson 5.3. **Indexes** are tables of contents that speed up searches. **Functions** are functions, ready-made actions. We do not need the other folders yet.
 - Below `public` there are more folders of the database, among them **Extensions**, the extensions switched on in this database. PostGIS will arrive here in lesson 1.5.
 
 None of the folders in `public` has an arrow: the schema is empty. This is the honest picture of a new server.

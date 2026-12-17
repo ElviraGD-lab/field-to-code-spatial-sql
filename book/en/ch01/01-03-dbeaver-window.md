@@ -20,7 +20,7 @@ We note the main point straight away: DBeaver does not store data. The data are 
 https://dbeaver.io/download/
 ```
 
-We take **DBeaver Community**, version 26.3.0. All the screenshots in the book were made with it.
+We take **DBeaver Community**, version 26.3.0 [1]. All the screenshots in the book were made with it.
 
 **2. Choose the file for our computer.**
 
@@ -95,7 +95,7 @@ What the experiment taught us: many buttons open new panels or windows. Nothing 
 
 ![Fig. 4. The Window menu: the Connections, Projects, Files and Database Tasks panels; below them Show View, Customize Perspective, Reset Perspective, Preferences.](../../images/ch01/01-03-04-window-menu.png)
 
-The middle of the menu lists the panels. The ones open now have a tick: for us that is **Connections** and **Files**. Clicking a panel without a tick opens it again. **Show View** leads to the full list of all DBeaver panels. And **Reset Perspective** returns the whole window to the way it looked right after installation, in case we get completely lost among the panels.
+The middle of the menu lists the panels. The ones open now have a tick: for us that is **Connections** and **Files**. Clicking a panel without a tick opens it again. **Show View** leads to the full list of all DBeaver panels [2]. And **Reset Perspective** returns the whole window to the way it looked right after installation, in case we get completely lost among the panels.
 
 ## Two settings before the first note
 

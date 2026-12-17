@@ -39,7 +39,7 @@ It did not understand it: `42601` is a syntax error, the note is written wrongly
 
 ## We create the database
 
-We open DBeaver, expand the `PostgreSQL@localhost` connection in **Connections** and open a new sheet: **SQL ▾ → New SQL script** (lesson 1.4). We write one note:
+We open DBeaver, expand the `PostgreSQL@localhost` connection in **Connections** and open a new sheet: **SQL ▾ → New SQL script**. We write one note:
 
 ```sql
 CREATE DATABASE pajares;
@@ -58,7 +58,7 @@ We put the cursor on the line and press `⌘↩`.
 At the bottom, the tab that opened is not **Results** but **Statistics 1**. This is new. `SELECT` asked a question, and the server answered with a table. `CREATE` asks nothing; it does something. There is nothing to show as a table, so DBeaver shows a report on the run:
 
 - **Updated Rows 0**: no rows in any table changed. We created a database; we did not change data.
-- **Execute time 0.222s**: how long the work took. This is noticeably longer than `SELECT 1 + 1` in lesson 1.4, because the server was creating a new database on disk.
+- **Execute time 0.222s**: how long the work took. This is noticeably longer than a simple sum like `SELECT 1 + 1`, because the server was creating a new database on disk.
 - **Query**: which note ran.
 
 In the screenshot the note is typed in lower case, `create database`, and the server ran it. The server does not care whether the words are in capitals or lower case. Capitals are a programmers' habit that makes the language words easier to tell apart from names. In the book we write SQL words in capitals.
@@ -73,9 +73,9 @@ CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;
 
 ## We move the connection to the new database
 
-The database exists, but we cannot see it in the tree on the left. We recall lesson 1.4: we did not tick **Show all databases**, so DBeaver shows only the database named in the connection, which is `postgres`. We will not tick that box now either: it would show every database on the server, and we need to work in one. Instead, we move the connection to the new database.
+The database exists, but we cannot see it in the tree on the left. The reason is in the connection settings: we did not tick **Show all databases**, so DBeaver shows only the database named in the connection, which is `postgres`. We will not tick that box now either: it would show every database on the server, and we need to work in one. Instead, we move the connection to the new database.
 
-We right-click `PostgreSQL@localhost` in **Connections** and choose **Edit Connection**. The connection settings window opens. It has the same **Main** tab as the wizard in lesson 1.4, but with **Close** (close without changes) and **OK** (save) at the bottom, and a list of sections with other connection settings on the left. We do not need them yet.
+We right-click `PostgreSQL@localhost` in **Connections** and choose **Edit Connection**. The connection settings window opens. It has the same **Main** tab as the wizard we used to create the connection, but with **Close** (close without changes) and **OK** (save) at the bottom, and a list of sections with other connection settings on the left. We do not need them yet.
 
 ![Fig. 2. Connection settings: Database, pajares (1); the URL changes by itself (2); Connection name, pajares (3); OK (4).](../../images/ch01/01-05-02-edit-connection.png)
 
@@ -139,9 +139,9 @@ Our note `CREATE DATABASE pajares;` is still on the sheet. We run it again, `⌘
 
 ![Fig. 5. Error 42P04: the database pajares already exists (1, 2); the error position is empty (3); the text the server received (4).](../../images/ch01/01-05-05-error-exists.png)
 
-`SQL Error [42P04]: ERROR: database "pajares" already exists`. We compare this error with the one from lesson 1.4:
+`SQL Error [42P04]: ERROR: database "pajares" already exists`. We compare it with the syntax error `42601`, which the server gives for an incomplete note:
 
-| | Lesson 1.4: `SELECT 1 +;` | Now: `CREATE DATABASE pajares;` |
+| | Incomplete note: `SELECT 1 +;` | Now: `CREATE DATABASE pajares;` |
 |---|---|---|
 | Code | `42601` | `42P04` |
 | What is wrong | the note is written wrongly | the note is written correctly, but it cannot run right now |
@@ -159,7 +159,7 @@ The broken command has done its job. We delete this line from the sheet.
 
 ## We switch on PostGIS
 
-In lesson 1.2 we installed the PostGIS files on the computer together with the server. But an extension is switched on in each database separately, wherever geometry is needed. On the empty sheet we write:
+The PostGIS files came onto the computer with the server when we installed it. But an extension is switched on in each database separately, wherever geometry is needed. On the empty sheet we write:
 
 ```sql
 CREATE EXTENSION postgis;
@@ -177,7 +177,7 @@ We ask PostGIS who it is. A second line:
 SELECT postgis_full_version();
 ```
 
-This is a function, similar to `version()` from lesson 1.4. PostGIS added it itself: until the extension is switched on, the database has no such function. Cursor on the second line, `⌘↩`:
+This is a function, similar to `version()`, which names the server version. PostGIS added it itself: until the extension is switched on, the database has no such function. Cursor on the second line, `⌘↩`:
 
 ![Fig. 7. Both notes on the sheet (1); the answer from postgis_full_version, one line of text (2); the summary line (3).](../../images/ch01/01-05-07-postgis-version.png)
 
@@ -189,7 +189,7 @@ POSTGIS="3.6.3 3d12666" [EXTENSION] PGSQL="180" GEOS="3.14.1-CAPI-1.20.5" PROJ="
 
 We read it part by part:
 
-- **`POSTGIS="3.6.3 3d12666"`** is PostGIS version 3.6.3, the one that came with Postgres\.app in lesson 1.2.
+- **`POSTGIS="3.6.3 3d12666"`** is PostGIS version 3.6.3, the one that came with Postgres\.app when we installed it.
 - **`[EXTENSION]`** means PostGIS is switched on in this database as an extension, by our command.
 - **`PGSQL="180"`** means it was built for PostgreSQL 18.
 - **`GEOS="3.14.1…"`** is the library of geometric operations. When we ask whether a span crosses a forest, or what lies within 500 metres of a tower, this library will do the calculation.
@@ -239,10 +239,10 @@ DBeaver does not watch the database all the time. After changes we refresh the t
 
 ![Fig. 11. New in the public schema: the table spatial_ref_sys (1), the views geography_columns (2) and geometry_columns (3).](../../images/ch01/01-05-11-tree-postgis.png)
 
-In lesson 1.4 the `public` schema of the `postgres` database was empty. Now our database has:
+In the `postgres` database we started with, the `public` schema was empty. Now our database has:
 
 - **Tables → `spatial_ref_sys`**: the reference table of coordinate systems, one row per system, 8,500 rows in all. The `7M` label on the right is its size on disk, about 7 megabytes. Under the table DBeaver shows how it is built: **Columns**, **Constraints** (rules the server checks), **Indexes** (tables of contents) and more. We will go through all of this on our own tables.
-- **Views → `geography_columns` and `geometry_columns`.** From lesson 1.4 we know that Views are saved questions. PostGIS saved these two itself: they answer which tables in the database hold geometry. We have no tables of our own yet, so their answers will be empty.
+- **Views → `geography_columns` and `geometry_columns`.** Views are saved questions. PostGIS saved these two itself: they answer which tables in the database hold geometry. We have no tables of our own yet, so their answers will be empty.
 
 Lower down in the database tree, next to **Schemas**, there is the **Extensions** folder. It now holds `postgis`.
 
@@ -250,7 +250,7 @@ Lower down in the database tree, next to **Schemas**, there is the **Extensions*
 
 We save the sheet: **File → Save** or `⌘S`. The white dot on the tab disappears.
 
-Our sheet is kept in the file `Script-1.sql` in the **Scripts** folder (visible in the **Files** panel), next to `Script.sql` from lesson 1.4. The name `Script-1` tells us nothing, and in a week we will not remember what is in this file. We rename it. We right-click the sheet tab `<pajares> Script-1`:
+Our sheet is kept in the file `Script-1.sql` in the **Scripts** folder (visible in the **Files** panel), next to our first sheet, `Script.sql`. The name `Script-1` tells us nothing, and in a week we will not remember what is in this file. We rename it. We right-click the sheet tab `<pajares> Script-1`:
 
 ![Fig. 12. The sheet tab menu: Rename File (1).](../../images/ch01/01-05-12-tab-menu.png)
 
@@ -332,7 +332,7 @@ Distances and intersections are worked out by GEOS; converting coordinates, by P
 **13.** What is the `7M` label next to the table `spatial_ref_sys`, and how many rows does this table have?
 
 :::{dropdown} Answer
-The size of the table on disk, about 7 megabytes. It has 8500 rows, one for each coordinate system.
+The size of the table on disk, about 7 megabytes. It has 8,500 rows, one for each coordinate system.
 :::
 
 **14.** We created a table, but it does not show in the tree. What do we do?
@@ -379,7 +379,7 @@ Before any command that creates or changes something, we look at the toolbar: wh
 
 We give files names that tell us what is inside. In a week `Script-1.sql` will say nothing, but `01_05_postgis.sql` says it at once.
 
-An error with a code is not a disaster but an answer from the server. We read the code and the text and decide what to do: fix the note, as in lesson 1.4, or realise that what we need has already been done, as today.
+An error with a code is not a disaster but an answer from the server. We read the code and the text and decide what to do: fix the note if it has a typo, or realise that what we need has already been done, as today.
 
 ## Worth knowing
 
@@ -399,7 +399,7 @@ Next to it are `4326` (WGS 84, the degrees GPS works in), `4258` (ETRS89 in degr
 
 **The new database or new tables do not show in the tree.** DBeaver does not refresh the tree by itself. We select the connection and press `F5`.
 
-**After OK in the settings, notes still go to the old database.** We answered **No** to the question about reconnecting. We reconnect: we select the connection and click the reconnect button on the toolbar, the second of the three plug buttons (lesson 1.3).
+**After OK in the settings, notes still go to the old database.** We answered **No** to the question about reconnecting. We reconnect: we select the connection and click the reconnect button on the toolbar, the second of the three plug buttons.
 
 
 **`SHOW server_encoding` answers `SQL_ASCII`** (happens on Linux). The database was created without an encoding. While it is still empty, we switch the connection to `postgres`, run `DROP DATABASE pajares;` and create it again: `CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`.

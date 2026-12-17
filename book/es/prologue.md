@@ -4,7 +4,7 @@ title: "Prólogo. Para qué necesitamos una base de datos"
 
 ## Nieve sobre árboles con hoja
 
-A finales de octubre de 2018 nevó con fuerza en Asturias. Todavía era otoño, los árboles tenían hoja, y la nieve se acumuló directamente en las copas. Con su peso cayeron cientos de árboles. Un bombero contaba que en sus años de servicio nunca había visto algo así: la nieve doblaba, rompía y arrancaba los árboles como si nada. Somiedo y Teverga llevaban dos días sin luz, y parte de Quirós también; los árboles caídos ponían difícil el paso a las brigadas que reparaban las líneas y a las quitanieves [1].
+A finales de octubre de 2018 nevó con fuerza en Asturias. Todavía era otoño, los árboles tenían hoja, y la nieve se acumuló directamente en las copas. Con su peso cayeron cientos de árboles. Un bombero contaba que en sus años de servicio nunca había visto algo así: la nieve doblaba, rompía y arrancaba los árboles como si nada. Somiedo y Teverga seguían sin luz por segundo día, y parte de Quirós también; los árboles caídos ponían difícil el paso a las brigadas que reparaban las líneas y a las quitanieves [1].
 
 Todo eso quedó en los datos. Tenemos una tabla del servicio 112 Asturias: todas las llamadas relacionadas con árboles y líneas eléctricas, día a día, de junio de 2012 a noviembre de 2026 [2]. En un solo día, el 28 de octubre de 2018, hay registradas 259 incidencias en 39 municipios de 78. En Lena, donde está el puerto de Pajares, 20.
 

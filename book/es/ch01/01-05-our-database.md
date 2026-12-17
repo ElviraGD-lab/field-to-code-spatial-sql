@@ -39,7 +39,7 @@ No la ha entendido: `42601` es un error de sintaxis, la nota está mal escrita, 
 
 ## Creamos la base de datos
 
-Abrimos DBeaver, desplegamos la conexión `PostgreSQL@localhost` en **Connections** y abrimos una hoja nueva: **SQL ▾ → New SQL script** (lección 1.4). Escribimos una sola nota:
+Abrimos DBeaver, desplegamos la conexión `PostgreSQL@localhost` en **Connections** y abrimos una hoja nueva: **SQL ▾ → New SQL script**. Escribimos una sola nota:
 
 ```sql
 CREATE DATABASE pajares;
@@ -58,7 +58,7 @@ Ponemos el cursor en la línea y pulsamos `⌘↩`.
 Abajo no se ha abierto **Results**, sino la pestaña **Statistics 1**. Esto es nuevo. `SELECT` preguntaba, y el servidor respondía con una tabla. `CREATE` no pregunta nada: hace algo. No hay nada que mostrar en forma de tabla, así que DBeaver muestra un informe de ejecución:
 
 - **Updated Rows 0**: no ha cambiado ninguna fila de ninguna tabla. Hemos creado una base de datos, no hemos tocado datos.
-- **Execute time 0.222s**: lo que ha tardado el trabajo. Es bastante más que `SELECT 1 + 1` en la lección 1.4, porque el servidor ha creado en el disco una base de datos nueva.
+- **Execute time 0.222s**: lo que ha tardado el trabajo. Es bastante más que un cálculo sencillo como `SELECT 1 + 1`, porque el servidor ha creado en el disco una base de datos nueva.
 - **Query**: qué nota se ha ejecutado.
 
 En la captura, la nota está escrita en minúsculas, `create database`, y el servidor la ha ejecutado igual. Al servidor le da igual que las palabras vayan en mayúsculas o en minúsculas. Las mayúsculas son una costumbre de los programadores para distinguir mejor a simple vista las palabras del lenguaje de los nombres. En el libro escribimos las palabras SQL en mayúsculas.
@@ -73,9 +73,9 @@ CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;
 
 ## Pasamos la conexión a la base de datos nueva
 
-La base de datos está creada, pero no se ve en el árbol de la izquierda. Recordemos la lección 1.4: no marcamos la casilla **Show all databases**, así que DBeaver solo muestra la base de datos que se nombra en la conexión, es decir, `postgres`. Esa casilla no la vamos a marcar: aparecerían en el árbol todas las bases de datos del servidor, y nosotros tenemos que trabajar en una. En su lugar, pasamos la conexión a la base de datos nueva.
+La base de datos está creada, pero no se ve en el árbol de la izquierda. La razón está en los ajustes de la conexión: no marcamos la casilla **Show all databases**, así que DBeaver solo muestra la base de datos que se nombra en la conexión, es decir, `postgres`. Esa casilla no la vamos a marcar: aparecerían en el árbol todas las bases de datos del servidor, y nosotros tenemos que trabajar en una. En su lugar, pasamos la conexión a la base de datos nueva.
 
-Hacemos clic con el botón derecho en `PostgreSQL@localhost` en **Connections** y elegimos **Edit Connection**. Se abre la ventana de ajustes de la conexión. Es la misma pestaña **Main** del asistente de la lección 1.4, solo que abajo tiene los botones **Close** (cerrar sin cambios) y **OK** (guardar), y a la izquierda una lista de apartados con otros ajustes de la conexión. Por ahora no los necesitamos.
+Hacemos clic con el botón derecho en `PostgreSQL@localhost` en **Connections** y elegimos **Edit Connection**. Se abre la ventana de ajustes de la conexión. Es la misma pestaña **Main** del asistente con el que creamos la conexión, solo que abajo tiene los botones **Close** (cerrar sin cambios) y **OK** (guardar), y a la izquierda una lista de apartados con otros ajustes de la conexión. Por ahora no los necesitamos.
 
 ![Fig. 2. Ajustes de la conexión: Database, pajares (1); la URL cambia sola (2); Connection name, pajares (3); OK (4).](../../images/ch01/01-05-02-edit-connection.png)
 
@@ -139,9 +139,9 @@ En la hoja ha quedado nuestra nota `CREATE DATABASE pajares;`. La ejecutamos otr
 
 ![Fig. 5. Error 42P04: la base de datos pajares ya existe (1, 2); el sitio del error está vacío (3); el texto que ha recibido el servidor (4).](../../images/ch01/01-05-05-error-exists.png)
 
-`SQL Error [42P04]: ERROR: database "pajares" already exists` significa «la base de datos pajares ya existe». Comparamos este error con el de la lección 1.4:
+`SQL Error [42P04]: ERROR: database "pajares" already exists` significa «la base de datos pajares ya existe». Lo comparamos con el error de sintaxis `42601`, el que da el servidor ante una nota incompleta:
 
-| | Lección 1.4: `SELECT 1 +;` | Ahora: `CREATE DATABASE pajares;` |
+| | Nota incompleta: `SELECT 1 +;` | Ahora: `CREATE DATABASE pajares;` |
 |---|---|---|
 | Código | `42601` | `42P04` |
 | Qué falla | la nota está mal escrita | la nota está bien escrita, pero ahora no se puede ejecutar |
@@ -159,7 +159,7 @@ La nota estropeada ya ha cumplido su función. Borramos esa línea de la hoja.
 
 ## Activamos PostGIS
 
-En la lección 1.2 instalamos los archivos de PostGIS en el ordenador, junto con el servidor. Pero la extensión se activa en cada base de datos por separado, allí donde hace falta la geometría. Escribimos en la hoja vacía:
+Los archivos de PostGIS llegaron al ordenador con el servidor, al instalarlo. Pero la extensión se activa en cada base de datos por separado, allí donde hace falta la geometría. Escribimos en la hoja vacía:
 
 ```sql
 CREATE EXTENSION postgis;
@@ -177,7 +177,7 @@ Le preguntamos a PostGIS quién es. Segunda línea:
 SELECT postgis_full_version();
 ```
 
-Es una función parecida a `version()`, de la lección 1.4. La ha añadido el propio PostGIS: mientras la extensión no está activada, esta función no existe en la base de datos. Cursor en la segunda línea, `⌘↩`:
+Es una función parecida a `version()`, que dice la versión del servidor. La ha añadido el propio PostGIS: mientras la extensión no está activada, esta función no existe en la base de datos. Cursor en la segunda línea, `⌘↩`:
 
 ![Fig. 7. Las dos notas en la hoja (1); la respuesta de postgis_full_version, una línea de texto (2); la línea de resumen (3).](../../images/ch01/01-05-07-postgis-version.png)
 
@@ -189,7 +189,7 @@ POSTGIS="3.6.3 3d12666" [EXTENSION] PGSQL="180" GEOS="3.14.1-CAPI-1.20.5" PROJ="
 
 Lo leemos por partes:
 
-- **`POSTGIS="3.6.3 3d12666"`** es la versión de PostGIS, la 3.6.3, la que vino con Postgres\.app en la lección 1.2.
+- **`POSTGIS="3.6.3 3d12666"`** es la versión de PostGIS, la 3.6.3, la que vino con Postgres\.app al instalarlo.
 - **`[EXTENSION]`**: PostGIS está activado en esta base de datos como extensión, es decir, con nuestro comando.
 - **`PGSQL="180"`**: está compilado para PostgreSQL 18.
 - **`GEOS="3.14.1…"`** es la biblioteca de operaciones geométricas. Cuando preguntemos si un vano cruza un bosque o qué hay a menos de 500 metros de un apoyo, el cálculo lo hará ella.
@@ -239,10 +239,10 @@ DBeaver no vigila la base de datos todo el tiempo. Después de un cambio, el ár
 
 ![Fig. 11. Lo nuevo en el esquema public: la tabla spatial_ref_sys (1) y las vistas geography_columns (2) y geometry_columns (3).](../../images/ch01/01-05-11-tree-postgis.png)
 
-En la lección 1.4, el esquema `public` de la base de datos `postgres` estaba vacío. Ahora nuestra base de datos tiene:
+En la base de datos `postgres`, con la que empezamos, el esquema `public` estaba vacío. Ahora nuestra base de datos tiene:
 
-- **Tables → `spatial_ref_sys`**: el catálogo de sistemas de coordenadas, con una fila por sistema, 8 500 filas en total. La etiqueta `7M` de la derecha es su tamaño en disco, unos 7 megabytes. Debajo de la tabla, DBeaver muestra cómo está organizada: **Columns** (columnas), **Constraints** (reglas que comprueba el servidor), **Indexes** (índices) y más cosas. Todo eso lo veremos con nuestras propias tablas.
-- **Views → `geography_columns` y `geometry_columns`.** Por la lección 1.4 sabemos que las vistas (Views) son preguntas guardadas. Estas dos las ha guardado el propio PostGIS: responden en qué tablas de la base de datos hay geometría. Todavía no tenemos tablas propias, así que sus respuestas estarán vacías.
+- **Tables → `spatial_ref_sys`**: el catálogo de sistemas de coordenadas, con una fila por sistema, 8500 filas en total. La etiqueta `7M` de la derecha es su tamaño en disco, unos 7 megabytes. Debajo de la tabla, DBeaver muestra cómo está organizada: **Columns** (columnas), **Constraints** (reglas que comprueba el servidor), **Indexes** (índices) y más cosas. Todo eso lo veremos con nuestras propias tablas.
+- **Views → `geography_columns` y `geometry_columns`.** Las vistas (Views) son preguntas guardadas. Estas dos las ha guardado el propio PostGIS: responden en qué tablas de la base de datos hay geometría. Todavía no tenemos tablas propias, así que sus respuestas estarán vacías.
 
 Más abajo en el árbol de la base de datos, junto a **Schemas**, está la carpeta **Extensions**. Ahora contiene `postgis`.
 
@@ -250,7 +250,7 @@ Más abajo en el árbol de la base de datos, junto a **Schemas**, está la carpe
 
 Guardamos la hoja: **File → Save** o `⌘S`. El punto blanco de la pestaña desaparece.
 
-Nuestra hoja está en el archivo `Script-1.sql`, en la carpeta **Scripts** (se ve en el panel **Files**), junto a `Script.sql` de la lección 1.4. El nombre `Script-1` no dice nada, y dentro de una semana no recordaremos qué hay en ese archivo. Le cambiamos el nombre. Hacemos clic con el botón derecho en la pestaña de la hoja, `<pajares> Script-1`:
+Nuestra hoja está en el archivo `Script-1.sql`, en la carpeta **Scripts** (se ve en el panel **Files**), junto a nuestra primera hoja, `Script.sql`. El nombre `Script-1` no dice nada, y dentro de una semana no recordaremos qué hay en ese archivo. Le cambiamos el nombre. Hacemos clic con el botón derecho en la pestaña de la hoja, `<pajares> Script-1`:
 
 ![Fig. 12. Menú de la pestaña de la hoja: Rename File (1).](../../images/ch01/01-05-12-tab-menu.png)
 
@@ -379,11 +379,11 @@ Antes de cualquier comando que cree o cambie algo, miramos la barra de herramien
 
 A los archivos les damos nombres que digan qué contienen. `Script-1.sql` dentro de una semana no dirá nada; `01_05_postgis.sql` lo dice enseguida.
 
-Un error con código no es una avería, sino una respuesta del servidor. Leemos el código y el texto y decidimos qué hacer: corregir la nota, como en la lección 1.4, o darnos cuenta de que lo que necesitábamos ya está hecho, como hoy.
+Un error con código no es una avería, sino una respuesta del servidor. Leemos el código y el texto y decidimos qué hacer: corregir la nota, si tiene una errata, o darnos cuenta de que lo que necesitábamos ya está hecho, como hoy.
 
 ## Dato curioso
 
-En el catálogo `spatial_ref_sys`, la mayoría de los sistemas de coordenadas, 6 184 de 8 500, están registrados con un número EPSG; otros 2 315, con números de ESRI, la empresa que hace ArcGIS. Los números EPSG los mantiene el registro EPSG Geodetic Parameter Dataset, una colección de definiciones de sistemas de coordenadas y de transformaciones entre ellos que mantiene el subcomité de geodesia de IOGP [4]. Con estos números encuentran los sistemas QGIS, GDAL y nuestra base de datos. En nuestra base de datos también está el sistema con el que se trabaja en Asturias:
+En el catálogo `spatial_ref_sys`, la mayoría de los sistemas de coordenadas, 6184 de 8500, están registrados con un número EPSG; otros 2315, con números de ESRI, la empresa que hace ArcGIS. Los números EPSG los mantiene el registro EPSG Geodetic Parameter Dataset, una colección de definiciones de sistemas de coordenadas y de transformaciones entre ellos que mantiene el subcomité de geodesia de IOGP [4]. Con estos números encuentran los sistemas QGIS, GDAL y nuestra base de datos. En nuestra base de datos también está el sistema con el que se trabaja en Asturias:
 
 ```text
 25830 | ETRS89 / UTM zone 30N
@@ -399,7 +399,7 @@ Al lado están `4326` (WGS 84, los grados con los que trabaja el GPS), `4258` (E
 
 **No se ve la base de datos nueva o las tablas nuevas en el árbol.** DBeaver no actualiza el árbol por su cuenta. Seleccionamos la conexión y pulsamos `F5`.
 
-**Después de OK en los ajustes, las notas siguen yendo a la base de datos antigua.** A la pregunta de volver a conectarse respondimos **No**. Volvemos a conectarnos: seleccionamos la conexión y pulsamos en la barra de herramientas el botón de reconexión, el segundo de los tres botones con enchufe (lección 1.3).
+**Después de OK en los ajustes, las notas siguen yendo a la base de datos antigua.** A la pregunta de volver a conectarse respondimos **No**. Volvemos a conectarnos: seleccionamos la conexión y pulsamos en la barra de herramientas el botón de reconexión, el segundo de los tres botones con enchufe.
 
 
 **`SHOW server_encoding` responde `SQL_ASCII`** (pasa en Linux). La base de datos se ha creado sin codificación. Mientras esté vacía, ponemos la conexión en `postgres`, ejecutamos `DROP DATABASE pajares;` y la creamos de nuevo: `CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`.

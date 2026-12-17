@@ -164,7 +164,7 @@ SELECT count(*) FROM calls_112 WHERE municipality = 'oviedo';
 В данных муниципалитет записан `Oviedo`, с заглавной буквы. Текст сравнивается буква в букву: `'oviedo'` не найдёт ничего. Правильно — `municipality = 'Oviedo'`: 2143 строки.
 :::
 
-**18.** Вопрос: «первый день вызовов в Oviedo». Ответ — `01/01/2014`.
+**18.** Вопрос: «первый день вызовов в Oviedo». Ответ — `01/01/2018`.
 
 ```sql
 SELECT min(fecha) AS first_day FROM calls_112_raw WHERE concejo = 'Oviedo';

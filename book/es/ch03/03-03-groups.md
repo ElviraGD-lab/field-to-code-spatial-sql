@@ -144,7 +144,7 @@ El servidor reparte las 32 847 filas en montones según el valor de `incident_ty
 
 **Cinco filas**: en la tabla hay cinco tipos de incidencia distintos. En cada fila, `n_incidents` es mayor o igual que `n_rows`, como esperábamos.
 
-Una comprobación que no cuesta nada: los dos tipos sobre líneas eléctricas, `Caída de tendido eléctrico o poste` y `Árbol o rama sobre tendido eléctrico`, son las filas 3 y 5, con 4 398 y 490 filas. Antes los contamos juntos con `OR` (la condición «o») y obtuvimos 4 888. La misma suma por otro camino.
+Una comprobación que no cuesta nada: los dos tipos sobre líneas eléctricas, `Caída de tendido eléctrico o poste` y `Árbol o rama sobre tendido eléctrico`, son las filas 3 y 5, con 4398 y 490 filas. Antes los contamos juntos con `OR` (la condición «o») y obtuvimos 4888. La misma suma por otro camino.
 
 También hay que decir con honestidad qué dicen los números: la mayoría de las llamadas son por árboles en la carretera. Son llamadas, no daños. Un árbol en la carretera se ve enseguida y alguien llama; un árbol sobre los conductores en mitad del monte puede que no lo vea nadie.
 
@@ -240,7 +240,7 @@ Aquí una función de agregado se divide entre otra. En cada montón, el servido
 
 ![Fig. 5. La división de resúmenes (1): filas por mes (2).](../../images/ch03/03-03-05-rows-per-month.png)
 
-`Apr-Oct`: 2 147 filas por mes; `Nov-Mar`: **3562**. Ahora la comparación es justa: en un mes de noviembre a marzo hay claramente más llamadas.
+`Apr-Oct`: 2147 filas por mes; `Nov-Mar`: **3562**. Ahora la comparación es justa: en un mes de noviembre a marzo hay claramente más llamadas.
 
 Los dos números se han dividido de forma entera, y la parte decimal se ha descartado. Para comparar los dos montones, esta pérdida (menos de una fila por mes) no cambia nada. Pero en otro problema, por ejemplo al calcular un porcentaje, la división entera puede dar 0 donde debería dar `0.4`. Por eso, cuando dividimos números enteros, siempre convertimos uno de ellos en decimal: lo multiplicamos por `1.0`.
 
@@ -408,7 +408,7 @@ FROM calls_112
 GROUP BY incident_type;
 ```
 
-Para «Caída de árbol», 2015 nombres distintos. Y recordando que los nombres se repiten, también este número es de nombres, no de lugares.
+Para «Caída de árbol», 2015 nombres distintos. Los nombres se repiten, así que también este número es de nombres, no de lugares.
 :::
 
 **7.** Queríamos saber en cuántos lugares distintos de Asturias ha habido llamadas. La respuesta es 2939.
@@ -574,7 +574,7 @@ El servidor reparte las filas en montones: en cada montón van las filas con el 
 
 ## Lo que hemos entendido
 
-Las funciones de agregado (`count`, `sum`, `avg`, `min`, `max`) resumen muchas filas en un valor y se saltan los `NULL`. `count(*)` cuenta filas; `count(columna)`, las filas con valor, y `count(DISTINCT columna)`, los valores distintos. `GROUP BY` reparte las filas en montones por una columna o por un valor calculado, y los resúmenes se calculan en cada montón; entonces, en `SELECT` solo se puede escribir el criterio del reparto y resúmenes. Sin `GROUP BY`, toda la tabla es un solo montón. El servidor ejecuta la nota en el orden `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, así que `WHERE` selecciona filas antes del reparto, y `HAVING` selecciona montones después. Un número entero dividido entre otro entero da un entero sin la parte decimal; multiplicar por `1.0` hace la división exacta, y `round` redondea. Con nuestros datos: en un mes de noviembre a marzo hay 3 562 filas, y en uno de abril a octubre, 2 147, y los 11 días con 150 filas o más cayeron en los meses de octubre a febrero.
+Las funciones de agregado (`count`, `sum`, `avg`, `min`, `max`) resumen muchas filas en un valor y se saltan los `NULL`. `count(*)` cuenta filas; `count(columna)`, las filas con valor, y `count(DISTINCT columna)`, los valores distintos. `GROUP BY` reparte las filas en montones por una columna o por un valor calculado, y los resúmenes se calculan en cada montón; entonces, en `SELECT` solo se puede escribir el criterio del reparto y resúmenes. Sin `GROUP BY`, toda la tabla es un solo montón. El servidor ejecuta la nota en el orden `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, así que `WHERE` selecciona filas antes del reparto, y `HAVING` selecciona montones después. Un número entero dividido entre otro entero da un entero sin la parte decimal; multiplicar por `1.0` hace la división exacta, y `round` redondea. Con nuestros datos: en un mes de noviembre a marzo hay 3562 filas, y en uno de abril a octubre, 2147, y los 11 días con 150 filas o más cayeron en los meses de octubre a febrero.
 
 ## Trucos de programador
 

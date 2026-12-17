@@ -4,7 +4,6 @@ title: "Lección 3.4. Una tabla ajena en la base de datos"
 
 Los servicios de estadística, los ministerios y las empresas publican tablas para que las lean personas. En esas tablas los miles van separados con un punto, entre las filas hay totales, y el código y el nombre están escritos en la misma celda. Hoy cargamos una tabla así, la población de los municipios de Asturias del INE (Instituto Nacional de Estadística), buscamos en ella todo lo que nos impida calcular y construimos a partir de ella una tabla limpia. Este es el camino que se sigue con cualquier tabla ajena, de cualquier fuente y en cualquier base de datos.
 
-
 ## Calentamiento
 
 Respondemos nosotros, sin pista; las respuestas están al final de la lección.
@@ -84,7 +83,7 @@ Municipios;Sexo;Periodo;Total
 33001 Allande;Total;2024;1.530
 ```
 
-Una persona lo lee sin esfuerzo: el municipio de Allande, con el código 33001, todos los habitantes juntos, el año 2026, 1 476 personas. Para la base de datos aquí hay tres trampas a la vez:
+Una persona lo lee sin esfuerzo: el municipio de Allande, con el código 33001, todos los habitantes juntos, el año 2026, 1476 personas. Para la base de datos aquí hay tres trampas a la vez:
 
 | Qué hay en el archivo | Cómo lo entiende una persona | Qué entenderá la base de datos si no la ayudamos |
 |---|---|---|
@@ -185,7 +184,7 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Aquí DBeaver solo entrega la nota. El archivo lo abre el propio servidor, así que la ruta se escribe **desde el punto de vista del servidor** [1]. Nuestro servidor funciona en el mismo Mac que DBeaver, así que la ruta es la misma que en Finder. Si el servidor está en otro ordenador, el archivo tiene que estar allí. Si no se puede poner allí, se usa otra forma: el programa cliente lee el archivo en su propio ordenador y envía las filas al servidor. En DBeaver así funciona el asistente **Import Data**.
 
-**En Windows y Linux** la ruta también se escribe desde el punto de vista del servidor, pero hay una diferencia. Allí el servidor no trabaja en nuestro nombre, sino con una cuenta de servicio: en Windows suele ser NETWORK SERVICE; en Linux, el usuario `postgres`. Las carpetas del usuario le están cerradas, y `COPY` responderá con el error `could not open file … for reading: Permission denied`. Por eso dejamos el archivo donde puede mirar cualquier usuario del ordenador: en Windows, en la carpeta `C:\Users\Public`; en Linux, en `/tmp`. En la ruta de Windows escribimos barras normales: así el servidor entiende la ruta sin caracteres especiales.
+**En Windows y Linux** la ruta también se escribe desde el punto de vista del servidor, pero hay una diferencia. Allí el servidor no trabaja en nuestro nombre, sino con una cuenta de servicio: en Windows suele ser NETWORK SERVICE; en Linux, el usuario `postgres` [7]. Así lo dice la documentación; en Windows y Linux no lo hemos comprobado. Las carpetas del usuario le están cerradas, y `COPY` responderá con el error `could not open file … for reading: Permission denied`. Por eso dejamos el archivo donde puede mirar cualquier usuario del ordenador: en Windows, en la carpeta `C:\Users\Public`; en Linux, en `/tmp`. En la ruta de Windows escribimos barras normales: así el servidor entiende la ruta sin caracteres especiales.
 
 ```sql
 COPY population_raw
@@ -199,7 +198,7 @@ En Linux, la línea `FROM` será así: `FROM '/tmp/ine_population_asturias.csv'`
 
 Leer un archivo del disco del ordenador es un permiso serio. Por eso `COPY` desde un archivo solo está permitida al superusuario de la base de datos o a un usuario con un rol especial para leer archivos del servidor [1]. Nuestro usuario de Postgres\.app es superusuario.
 
-**Predicción.** el archivo tiene 7 348 líneas contando la cabecera. ¿Cuántas filas tendrá la tabla?
+**Predicción.** El archivo tiene 7348 líneas contando la cabecera. ¿Cuántas filas tendrá la tabla?
 
 Ponemos el cursor en la nota `COPY` y pulsamos `⌘↩`. DBeaver ejecuta la nota en la que está el cursor.
 
@@ -209,7 +208,7 @@ Ponemos el cursor en la nota `COPY` y pulsamos `⌘↩`. DBeaver ejecuta la nota
 
 ## Paso 4. Revisamos una tabla desconocida con resúmenes
 
-La tabla está cargada, pero todavía no la conocemos, y no hay ficha. La conocemos nosotros mismos haciéndole preguntas. Mirar 7 347 filas a ojo no tiene sentido. Para estas preguntas están las funciones de agregado y `GROUP BY`.
+La tabla está cargada, pero todavía no la conocemos, y no hay ficha. La conocemos nosotros mismos haciéndole preguntas. Mirar 7347 filas a ojo no tiene sentido. Para estas preguntas están las funciones de agregado y `GROUP BY`.
 
 Una **función de agregado** resume muchas filas en un número:
 - `count(*)` cuenta las filas;
@@ -228,9 +227,9 @@ ORDER BY sexo;
 
 Se lee así: reparte las filas de `population_raw` según los valores de `sexo`, muestra de cada montón el valor y el número de filas, y ordénalos alfabéticamente. `AS n_rows` le da a la columna de la respuesta un nombre claro.
 
-![Fig. 3. El reparto por sexo (1); tres montones de 2 449 filas (2).](../../images/ch03/03-04-03-sexo.png)
+![Fig. 3. El reparto por sexo (1); tres montones de 2449 filas (2).](../../images/ch03/03-04-03-sexo.png)
 
-Tres filas: `Hombres`, `Mujeres` y `Total`, con 2 449 filas cada una. Son tres desgloses de los mismos datos: hombres, mujeres y todos juntos. Por lo tanto, cada municipio tiene en el archivo tres filas por año. Si las sumamos todas, cada habitante se contará dos veces: una en `Hombres` o `Mujeres` y otra en `Total`. Para la población tomamos solo `Total`.
+Tres filas: `Hombres`, `Mujeres` y `Total`, con 2449 filas cada una. Son tres desgloses de los mismos datos: hombres, mujeres y todos juntos. Por lo tanto, cada municipio tiene en el archivo tres filas por año. Si las sumamos todas, cada habitante se contará dos veces: una en `Hombres` o `Mujeres` y otra en `Total`. Para la población tomamos solo `Total`.
 
 **Pregunta 2: ¿qué años hay y cuántos municipios distintos?**
 
@@ -454,9 +453,9 @@ El servidor pasa todas las filas de golpe y comprueba cada una con las reglas de
 SELECT 78 * 31 AS expected_rows;
 ```
 
-![Fig. 12. La nota calculadora (1): esperamos 2 418 filas (2).](../../images/ch03/03-04-12-expected.png)
+![Fig. 12. La nota calculadora (1): esperamos 2418 filas (2).](../../images/ch03/03-04-12-expected.png)
 
-Esperamos 2 418 filas. Ahora ejecutamos `INSERT`:
+Esperamos 2418 filas. Ahora ejecutamos `INSERT`:
 
 ![Fig. 13. El traspaso INSERT … SELECT (1); Updated Rows 2418 (2); el triángulo amarillo de DBeaver junto a la nota (3).](../../images/ch03/03-04-13-insert.png)
 
@@ -481,9 +480,9 @@ FROM population;
 
 `count(*)` y `count(columna)` cuentan de forma distinta. `count(*)` cuenta todas las filas. `count(population)` cuenta solo las filas en las que `population` tiene valor, es decir, no es `NULL`. La diferencia entre las dos es el número de filas con valor desconocido.
 
-![Fig. 14. La comprobación de la tabla nueva (1); la respuesta: 2 418 filas, 2 340 con número, 78 municipios, los años 1996–2026 (2).](../../images/ch03/03-04-14-check.png)
+![Fig. 14. La comprobación de la tabla nueva (1); la respuesta: 2418 filas, 2340 con número, 78 municipios, los años 1996–2026 (2).](../../images/ch03/03-04-14-check.png)
 
-**2418 filas, 2 340 con número, 78 municipios, los años 1996–2026.** La diferencia entre 2 418 y 2 340 son las 78 filas de 1997, una por municipio.
+**2418 filas, 2340 con número, 78 municipios, los años 1996–2026.** La diferencia entre 2418 y 2340 son las 78 filas de 1997, una por municipio.
 
 Ahora los años aparecen como `1,996` y `2,026`, con el icono `123` y alineados a la derecha. Es la misma coma para facilitar la lectura que DBeaver pone en cualquier número grande. En un año queda rara, pero en la base de datos se guarda simplemente 1996. Lo importante aquí es otra cosa: el año se ha convertido en número. Con él se puede comparar y calcular, y en la tabla en bruto era texto.
 
@@ -559,7 +558,6 @@ Cada paso de esta lección se repite con cualquier tabla ajena:
 | comprobación | ¿con qué comprobar si no hay ficha? | el total de la propia fuente: suma de las partes = total |
 
 En otras tablas, las trampas son otras. En una exportación de un banco, la fecha puede estar escrita como texto en su propio orden. En un informe de un ministerio aparecen filas «Total de la región». En una tabla de estadística, en lugar de un número puede haber un signo de «no hay datos». La forma de buscarlas es la misma: primero texto, después revisión con resúmenes, después conversión y después comprobación.
-
 
 ## Encuentra el error
 
@@ -714,7 +712,7 @@ SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
 2418 filas, 2340 con número: las 78 filas de 1997 están vacías.
 :::
 
-**16.** ¿Qué devuelve `substr('33031 Lena', 7)` y por qué no 6?
+**16.** ¿Qué devuelve `substr('33033 Lena', 7)` y por qué no 6?
 
 :::{dropdown} Respuesta
 `Lena`. `substr(texto, 7)` toma el texto a partir del séptimo carácter: el código ocupa cinco caracteres, el sexto es un espacio y el nombre empieza en el séptimo.
@@ -758,6 +756,8 @@ El formato CSV parece sencillo y único, pero no tiene una norma estricta. En 20
 
 **`could not open file "…" for reading: No such file or directory`, código `58P01`.** La ruta está mal: una errata, otro nombre de archivo o el carácter `~` en lugar de `/Users/<name>`. Copiamos la ruta con **Copy … as Pathname**. El servidor además recuerda que `COPY FROM` lee el archivo en el lado del servidor.
 
+**`could not open file "…" for reading: Permission denied`, código `42501`.** El servidor no puede abrir el archivo: en Windows y Linux trabaja con una cuenta de servicio, y las carpetas del usuario le están cerradas. Dejamos el archivo en `C:\Users\Public` (Windows) o en `/tmp` (Linux), o lo cargamos con el asistente **Import Data**.
+
 **`missing data for column "sexo"`, código `22P04`.** No se ha indicado `DELIMITER`, o se ha indicado mal. Sin él, para CSV el servidor espera una coma, ve en la línea un solo valor largo, y a las demás columnas les faltan datos. Escribimos `DELIMITER ';'`.
 
 **`must be superuser or have privileges of the pg_read_server_files role to COPY from a file`.** El usuario no tiene permiso para leer archivos del servidor. En nuestro propio Mac con Postgres\.app esto no pasa. En un servidor de trabajo, se carga desde el lado del cliente, por ejemplo con el asistente **Import Data** de DBeaver.
@@ -768,14 +768,11 @@ El formato CSV parece sencillo y único, pero no tiene una norma estricta. En 20
 
 **Triángulo amarillo y «Table population not found», aunque la tabla existe.** Es un aviso del editor de DBeaver, no del servidor: el editor todavía no sabe que existe la tabla nueva. Las notas se ejecutan igualmente.
 
-**La tabla limpia tiene 2 449, 7 254 o 7 347 filas en lugar de 2 418.** 2 449: se ha olvidado la condición del código de cinco caracteres, y en la tabla ha entrado el total de la provincia. 7 254: se ha olvidado la condición `sexo = 'Total'`. 7 347: se han olvidado las dos condiciones. Vaciamos la tabla con la orden `TRUNCATE population;`: borra todas las filas, pero deja la tabla con sus columnas y sus reglas. Después hacemos el traspaso de nuevo. Antes de `TRUNCATE` comprobamos el nombre de la tabla.
+**La tabla limpia tiene 2449, 7254 o 7347 filas en lugar de 2418.** 2449: se ha olvidado la condición del código de cinco caracteres, y en la tabla ha entrado el total de la provincia. 7254: se ha olvidado la condición `sexo = 'Total'`. 7347: se han olvidado las dos condiciones. Vaciamos la tabla con la orden `TRUNCATE population;`: borra todas las filas, pero deja la tabla con sus columnas y sus reglas. Después hacemos el traspaso de nuevo. Antes de `TRUNCATE` comprobamos el nombre de la tabla.
 
-**La tabla en bruto tiene 14 694 filas en lugar de 7 347.** `COPY` se ha ejecutado dos veces. La vaciamos con `TRUNCATE population_raw;` y cargamos una sola vez.
+**La tabla en bruto tiene 14 694 filas en lugar de 7347.** `COPY` se ha ejecutado dos veces. La vaciamos con `TRUNCATE population_raw;` y cargamos una sola vez.
 
 **La suma de un año no coincide con el total de la provincia.** O en la suma ha entrado la fila `33 Asturias`, o se ha perdido una parte de las filas. Comprobamos `count(DISTINCT ine_code)` de ese año: tiene que dar 78.
-
-
-**`could not open file … for reading: Permission denied`** (42501). El servidor no puede abrir el archivo: en Windows y Linux trabaja con una cuenta de servicio, y las carpetas del usuario le están cerradas. Dejamos el archivo en `C:\Users\Public` (Windows) o en `/tmp` (Linux), o lo cargamos con el asistente **Import Data**.
 
 ## Tres preguntas
 
@@ -813,7 +810,7 @@ WHERE municipio = '33033 Lena'
 ORDER BY sexo;
 ```
 
-El servidor responderá: `Hombres` 5 096, `Mujeres` 5 464, `Total` 10 560. Para sumar los dos números nos ayuda el servidor como calculadora, con una nota sin `FROM`: `SELECT 5096 + 5464;` dará 10560. Las partes juntas dan el todo: los desgloses cuadran con el total.
+El servidor responderá: `Hombres` 5096, `Mujeres` 5464, `Total` 10 560. Para sumar los dos números nos ayuda el servidor como calculadora, con una nota sin `FROM`: `SELECT 5096 + 5464;` dará 10560. Las partes juntas dan el todo: los desgloses cuadran con el total.
 :::
 
 ## Fuentes
@@ -824,3 +821,4 @@ El servidor responderá: `Hombres` 5 096, `Mujeres` 5 464, `Total` 10 560. Para 
 4. PostgreSQL 18 Documentation, 9.4. String Functions and Operators: `split_part`, `substr`, `replace`, `length` — https://www.postgresql.org/docs/18/functions-string.html (consultado el 16.12.2026).
 5. INE, «¿Sabías que...?» sobre las series de Cifras oficiales de población: las series empiezan en 1996, con cifras a 1 de mayo; la primera actualización con el nuevo sistema es la revisión a 1 de enero de 1998 — https://www.ine.es/uc/fmEOECZQ (consultado el 16.12.2026).
 6. INE, «Asturias: Población por municipios y sexo» (tabla 2886), Cifras oficiales de población de los municipios españoles: Revisión del Padrón Municipal — https://www.ine.es/jaxiT3/Tabla.htm?t=2886 (consultado el 16.12.2026). Licencia CC BY 4.0; atribución en caso de elaboración: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» — https://www.ine.es/dyngs/AYU/es/index.htm?cid=125 (consultado el 16.12.2026).
+7. EDB, «Installation command line options»: si no se indica `--serviceaccount`, el servicio del servidor en Windows funciona con la cuenta NetworkService — https://www.enterprisedb.com/docs/epas/latest/installing/windows/installing_advanced_server_with_the_interactive_installer/invoking_the_graphical_installer_from_the_command_line/reference_command_line_options ; PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: el servidor se ejecuta con un usuario aparte, normalmente `postgres` — https://www.postgresql.org/docs/18/postgres-user.html (consultado el 17.12.2026).

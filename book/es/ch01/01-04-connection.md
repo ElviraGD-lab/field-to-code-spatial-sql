@@ -12,7 +12,7 @@ Recordemos la lección 1.1: el servidor es el archivero, y el cliente, la ventan
 
 - **Host**: en qué ordenador funciona el servidor. El nuestro está en este mismo ordenador, y ese ordenador se llama siempre `localhost`, «aquí».
 - **Port**: a qué puerta llamar. En PostgreSQL es la `5432` (lección 1.2).
-- **Database**: a qué base de datos ir. En un servidor puede haber tantas bases de datos como queramos. Todavía no tenemos una propia, así que vamos a `postgres`: esta base de datos del sistema existe en todos los servidores desde el principio.
+- **Database**: a qué base de datos ir. En un servidor puede haber tantas bases de datos como queramos. Todavía no tenemos una propia, así que vamos a `postgres`: es la base de datos por defecto, y existe en todos los servidores desde el principio.
 - **Username**: en nombre de quién entramos. El usuario principal del servidor también se llama `postgres`.
 
 Una conexión es simplemente una dirección y un nombre guardados en DBeaver. La creamos una vez y luego la usamos siempre.
@@ -81,7 +81,7 @@ Es el camino de la figura 1 de la lección 1.1, solo que ahora lo hemos recorrid
 - **Databases**: las bases de datos de este servidor. Se ve una, `postgres`, porque no hemos marcado la casilla **Show all databases**: DBeaver muestra solo la base de datos que hemos nombrado en la conexión.
 - **Schemas**: los esquemas. Un esquema es como una sección de la sala de archivo: una base de datos puede dividirse en varios esquemas, y las tablas están dentro de los esquemas. El esquema `public` existe en todas las bases de datos nuevas. Si no nombramos el esquema, todo se crea en él.
 - `postgres` y `public` aparecen en negrita. Significa que las notas irán justo aquí. Lo veremos también en la barra de herramientas.
-- Dentro de `public` hay carpetas según el tipo de cosas que guarda la base de datos. La principal es **Tables**, las tablas. No tiene flecha **>**, así que está vacía: en la base de datos del sistema no hay tablas. Nuestras tablas aparecerán en nuestra base de datos. **Views** son preguntas guardadas; llegaremos a ellas en la lección 5.3. **Indexes** son índices que aceleran la búsqueda. **Functions** son funciones, acciones ya preparadas. Las demás carpetas no nos hacen falta por ahora.
+- Dentro de `public` hay carpetas según el tipo de cosas que guarda la base de datos. La principal es **Tables**, las tablas. No tiene flecha **>**, así que está vacía: en la base de datos por defecto no hay tablas. Nuestras tablas aparecerán en nuestra base de datos. **Views** son preguntas guardadas; llegaremos a ellas en la lección 5.3. **Indexes** son índices que aceleran la búsqueda. **Functions** son funciones, acciones ya preparadas. Las demás carpetas no nos hacen falta por ahora.
 - Debajo de `public` hay más carpetas de la base de datos, entre ellas **Extensions**: las extensiones activadas en esta base de datos. Aquí llegará PostGIS en la lección 1.5.
 
 Ninguna carpeta de `public` tiene flecha: el esquema está vacío. Es la imagen honesta de un servidor nuevo.

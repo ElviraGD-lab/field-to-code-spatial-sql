@@ -51,7 +51,7 @@ In **Connections** we select the **pajares** connection, then **SQL ▾ → New 
 SELECT * FROM calls_112_raw LIMIT 5;
 ```
 
-`*` after `SELECT` means "all columns". `LIMIT 5` means "show only five rows". Without it DBeaver would start fetching the whole table in portions of 200 rows, as we saw in lesson 2.1. How many columns will the answer have, and what will they be called? Five, with the names we gave them when loading. `⌘↩`:
+`*` after `SELECT` means "all columns". `LIMIT 5` means "show only five rows". Without it DBeaver would start fetching the whole table in portions of 200 rows. How many columns will the answer have, and what will they be called? Five, with the names we gave them when loading. `⌘↩`:
 
 ![Fig. 1. The note (1); the Value panel (2) has taken space on the right, and the fifth column has gone past the edge; 5 rows arrived (3).](../../images/ch02/02-02-01-select-star.png)
 
@@ -90,7 +90,7 @@ SELECT count(*) FROM calls_112_raw WHERE fecha = '28/10/2018';
 ```
 
 - `WHERE fecha = '28/10/2018'` keeps only the rows where `fecha` equals `28/10/2018`.
-- The value is in **single quotes**: this is how text is written in SQL. Double quotes, as we saw in lesson 2.1, are for the names of tables and columns.
+- The value is in **single quotes**: this is how text is written in SQL. Double quotes are for the names of tables and columns.
 - Text is compared character for character. `'28/10/2018'` will be found, but `'28/10/18'` or `'2018-10-28'` will not: the date is written in the file exactly this way.
 
 `count(*)` now counts not the whole table but only the rows that passed `WHERE`. First the filter, then the count.
@@ -115,7 +115,7 @@ SELECT * FROM calls_112_raw WHERE fecha = '28/10/2018' AND concejo = 'Lena';
 
 15 rows, and three of them say `CAMPOMANES`. One of these is `Caída de tendido eléctrico o poste`, a fallen wire or pole. Records like this are exactly what we need for the question about trees and lines. But the record only says what fell, not what caused it: the table cannot tell us whether it was a tree.
 
-Now an important point about how this table is built. **One row is not one call.** A row is a combination of "day + municipality + locality + incident type", and `numero_incidencias` records how many such incidents there were. Row 3 in the figure means four cases of "Árbol o rama sobre vía o vehículo" in Lena with no locality given. So there are 15 rows here, but more incidents. The question "how many incidents were there" is answered by the sum of the `numero_incidencias` column, not by counting rows. This is why in lesson 2.1 we checked both `count(*)` and `sum()`.
+Now an important point about how this table is built. **One row is not one call.** A row is a combination of "day + municipality + locality + incident type", and `numero_incidencias` records how many such incidents there were. Row 3 in the figure means four cases of "Árbol o rama sobre vía o vehículo" in Lena with no locality given. So there are 15 rows here, but more incidents. The question "how many incidents were there" is answered by the sum of the `numero_incidencias` column, not by counting rows. So when we check the table against its source, we need both numbers: `count(*)` and `sum()`. And one caveat from the data description: the same case can appear in several rows, so the sum is the number of recorded incidents, not the number of distinct cases.
 
 ## Order: `ORDER BY`
 
@@ -147,7 +147,7 @@ SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC, fecha LIMIT 6;
 
 First the rows are put in order by the number of incidents, and when the number is equal, by the second column. The sixth row will now always be the one for 02/11/2023 from Gijón. We notice something odd: 21/12/2019 is earlier, yet it ended up behind. Our date is text, and text is sorted by its first characters, and `02` comes before `21`. We will come back to this in lesson 2.3.
 
-## The empty value: `NULL`
+## No value: `NULL`
 
 It remains to deal with the empty `localidad` cells we have seen from the start. SQL has a special word for "there is no value": **`NULL`**. It is not zero and not empty text but a mark that says: nothing is written here, the value is unknown.
 
@@ -167,7 +167,7 @@ For the database these are different things. `NULL` means there is no value. `''
 
 ## We see the difference
 
-We ask the server to show both values side by side. No table is needed for this: `SELECT` can also answer without `FROM`, as in lesson 1.4.
+We ask the server to show both values side by side. No table is needed for this: `SELECT` can also answer without `FROM`: then it simply works out what follows it.
 
 ```sql
 SELECT NULL AS nothing, '' AS empty_text;
@@ -204,7 +204,7 @@ In lesson 2.3, when we build the clean table, we will turn these empty strings i
 
 ## We save the sheet
 
-We save the sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the sheet tab → **Rename File** → `02_02_first_questions.sql`. This is the study script of lesson 2.2, and from now on we call it by this name.
+We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `02_02_first_questions.sql`. This is the study script of lesson 2.2, and from now on we call it by this name.
 
 ![Fig. 9. The sheet saved under the name 02_02_first_questions (1).](../../images/ch02/02-02-09-saved.png)
 

@@ -164,7 +164,7 @@ SELECT count(*) FROM calls_112 WHERE municipality = 'oviedo';
 En los datos el municipio está escrito `Oviedo`, con mayúscula. El texto se compara letra por letra: `'oviedo'` no encuentra nada. Lo correcto es `municipality = 'Oviedo'`: 2143 filas.
 :::
 
-**18.** Pregunta: «el primer día con llamadas en Oviedo». La respuesta es `01/01/2014`.
+**18.** Pregunta: «el primer día con llamadas en Oviedo». La respuesta es `01/01/2018`.
 
 ```sql
 SELECT min(fecha) AS first_day FROM calls_112_raw WHERE concejo = 'Oviedo';

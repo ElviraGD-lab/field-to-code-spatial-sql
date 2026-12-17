@@ -14,7 +14,7 @@ Respondemos nosotros, sin pista; las respuestas están al final de la lección.
 **1.** ¿Cuántas filas de la tabla limpia `calls_112` devuelve `WHERE locality IS NULL`, y por qué en la tabla en bruto la misma pregunta daba 0?
 
 :::{dropdown} Respuesta
-9 533. En la tabla en bruto los huecos eran un texto vacío `''`, y al pasar a la tabla limpia `NULLIF(localidad, '')` los convirtió en un `NULL` de verdad.
+9533. En la tabla en bruto los huecos eran un texto vacío `''`, y al pasar a la tabla limpia `NULLIF(localidad, '')` los convirtió en un `NULL` de verdad.
 :::
 
 **2.** ¿Para qué nos hizo falta la función `to_date()`?
@@ -73,9 +73,9 @@ Esta es la tabla completa de `OR` y, para comparar, la de `AND`:
 
 Antes de ejecutar, hacemos una estimación. La respuesta tiene que ser menor que las 32 847 filas de toda la tabla: en ella hay muchos otros tipos, por ejemplo árboles caídos sobre las carreteras. `⌘↩`:
 
-![Fig. 1. La nota con OR (1) y la respuesta: 4 888 filas y 5 037 incidencias (2).](../../images/ch03/03-01-01-or.png)
+![Fig. 1. La nota con OR (1) y la respuesta: 4888 filas y 5037 incidencias (2).](../../images/ch03/03-01-01-or.png)
 
-**4888 filas, 5 037 incidencias** entre 2012 y 2026. Hay más incidencias que filas: como vimos en la lección 2.2, una fila puede representar varios casos en un día.
+**4888 filas, 5037 incidencias** entre 2012 y 2026. Hay más incidencias que filas: una fila puede representar varios casos en un día.
 
 Hemos partido la nota en cuatro líneas y hemos puesto `OR` al principio de una línea, debajo de `WHERE`. Al servidor le da igual dónde están los saltos de línea: lee la nota hasta el punto y coma. Los saltos son para las personas, para que cada condición quede en su propia línea.
 
@@ -92,7 +92,7 @@ WHERE incident_type IN ('Caída de tendido eléctrico o poste',
 
 `incident_type IN (…)` significa «el tipo está en esta lista». Los valores entre paréntesis van separados por comas, cada uno entre comillas simples. La documentación de PostgreSQL dice claramente que `IN` es una forma abreviada de una cadena de `=` y `OR` [1]. Por lo tanto, la respuesta tiene que coincidir con la anterior hasta la unidad.
 
-![Fig. 2. La misma tarea con IN (1); la respuesta es la misma: 4 888 y 5 037 (2).](../../images/ch03/03-01-02-in.png)
+![Fig. 2. La misma tarea con IN (1); la respuesta es la misma: 4888 y 5037 (2).](../../images/ch03/03-01-02-in.png)
 
 Coincide. Dos notas de aspecto distinto le hacen al servidor la misma pregunta. En la lista puede haber cinco o veinte valores, y entonces `IN` es mucho más cómodo de leer y de comprobar.
 
@@ -108,7 +108,7 @@ WHERE municipality = 'Lena'
    OR incident_type = 'Árbol o rama sobre tendido eléctrico';
 ```
 
-**Predicción.** Hacemos una estimación. Asturias tiene 78 municipios, y Lena es uno de ellos. En toda Asturias hubo 4 888 filas sobre líneas. Así que en Lena tiene que haber bastantes menos: decenas, quizá un par de centenares. `⌘↩`:
+**Predicción.** Hacemos una estimación. Asturias tiene 78 municipios, y Lena es uno de ellos. En toda Asturias hubo 4888 filas sobre líneas. Así que en Lena tiene que haber bastantes menos: decenas, quizá un par de centenares. `⌘↩`:
 
 ![Fig. 3. La nota sin paréntesis (1) y la respuesta: 544 filas y 553 incidencias (2).](../../images/ch03/03-01-03-and-or-trap.png)
 
@@ -163,12 +163,12 @@ WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
 
 - `BETWEEN '2018-10-27' AND '2018-10-29'` significa «no antes del 27 y no después del 29». Los dos extremos **entran** en el intervalo [3].
 - Es lo mismo que `incident_date >= '2018-10-27' AND incident_date <= '2018-10-29'`, solo que más corto [3]. Aquí `>=` significa «mayor o igual», y `<=`, «menor o igual».
-- Las fechas las escribimos como año-mes-día: así el servidor las entiende sin ayuda, como vimos en la lección 2.3.
+- Las fechas las escribimos como año-mes-día: así el servidor las entiende sin ayuda.
 - La palabra `AND` es aquí parte de `BETWEEN`, no el «y» lógico. Solo separa el principio y el final del intervalo.
 
-`BETWEEN` funciona bien porque `incident_date` se guarda como fecha. Si hiciéramos esta pregunta a la tabla en bruto, donde la fecha es texto, el servidor compararía letra por letra, y el intervalo atraparía días que no tienen nada que ver. Es el mismo problema que vimos en la lección 2.3.
+`BETWEEN` funciona bien porque `incident_date` se guarda como fecha. Si hiciéramos esta pregunta a la tabla en bruto, donde la fecha es texto, el servidor compararía letra por letra, y el intervalo atraparía días que no tienen nada que ver. Por eso guardamos la fecha como fecha.
 
-Hacemos una estimación. En la lección 2.2 vimos que solo el 28 de octubre hay 227 filas en la tabla. Así que en tres días habrá más de 227 filas.
+Hacemos una estimación. Solo el 28 de octubre hay 227 filas en la tabla. Así que en tres días habrá más de 227 filas.
 
 ![Fig. 5. La nota con BETWEEN (1) y la respuesta: 324 filas y 361 incidencias (2).](../../images/ch03/03-01-05-between.png)
 
@@ -199,7 +199,7 @@ El patrón siempre se compara con el texto completo [4]. Por eso `'%PAJARES%'` s
 
 La última columna muestra que `LIKE` sin `%` ni `_` solo busca la coincidencia exacta, como `=`.
 
-Esta vez no pedimos un recuento, sino las filas mismas, y las ordenamos por fecha con `ORDER BY` de la lección 2.2.
+Esta vez no pedimos un recuento, sino las filas mismas, y las ordenamos por fecha con `ORDER BY`.
 
 ![Fig. 6. La nota con LIKE (1); en la columna locality, PAJARES en todas las filas (2); han llegado 13 filas (3).](../../images/ch03/03-01-06-like-pajares.png)
 
@@ -217,7 +217,7 @@ SELECT count(*) AS n_rows FROM calls_112 WHERE locality LIKE '%pajares%';
 
 ![Fig. 7. LIKE con minúsculas (1): 0 filas (2).](../../images/ch03/03-01-07-like-lower.png)
 
-**0 filas.** No es un error, sino la respuesta honesta a nuestra pregunta: no hay filas en las que ponga `pajares` en minúsculas. Es una trampa silenciosa del mismo tipo que en la lección 2.2: la respuesta parece creíble, y si no sabemos cómo están escritos los datos, podemos concluir que en Pajares no pasó nada.
+**0 filas.** No es un error, sino la respuesta honesta a nuestra pregunta: no hay filas en las que ponga `pajares` en minúsculas. Es una trampa silenciosa: la respuesta parece creíble, y si no sabemos cómo están escritos los datos, podemos concluir que en Pajares no pasó nada.
 
 PostgreSQL tiene `ILIKE`: lo mismo que `LIKE`, pero sin distinguir mayúsculas y minúsculas [4]:
 
@@ -265,13 +265,13 @@ La respuesta es la misma, 13 filas: en la tabla solo hay un Pajares. Pero la not
 
 ## Por qué `= NULL` no funciona
 
-En la lección 2.3 convertimos las localidades vacías en un `NULL` de verdad, «valor desconocido». Son 9 533 filas. Intentemos encontrarlas con la comparación normal `=`. Pero antes veamos cómo compara el servidor con `NULL`.
+En la tabla limpia, las localidades vacías son un `NULL` de verdad, «valor desconocido». Son 9533 filas. Intentemos encontrarlas con la comparación normal `=`. Pero antes veamos cómo compara el servidor con `NULL`.
 
 Imaginemos que nos preguntan: «¿La localidad de esta fila es PAJARES?». Y en la fila pone «desconocido». La respuesta honesta no es «sí» ni «no», sino «no lo sé». Quizá era Pajares y no se anotó. O quizá no.
 
 El servidor razona igual. Una comparación con `NULL` mediante `=` no da «sí» ni «no», sino **una tercera respuesta, «desconocido»**, que también es `NULL` [3]. Incluso `NULL = NULL` es «desconocido»: dos valores desconocidos pueden coincidir o no.
 
-Para la pregunta «¿el valor es desconocido?» hay una comprobación especial, `IS NULL`, que ya conocemos de la lección 2.2. No compara dos valores, sino que pregunta por el propio valor, y su respuesta siempre es concreta: «sí» o «no» [3].
+Para la pregunta «¿el valor es desconocido?» hay una comprobación especial, `IS NULL`. No compara dos valores, sino que pregunta por el propio valor, y su respuesta siempre es concreta: «sí» o «no» [3].
 
 Se lo preguntamos al servidor directamente, sin tabla:
 
@@ -321,17 +321,17 @@ Recorremos dos filas como lo hace el servidor. Tomamos la fila del 5 de noviembr
 
 `= NULL` no cogerá ninguna fila. En cambio, `IS NULL` e `IS NOT NULL` dividen la tabla en dos partes sin resto: cada fila cae exactamente en una.
 
-Estimamos con la lección 2.3: la tabla tiene 32 847 filas en total, y en 9 533 de ellas la localidad no está anotada. Por lo tanto, la primera nota tiene que devolver 0; la segunda, 9 533, y la tercera, todas las demás filas.
+Estimamos con la lección 2.3: la tabla tiene 32 847 filas en total, y en 9533 de ellas la localidad no está anotada. Por lo tanto, la primera nota tiene que devolver 0; la segunda, 9533, y la tercera, todas las demás filas.
 
 ![Fig. 10. Las tres notas (1); la respuesta de la tercera: 23 314 (2); en, la configuración inglesa de DBeaver (3).](../../images/ch03/03-01-10-is-not-null.png)
 
-Las respuestas: **0**, **9533** y **23 314**. Lo comprobamos: 9 533 + 23 314 = 32 847, exactamente todas las filas de la tabla. `IS NULL` e `IS NOT NULL` dividen de verdad la tabla sin resto, y `= NULL` no ha encontrado ninguna de las 9 533 filas que buscábamos.
+Las respuestas: **0**, **9533** y **23 314**. Lo comprobamos: 9533 + 23 314 = 32 847, exactamente todas las filas de la tabla. `IS NULL` e `IS NOT NULL` dividen de verdad la tabla sin resto, y `= NULL` no ha encontrado ninguna de las 9533 filas que buscábamos.
 
 Otro detalle de la figura: el número aparece como `23,314`. Aquí la coma no es decimal. DBeaver trabaja con la configuración inglesa (abajo, en la barra de estado, pone `en`), y en inglés la coma separa los miles. En muchos países, también en España, la coma separa la parte decimal, así que estos números se leen mal con facilidad. En el texto del libro escribimos los números grandes con un espacio: 23 314.
 
 ## Guardamos la hoja
 
-Guardamos la hoja (`⌘S`) y le cambiamos el nombre, como en las lecciones anteriores: botón derecho en la pestaña de la hoja → **Rename File** → `03_01_filters.sql`.
+Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File** → `03_01_filters.sql`.
 
 ![Fig. 11. La hoja guardada con el nombre 03_01_filters (1).](../../images/ch03/03-01-11-saved.png)
 
@@ -561,10 +561,10 @@ El error de `= NULL` es tan frecuente que PostgreSQL tiene un ajuste especial, `
 El primer patrón encuentra `PAJARES` en cualquier lugar del texto: antes y después de la palabra puede haber cualquier carácter. El segundo patrón, sin `%`, solo coincide con un texto que sea entero igual a `PAJARES`, es decir, funciona como `=`. En nuestra tabla los dos devuelven las mismas 13 filas, porque el nombre solo está escrito así. Pero si en algún sitio pusiera, por ejemplo, `PAJARES (LOS)`, solo lo encontraría el primer patrón.
 :::
 
-**21. ¿Por qué `WHERE locality = NULL` ha devuelto 0 filas, y `WHERE locality IS NULL`, 9 533?**
+**21. ¿Por qué `WHERE locality = NULL` ha devuelto 0 filas, y `WHERE locality IS NULL`, 9533?**
 
 :::{dropdown} Respuesta
-Comparar con `NULL` mediante `=` da «desconocido» en cada fila, y `WHERE` descarta esas filas igual que las filas con respuesta «no». `IS NULL` pregunta si el propio valor es desconocido, y en las 9 533 filas sin localidad responde «sí».
+Comparar con `NULL` mediante `=` da «desconocido» en cada fila, y `WHERE` descarta esas filas igual que las filas con respuesta «no». `IS NULL` pregunta si el propio valor es desconocido, y en las 9533 filas sin localidad responde «sí».
 :::
 
 ## Ejercicio

@@ -4,7 +4,6 @@ title: "Lesson 3.4. Someone else's table in the database"
 
 Statistics offices, ministries and companies publish tables for people to read. In such tables thousands are separated by a point, totals stand among the rows, and the code and the name are written in one cell. Today we load such a table, the population of the municipalities of Asturias from INE (the National Statistics Institute of Spain), find everything in it that will get in the way of calculating, and build a clean table from it. This is the path we take with any table from someone else, from any source and in any database.
 
-
 ## Warm-up
 
 We answer ourselves, without hints; the answers are at the end of the lesson.
@@ -185,7 +184,7 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Here DBeaver only passes on the note. The server opens the file itself, so the path is written **from the server's point of view** [1]. Our server runs on the same Mac as DBeaver, so the path is the same as in Finder. If the server is on another computer, the file must be there. If it cannot be put there, another way is used: the client program reads the file on its own computer and sends the lines to the server. In DBeaver this is how the **Import Data** wizard works.
 
-**On Windows and Linux** the path is also written from the server's point of view, but there is one difference. There the server does not run as us but under a service account: on Windows it is usually NETWORK SERVICE; on Linux, the user `postgres`. The user's folders are closed to it, and `COPY` answers with the error `could not open file … for reading: Permission denied`. So we put the file where any user of the computer can look: on Windows, in the folder `C:\Users\Public`; on Linux, in `/tmp`. In a Windows path we write forward slashes: that way the server understands the path without special characters.
+**On Windows and Linux** the path is also written from the server's point of view, but there is one difference. There the server does not run as us but under a service account: on Windows it is usually NETWORK SERVICE; on Linux, the user `postgres` [7]. This is what the documentation says; we have not checked it on Windows or Linux. The user's folders are closed to it, and `COPY` answers with the error `could not open file … for reading: Permission denied`. So we put the file where any user of the computer can look: on Windows, in the folder `C:\Users\Public`; on Linux, in `/tmp`. In a Windows path we write forward slashes: that way the server understands the path without special characters.
 
 ```sql
 COPY population_raw
@@ -199,7 +198,7 @@ On Linux the `FROM` line will be: `FROM '/tmp/ine_population_asturias.csv'`. If 
 
 Reading a file on the computer's disk is a serious right. So `COPY` from a file is allowed only for a superuser of the database or for a user with a special role for reading server files [1]. Our user in Postgres\.app is a superuser.
 
-**Prediction.** the file has 7,348 lines, including the header. How many rows will end up in the table?
+**Prediction.** The file has 7,348 lines, including the header. How many rows will end up in the table?
 
 We put the cursor in the `COPY` note and press `⌘↩`. DBeaver runs the note where the cursor is.
 
@@ -448,7 +447,7 @@ Why do `replace` and `CAST` of `NULL` give `NULL`? In SQL almost any calculation
 
 The server moves all the rows at once and checks each against the table's rules. If even one row breaks a rule, nothing is moved.
 
-**Prediction.** how many rows will be moved? We have 78 municipalities and 31 years, and each "municipality and year" pair has one `Total` row. We will not multiply in our heads; we let the server do it as a calculator, with a note without `FROM`:
+**Prediction.** How many rows will be moved? We have 78 municipalities and 31 years, and each "municipality and year" pair has one `Total` row. We will not multiply in our heads; we let the server do it as a calculator, with a note without `FROM`:
 
 ```sql
 SELECT 78 * 31 AS expected_rows;
@@ -560,7 +559,6 @@ Every step of this lesson repeats with any table from someone else:
 
 Other tables have other traps. In a bank export a date may be written as text in its own order. A ministry report may have rows saying "Total for the region". A statistics table may have a "no data" sign in place of a number. The way to find them is the same: text first, then inspection with totals, then conversion, then the check.
 
-
 ## Spot the error
 
 The server ran everything without a single error. Let us find why the answer is not the right one.
@@ -595,7 +593,7 @@ WHERE periodo = '2026' AND sexo = 'Total' AND municipio <> '33 Asturias';
 1,021,412, exactly the INE total.
 :::
 
-**7.** A colleague loaded the file like this. `COPY` reported 7348 rows, and he was glad not to have lost a single one.
+**7.** A colleague loaded the file like this. `COPY` reported 7,348 rows, and he was glad not to have lost a single one.
 
 ```sql
 COPY population_raw
@@ -604,7 +602,7 @@ WITH (FORMAT csv, DELIMITER ';');
 ```
 
 :::{dropdown} Answer
-`HEADER true` is missing, and the header line `Municipios;Sexo;Periodo;Total` went into the table as an ordinary data row. Hence 7348, not 7347. All columns are text, so the server did not object. The table is emptied and loaded again with `HEADER true`.
+`HEADER true` is missing, and the header line `Municipios;Sexo;Periodo;Total` went into the table as an ordinary data row. Hence 7,348, not 7,347. All columns are text, so the server did not object. The table is emptied and loaded again with `HEADER true`.
 :::
 
 **8.** Question: "does the table have population for 1997?". The answer is 78 rows, and we decided it has it for every municipality.
@@ -657,7 +655,7 @@ LIMIT 1;
 Pesoz, with 133 inhabitants.
 :::
 
-**11.** How many municipalities had fewer than 1000 inhabitants in 2026?
+**11.** How many municipalities had fewer than 1,000 inhabitants in 2026?
 
 :::{dropdown} Answer
 ```sql
@@ -711,10 +709,10 @@ From 1996 to 2026, 31 years (1997 is in the table, but without numbers).
 SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
 ```
 
-2418 rows, 2340 with a number: the 78 rows of 1997 are empty.
+2,418 rows, 2,340 with a number: the 78 rows of 1997 are empty.
 :::
 
-**16.** What does `substr('33031 Lena', 7)` return, and why not 6?
+**16.** What does `substr('33033 Lena', 7)` return, and why not 6?
 
 :::{dropdown} Answer
 `Lena`. `substr(text, 7)` takes the text from the seventh character on: the code takes five characters, the sixth is a space and the name starts at the seventh.
@@ -731,7 +729,7 @@ Until we have looked at the file, we do not know what is really in it. Text acce
 **18.** How do we check the clean table when there is no data sheet?
 
 :::{dropdown} Answer
-We look for a control number in the source itself. In the INE table it is the province total row: the sum of the municipalities in the clean table must match it, year by year. We also check the number of rows: 78 municipalities × 31 years = 2418.
+We look for a control number in the source itself. In the INE table it is the province total row: the sum of the municipalities in the clean table must match it, year by year. We also check the number of rows: 78 municipalities × 31 years = 2,418.
 :::
 
 ## What we understood
@@ -758,6 +756,8 @@ The CSV format seems simple and uniform, but it has no strict standard. In 2005 
 
 **`could not open file "…" for reading: No such file or directory`, code `58P01`.** Wrong path: a typo, the wrong file name, or the `~` sign instead of `/Users/<name>`. We copy the path with **Copy … as Pathname**. The server also hints that `COPY FROM` reads the file on the server side.
 
+**`could not open file "…" for reading: Permission denied`, code `42501`.** The server cannot open the file: on Windows and Linux it runs under a service account, and the user's folders are closed to it. We put the file in `C:\Users\Public` (Windows) or `/tmp` (Linux), or load it with the **Import Data** wizard.
+
 **`missing data for column "sexo"`, code `22P04`.** `DELIMITER` is missing or wrong. Without it the server expects a comma for CSV, sees one long value in the line, and the other columns do not get enough data. We write `DELIMITER ';'`.
 
 **`must be superuser or have privileges of the pg_read_server_files role to COPY from a file`.** The user has no right to read server files. On our own Mac with Postgres\.app this does not happen. On a work server, files are loaded from the client side, for example with the **Import Data** wizard in DBeaver.
@@ -773,9 +773,6 @@ The CSV format seems simple and uniform, but it has no strict standard. In 2005 
 **The raw table has 14,694 rows instead of 7,347.** `COPY` was run twice. We empty it, `TRUNCATE population_raw;`, and load once.
 
 **The sum for a year does not match the province total.** Either the row `33 Asturias` got into the sum, or some rows were lost. We check `count(DISTINCT ine_code)` for that year: it should be 78.
-
-
-**`could not open file … for reading: Permission denied`** (42501). The server cannot open the file: on Windows and Linux it runs under a service account, and the user's folders are closed to it. We put the file in `C:\Users\Public` (Windows) or `/tmp` (Linux), or load it with the **Import Data** wizard.
 
 ## Three questions
 
@@ -824,3 +821,4 @@ The server answers: `Hombres` 5,096, `Mujeres` 5,464, `Total` 10,560. The server
 4. PostgreSQL 18 Documentation, 9.4. String Functions and Operators: `split_part`, `substr`, `replace`, `length` – https://www.postgresql.org/docs/18/functions-string.html (checked 16.12.2026).
 5. INE, "¿Sabías que...?" on the Cifras oficiales de población series: the series start in 1996, with figures as of 1 May; the first update under the new system was the revision as of 1 January 1998 – https://www.ine.es/uc/fmEOECZQ (checked 16.12.2026).
 6. INE, "Asturias: Población por municipios y sexo" (table 2886), Cifras oficiales de población de los municipios españoles: Revisión del Padrón Municipal – https://www.ine.es/jaxiT3/Tabla.htm?t=2886 (checked 16.12.2026). Licence CC BY 4.0; attribution for processed data: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» – https://www.ine.es/dyngs/AYU/es/index.htm?cid=125 (checked 16.12.2026).
+7. EDB, "Installation command line options": without `--serviceaccount`, the server service on Windows runs under the NetworkService account – https://www.enterprisedb.com/docs/epas/latest/installing/windows/installing_advanced_server_with_the_interactive_installer/invoking_the_graphical_installer_from_the_command_line/reference_command_line_options ; PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: the server is run under a separate user, usually `postgres` – https://www.postgresql.org/docs/18/postgres-user.html (checked 17.12.2026).

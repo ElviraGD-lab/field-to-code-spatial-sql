@@ -235,7 +235,7 @@ ORDER BY month;
 ```
 :::
 
-**21.** Question: "how many incidents per 1000 inhabitants did Mieres have in 2025?". We took the inhabitants from the INE table for 2025: 36,373. The answer is 0.
+**21.** Question: "how many incidents per 1,000 inhabitants did Mieres have in 2025?". We took the inhabitants from the INE table for 2025: 36,373. The answer is 0.
 
 ```sql
 SELECT sum(incidents) / 36373 * 1000 AS per_1000
@@ -245,7 +245,7 @@ WHERE municipality = 'Mieres'
 ```
 
 :::{dropdown} Answer
-The sum of incidents and the number of inhabitants are whole numbers, and `88 / 36373` as whole numbers gives 0; multiplying by 1000 no longer helps. We make the division fractional and multiply before dividing:
+The sum of incidents and the number of inhabitants are whole numbers, and `88 / 36373` as whole numbers gives 0; multiplying by 1,000 no longer helps. We make the division fractional and multiply before dividing:
 
 ```sql
 SELECT round(sum(incidents) * 1000.0 / 36373, 2) AS per_1000
@@ -254,12 +254,12 @@ WHERE municipality = 'Mieres'
   AND extract(year FROM incident_date) = 2025;
 ```
 
-`2.42` incidents per 1000 inhabitants.
+`2.42` incidents per 1,000 inhabitants.
 :::
 
 ## A task like at work
 
-**22.** Our manager asks for a short note for tomorrow's meeting on the 112 calls about trees and power lines in Mieres: how many rows and incidents of each type over all the years, the hardest day, what share of the rows has no locality recorded, and how many incidents there were per 1000 inhabitants in 2025. We write the notes and three or four sentences of report.
+**22.** Our manager asks for a short note for tomorrow's meeting on the 112 calls about trees and power lines in Mieres: how many rows and incidents of each type over all the years, the hardest day, what share of the rows has no locality recorded, and how many incidents there were per 1,000 inhabitants in 2025. We write the notes and three or four sentences of report.
 
 A good answer: every number is the answer of a note; the division keeps decimals; it says clearly that these are 112 calls and not verified damage; it names the source of both tables (SEPA and INE) and the period of the data.
 
@@ -287,7 +287,7 @@ FROM calls_112
 WHERE municipality = 'Mieres';
 ```
 
-And one more, the one from "Spot the error" above, per 1000 inhabitants.
+And one more, the one from "Spot the error" above, per 1,000 inhabitants.
 
-Report: "From 15.06.2012 to 19.11.2026 Mieres has 1082 rows of 112 calls about trees and power lines, with 1154 incidents; the most frequent are trees and branches on the road (543 rows). The hardest day was 28.10.2018, with 25 incidents. 248 rows (22.9%) have no locality recorded. In 2025 there were 2.42 incidents per 1000 inhabitants (INE population on 1.1.2025: 36,373). These are 112 calls, not verified damage. Sources: SEPA – 112 Asturias, extraction of 19.11.2026; INE, table 2886."
+Report: "From 15.06.2012 to 19.11.2026 Mieres has 1,082 rows of 112 calls about trees and power lines, with 1,154 incidents; the most frequent are trees and branches on the road (543 rows). The hardest day was 28.10.2018, with 25 incidents. 248 rows (22.9%) have no locality recorded. In 2025 there were 2.42 incidents per 1,000 inhabitants (INE population on 1.1.2025: 36,373). These are 112 calls, not verified damage. Sources: SEPA – 112 Asturias, extraction of 19.11.2026; INE, table 2886."
 :::

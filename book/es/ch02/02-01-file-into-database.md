@@ -53,7 +53,7 @@ En **Connections** desplegamos **pajares → Databases → pajares → Schemas �
 
 ![Fig. 1. Menú de la carpeta Tables: Import Data (1).](../../images/ch02/02-01-01-tables-menu.png)
 
-Es el menú de acciones con tablas. Desde aquí se puede crear una tabla con un formulario (**Create New Table**), ver el esquema de relaciones (**View Diagram**, que nos hará falta en el capítulo 4) y actualizar el árbol (**Refresh**, `F5`, que ya conocemos de la lección 1.5). Necesitamos la opción **Import Data**: cargar datos de un archivo en una tabla. Hemos abierto el menú en la carpeta **Tables** del esquema `public`, así que DBeaver ya sabe adónde cargar.
+Es el menú de acciones con tablas. Desde aquí se puede crear una tabla con un formulario (**Create New Table**), ver el esquema de relaciones (**View Diagram**, que nos hará falta en el capítulo 4) y actualizar el árbol (**Refresh**, `F5`). Necesitamos la opción **Import Data**: cargar datos de un archivo en una tabla. Hemos abierto el menú en la carpeta **Tables** del esquema `public`, así que DBeaver ya sabe adónde cargar.
 
 Se abre el asistente **Data Transfer** («transferencia de datos»): así llama DBeaver tanto a la carga en la base de datos como a la exportación desde ella. A la izquierda están las cinco páginas del asistente: **Import source** (de dónde), **Input file(s)** (qué archivo), **Tables mapping** (a qué tabla y cómo quedarán las columnas), **Data load settings** (cómo cargar) y **Confirm** (el resumen antes de empezar).
 
@@ -61,7 +61,7 @@ Se abre el asistente **Data Transfer** («transferencia de datos»): así llama 
 
 **Target: public** es adónde cargamos. **Source format: CSV** es el formato del archivo. Seleccionamos **CSV** y pulsamos **Next >**.
 
-Abajo hay otros dos botones que conviene conocer. **Proceed** empieza la carga enseguida, desde cualquier página del asistente. Mientras no hayamos comprobado todos los ajustes, no lo pulsamos. **Save as task** guarda todos los ajustes como una tarea, para repetir después la carga con un solo botón. Es el panel **Database Tasks** de la lección 1.3.
+Abajo hay otros dos botones que conviene conocer. **Proceed** empieza la carga enseguida, desde cualquier página del asistente. Mientras no hayamos comprobado todos los ajustes, no lo pulsamos. **Save as task** guarda todos los ajustes como una tarea, para repetir después la carga con un solo botón. Las tareas guardadas están en el panel **Database Tasks**.
 
 ## Cómo leer el archivo
 
@@ -104,7 +104,7 @@ Los nombres siguen en español: es una tabla en bruto, todo está como en el arc
 - `numero_incidencias` es `integer`: un número entero. DBeaver lo ha reconocido bien.
 - `fecha` es texto, no fecha. La dejamos así: en la lección 2.3 veremos por qué una fecha guardada como texto «miente», y lo corregiremos.
 
-La longitud 50 la ha elegido DBeaver mirando las primeras líneas del archivo. Nosotros hemos revisado el archivo entero: el valor más largo está en la columna `Localidad`, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, con 43 caracteres. Cabe y la carga funcionará, pero el margen es de solo 7 caracteres. PostgreSQL tiene para el texto el tipo `text`, sin límite de longitud. Lo pondremos en la lección 2.3, cuando construyamos la tabla limpia con nuestro propio comando. En la ventana **Customise…** de nuestro DBeaver no hemos conseguido cambiar el tipo, así que por ahora no lo tocamos.
+La longitud 50 la ha elegido DBeaver mirando las líneas del principio del archivo: cuántas mirar lo fija el ajuste de importación **Sample rows count** [3]. Nosotros hemos revisado el archivo entero: el valor más largo está en la columna `Localidad`, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, con 43 caracteres. Cabe y la carga funcionará, pero el margen es de solo 7 caracteres. PostgreSQL tiene para el texto el tipo `text`, sin límite de longitud. Lo pondremos en la lección 2.3, cuando construyamos la tabla limpia con nuestro propio comando. En la ventana **Customise…** de nuestro DBeaver no hemos conseguido cambiar el tipo, así que por ahora no lo tocamos.
 
 **Miramos cómo leerá DBeaver los datos.** El botón **Preview data** muestra las primeras filas:
 
@@ -126,7 +126,7 @@ Después de la carga, DBeaver abre la tabla en una pestaña aparte, **`calls_112
 
 Es el editor de la tabla. Arriba hay tres pestañas: **Properties** (la organización de la tabla), **Data** (las propias filas) y **Diagram** (el esquema). En **Properties**, abajo, están nuestras cinco columnas: cuatro `varchar(50)` y `numero_incidencias`, de tipo `int4`, que es otro nombre del mismo `integer`, un número entero de 4 bytes. La columna **Not Null** está vacía en todas: en la tabla se permiten valores vacíos.
 
-A la izquierda, en el árbol, **Tables** tiene ahora dos tablas: `calls_112_raw`, con la etiqueta `3M`, y el catálogo `spatial_ref_sys` de la lección 1.5. El archivo pesa 2 MB y la tabla, unos 3: junto a los datos, el servidor guarda información interna sobre cada fila.
+A la izquierda, en el árbol, **Tables** tiene ahora dos tablas: `calls_112_raw`, con la etiqueta `3M`, y el catálogo de sistemas de coordenadas `spatial_ref_sys`, que trajo PostGIS. El archivo pesa 2 MB y la tabla, unos 3: junto a los datos, el servidor guarda información interna sobre cada fila.
 
 ## La comprobación
 
@@ -164,11 +164,11 @@ Pasamos a la pestaña **`calls_112_raw`** y, dentro, a la pestaña **Data**:
 
 ![Fig. 11. Los datos de la tabla: DBeaver ha mostrado las primeras 200 filas (1, 2); una celda localidad vacía (3).](../../images/ch02/02-01-11-data-tab.png)
 
-Son las propias filas de la tabla. Abajo pone `200 row(s) fetched` y `200+`: DBeaver ha traído del servidor las primeras 200 filas, no las 32 847. Recordemos el campo **200** de la lección 1.4: son las filas que DBeaver recoge de una vez. Las demás filas están en la base de datos (las acabamos de contar); simplemente llegan a la pantalla por partes. Se ve otra cosa: en muchas filas la celda `localidad` está vacía. El operador del 112 no siempre registraba la localidad. Cómo encontrar esas filas lo veremos en la lección 2.2.
+Son las propias filas de la tabla. Abajo pone `200 row(s) fetched` y `200+`: DBeaver ha traído del servidor las primeras 200 filas, no las 32 847. El **200** es un ajuste de DBeaver: son las filas que DBeaver recoge de una vez. Las demás filas están en la base de datos (las acabamos de contar); simplemente llegan a la pantalla por partes. Se ve otra cosa: en muchas filas la celda `localidad` está vacía. El operador del 112 no siempre registraba la localidad. Cómo encontrar esas filas lo veremos en la lección 2.2.
 
 ## Guardamos la hoja
 
-Guardamos la hoja de la comprobación (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: botón derecho en la pestaña de la hoja → **Rename File**. El nombre nuevo, `02_01_import_check.sql`, es el script de la lección 2.1, la comprobación de la carga. Hasta el final del libro lo llamamos así.
+Guardamos la hoja de la comprobación (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File**. El nombre nuevo, `02_01_import_check.sql`, es el script de la lección 2.1, la comprobación de la carga. Hasta el final del libro lo llamamos así.
 
 
 ## Encuentra el error
@@ -268,7 +268,7 @@ SELECT count(*) AS n_rows, count(DISTINCT tipo_incidencia) AS n_types FROM calls
 **15.** Explicamos a un compañero por qué una carga sin errores todavía no significa que el archivo haya llegado completo. Usamos la comparación con el error de cierre de la poligonal.
 
 :::{dropdown} Respuesta
-Una carga sin errores solo dice que DBeaver ha escrito algo en la tabla. Como en una poligonal: está trazada, pero mientras el error de cierre no cuadre no se puede decir que sea correcta. El error de cierre de la carga es la diferencia con la ficha en dos números: filas y suma. Si cuadran los dos, la carga está completa.
+Una carga sin errores solo dice que DBeaver ha escrito algo en la tabla. Como en una poligonal: está trazada, pero mientras el error de cierre no esté dentro de la tolerancia no se puede decir que sea correcta. El error de cierre de la carga es la diferencia con la ficha en dos números: filas y suma. Si cuadran los dos, la carga está completa.
 :::
 
 **16.** ¿Qué significa la palabra `raw` en el nombre de la tabla y por qué no se corrige la tabla en bruto?
@@ -342,4 +342,5 @@ El servidor devolverá **78**: los municipios que figuran en la ficha. Es otra c
 ## Fuentes
 
 1. Ficha de los datos del libro, `data/README.md` en el repositorio — https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Datos: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Son llamadas al 112 e incidencias atendidas, no daños comprobados.
-2. Cisco, «Resolve Excel CSV Delimiter and Locale Issues»: en los países donde la coma es el separador decimal, Excel separa por defecto los campos del CSV con punto y coma — https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (consultado el 14.12.2026).
+2. Cisco, «Resolve Excel CSV Delimiter and Quotation Issues»: en los países donde la coma es el separador decimal, Excel separa por defecto los campos del CSV con punto y coma — https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (consultado el 14.12.2026).
+3. DBeaver Documentation, «Data import» (ajustes de CSV: **Sample rows count**, cuántas filas se miran para adivinar la longitud y el tipo de las columnas) — https://dbeaver.com/docs/dbeaver/Data-import/ (consultado el 17.12.2026).

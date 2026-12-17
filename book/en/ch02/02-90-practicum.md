@@ -71,7 +71,7 @@ FROM calls_112_raw
 WHERE concejo = 'Oviedo';
 ```
 
-2143 rows, 2356 incidents.
+2,143 rows, 2,356 incidents.
 :::
 
 **10.** How many rows of Oviedo in the raw table have no locality recorded?
@@ -161,10 +161,10 @@ SELECT count(*) FROM calls_112 WHERE municipality = 'oviedo';
 ```
 
 :::{dropdown} Answer
-In the data the municipality is written `Oviedo`, with a capital letter. Text is compared letter for letter: `'oviedo'` finds nothing. The right form is `municipality = 'Oviedo'`: 2143 rows.
+In the data the municipality is written `Oviedo`, with a capital letter. Text is compared letter for letter: `'oviedo'` finds nothing. The right form is `municipality = 'Oviedo'`: 2,143 rows.
 :::
 
-**18.** Question: "the first day of calls in Oviedo". The answer is `01/01/2014`.
+**18.** Question: "the first day of calls in Oviedo". The answer is `01/01/2018`.
 
 ```sql
 SELECT min(fecha) AS first_day FROM calls_112_raw WHERE concejo = 'Oviedo';
@@ -198,14 +198,14 @@ level_cm integer NOT NULL CHECK (level_cm >= 0)
 ```
 :::
 
-**20.** Question: "how many rows are there in Oviedo?". The answer is 1812.
+**20.** Question: "how many rows are there in Oviedo?". The answer is 1,812.
 
 ```sql
 SELECT count(locality) AS n_rows FROM calls_112 WHERE municipality = 'Oviedo';
 ```
 
 :::{dropdown} Answer
-`count(locality)` counts only the rows that have a locality. The rows without one, 331, were left out. The number of rows comes from `count(*)`: 2143.
+`count(locality)` counts only the rows that have a locality. The rows without one, 331, were left out. The number of rows comes from `count(*)`: 2,143.
 :::
 
 ## A task like at work

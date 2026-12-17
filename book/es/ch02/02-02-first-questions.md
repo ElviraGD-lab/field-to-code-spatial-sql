@@ -51,7 +51,7 @@ En **Connections** seleccionamos la conexión **pajares** y después **SQL ▾ �
 SELECT * FROM calls_112_raw LIMIT 5;
 ```
 
-`*` detrás de `SELECT` significa «todas las columnas». `LIMIT 5` significa «muestra solo cinco filas». Sin él, DBeaver empezaría a traer la tabla entera en partes de 200 filas, como vimos en la lección 2.1. ¿Cuántas columnas tendrá la respuesta y cómo se llamarán? Cinco, con los nombres que les dimos al cargarlas. `⌘↩`:
+`*` detrás de `SELECT` significa «todas las columnas». `LIMIT 5` significa «muestra solo cinco filas». Sin él, DBeaver empezaría a traer la tabla entera en partes de 200 filas. ¿Cuántas columnas tendrá la respuesta y cómo se llamarán? Cinco, con los nombres que les dimos al cargarlas. `⌘↩`:
 
 ![Fig. 1. La nota (1); el panel Value (2) ha ocupado el sitio de la derecha y la quinta columna se ha salido por el borde; han llegado 5 filas (3).](../../images/ch02/02-02-01-select-star.png)
 
@@ -90,7 +90,7 @@ SELECT count(*) FROM calls_112_raw WHERE fecha = '28/10/2018';
 ```
 
 - `WHERE fecha = '28/10/2018'` significa «solo las filas en las que `fecha` es igual a `28/10/2018`».
-- El valor va entre **comillas simples**: así se escribe el texto en SQL. Las comillas dobles, como vimos en la lección 2.1, son para los nombres de tablas y columnas.
+- El valor va entre **comillas simples**: así se escribe el texto en SQL. Las comillas dobles son para los nombres de tablas y columnas.
 - El texto se compara letra por letra. `'28/10/2018'` se encontrará, pero `'28/10/18'` o `'2018-10-28'` no: en el archivo, la fecha está escrita justo así.
 
 Ahora `count(*)` no cuenta toda la tabla, sino solo las filas que han pasado por `WHERE`. Primero se filtra y después se cuenta.
@@ -115,7 +115,7 @@ SELECT * FROM calls_112_raw WHERE fecha = '28/10/2018' AND concejo = 'Lena';
 
 Son 15 filas, y en tres de ellas pone `CAMPOMANES`. Una de ellas es `Caída de tendido eléctrico o poste`. Son justo los registros que necesitamos para la pregunta sobre los árboles y las líneas. Pero el registro solo dice qué cayó, no por qué: si fue un árbol, la tabla no lo dice.
 
-Ahora, algo importante sobre cómo está organizada esta tabla. **Una fila no es una llamada.** Una fila es una combinación de «día + municipio + localidad + tipo de incidencia», y en `numero_incidencias` está cuántas incidencias de ese tipo hubo. La fila 3 de la figura significa cuatro casos de «Árbol o rama sobre vía o vehículo» en Lena sin localidad indicada. Por eso aquí hay 15 filas, pero más incidencias. A la pregunta «cuántas incidencias hubo» responde la suma de la columna `numero_incidencias`, no el recuento de filas. Por eso en la lección 2.1 comprobamos tanto `count(*)` como `sum()`.
+Ahora, algo importante sobre cómo está organizada esta tabla. **Una fila no es una llamada.** Una fila es una combinación de «día + municipio + localidad + tipo de incidencia», y en `numero_incidencias` está cuántas incidencias de ese tipo hubo. La fila 3 de la figura significa cuatro casos de «Árbol o rama sobre vía o vehículo» en Lena sin localidad indicada. Por eso aquí hay 15 filas, pero más incidencias. A la pregunta «cuántas incidencias hubo» responde la suma de la columna `numero_incidencias`, no el recuento de filas. Por eso, al cotejar la tabla con la fuente, hacen falta los dos números: `count(*)` y `sum()`. Y una advertencia de la descripción de los datos: un mismo caso puede aparecer en varias filas, así que la suma es el número de incidencias registradas, no el de casos distintos.
 
 ## El orden: `ORDER BY`
 
@@ -147,7 +147,7 @@ SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC, fecha LIMIT 6;
 
 Primero las filas se ordenan por el número de incidencias y, si el número es igual, por la segunda columna. Ahora la sexta será siempre la fila del 02/11/2023 de Gijón. Nos fijamos en algo raro: el 21/12/2019 es anterior, pero ha quedado detrás. Nuestra fecha es texto, y el texto se ordena por los primeros caracteres: `02` va antes que `21`. Volveremos a esto en la lección 2.3.
 
-## El valor vacío: `NULL`
+## No hay valor: `NULL`
 
 Nos queda ocuparnos de las celdas vacías de `localidad` que vimos desde el principio. En SQL, para «no hay valor» existe una palabra especial, **`NULL`**. No es un cero ni una cadena vacía, sino una marca: aquí no hay nada escrito, el valor es desconocido.
 
@@ -167,7 +167,7 @@ Para la base de datos son cosas distintas. `NULL` significa que no hay valor. `'
 
 ## Vemos la diferencia
 
-Le pedimos al servidor que muestre los dos valores juntos. Para eso no hace falta una tabla: `SELECT` sabe responder también sin `FROM`, como en la lección 1.4.
+Le pedimos al servidor que muestre los dos valores juntos. Para eso no hace falta una tabla: `SELECT` sabe responder también sin `FROM`: entonces simplemente calcula lo que va detrás.
 
 ```sql
 SELECT NULL AS nothing, '' AS empty_text;
@@ -187,16 +187,16 @@ Como en las celdas vacías hay una cadena vacía, las buscamos comparando con la
 SELECT count(*) FROM calls_112_raw WHERE localidad = '';
 ```
 
-![Fig. 8. Comparación con la cadena vacía (1): 9 533 filas sin localidad (2).](../../images/ch02/02-02-08-empty-text.png)
+![Fig. 8. Comparación con la cadena vacía (1): 9533 filas sin localidad (2).](../../images/ch02/02-02-08-empty-text.png)
 
-Son 9 533 filas, el 29 % de la tabla: en casi una de cada tres filas, el lugar solo se conoce con la precisión del municipio. En el propio archivo hay el mismo número de campos `Localidad` vacíos, así que aquí tampoco se ha perdido nada.
+Son 9533 filas, el 29 % de la tabla: en casi una de cada tres filas, el lugar solo se conoce con la precisión del municipio. En el propio archivo hay el mismo número de campos `Localidad` vacíos, así que aquí tampoco se ha perdido nada.
 
 Comparamos las dos respuestas a una misma pregunta, «cuántas filas no tienen localidad»:
 
 | Nota | Respuesta |
 |---|---|
 | `WHERE localidad IS NULL` | 0 |
-| `WHERE localidad = ''` | 9 533 |
+| `WHERE localidad = ''` | 9533 |
 
 Las dos notas son correctas desde el punto de vista de SQL, y el servidor no se ha quejado de nada. Pero la respuesta correcta solo la ha dado la que tiene en cuenta **cómo han quedado los datos en la base de datos**. Es el error más peligroso: no avisa, y el número que sale parece verosímil.
 
@@ -204,7 +204,7 @@ En la lección 2.3, cuando construyamos la tabla limpia, convertiremos estas cad
 
 ## Guardamos la hoja
 
-Guardamos la hoja (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: botón derecho en la pestaña de la hoja → **Rename File** → `02_02_first_questions.sql`. Es el script de la lección 2.2, y a partir de aquí lo llamamos así.
+Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File** → `02_02_first_questions.sql`. Es el script de la lección 2.2, y a partir de aquí lo llamamos así.
 
 ![Fig. 9. La hoja guardada con el nombre 02_02_first_questions (1).](../../images/ch02/02-02-09-saved.png)
 
@@ -220,7 +220,7 @@ SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
 ```
 
 :::{dropdown} Respuesta
-En las celdas vacías no hay `NULL`, sino un texto vacío `''`. `IS NULL` no las ve. La nota correcta es `WHERE localidad = ''`: 9 533 filas sin localidad.
+En las celdas vacías no hay `NULL`, sino un texto vacío `''`. `IS NULL` no las ve. La nota correcta es `WHERE localidad = ''`: 9533 filas sin localidad.
 :::
 
 **6.** Pregunta: «las cinco filas con más incidencias». En la respuesta hay cinco filas, y en cada una hay una sola incidencia.
@@ -373,7 +373,7 @@ Antes de ejecutar, decimos la respuesta que esperamos, aunque sea aproximada. As
 
 ## Dato curioso
 
-En PostgreSQL, la cadena vacía y `NULL` son cosas distintas: así lo exige el estándar SQL. Pero no todas las bases de datos funcionan así. Oracle Database, una de las bases de datos más extendidas en las grandes empresas, guarda un texto de longitud cero como `NULL` [4]. Allí, nuestra nota `WHERE localidad IS NULL` encontraría las 9 533 filas, y `WHERE localidad = ''`, ninguna. La misma pregunta y los mismos datos, pero en bases de datos distintas las respuestas son opuestas. Por eso, al pasar a una base de datos nueva, lo primero es averiguar cómo guarda lo vacío.
+En PostgreSQL, la cadena vacía y `NULL` son cosas distintas: así lo exige el estándar SQL. Pero no todas las bases de datos funcionan así. Oracle Database, una de las bases de datos más extendidas en las grandes empresas, guarda un texto de longitud cero como `NULL` [4]. Allí, nuestra nota `WHERE localidad IS NULL` encontraría las 9533 filas, y `WHERE localidad = ''`, ninguna. La misma pregunta y los mismos datos, pero en bases de datos distintas las respuestas son opuestas. Por eso, al pasar a una base de datos nueva, lo primero es averiguar cómo guarda lo vacío.
 
 ## Errores posibles
 

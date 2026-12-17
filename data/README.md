@@ -31,7 +31,7 @@ How to read it: these are calls to 112 and incidents handled, not verified damag
 
 ### `ine_population_asturias.csv` — population of the municipalities (part I and later)
 
-7,347 rows and a header row (7,348 lines); separator `;`; UTF-8 with a byte order mark; Windows line ends. The file is kept exactly as downloaded from https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv on 16 December 2026 (SHA-256 `d0b62d03bbe380e1432a803fcd188772d989e0dd5fac343d527ee4dab4f682e0`). INE adds a new year every January, so the numbers of the lessons match this copy, not necessarily today's file.
+7,347 rows and a header row (7,348 lines); separator `;`; UTF-8 with a byte order mark; Windows line ends. The file is kept exactly as downloaded from https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv on 16 December 2026 (SHA-256 `d0b62d03bbe380e1432a803fcd188772d989e0dd5fac343d527ee4dab4f682e0`). INE adds a new year once its figures are approved, so the numbers of the lessons match this copy, not necessarily today's file.
 
 | Column | Meaning |
 |---|---|

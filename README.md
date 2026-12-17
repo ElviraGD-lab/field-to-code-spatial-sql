@@ -12,7 +12,7 @@ Book 4 of the *From Field to Code* series. Written in Spanish, English and Russi
 
 ## The data
 
-Every chapter works on real data from Asturias and León (Spain): 112 incidents related to trees and power lines, municipal boundaries, the forest map, wildfire detections, roads and power lines, elevation models. The last part builds the database of the Pajares project on forests, storms and power lines: the 400 kV line at the Pajares pass and what we know about each of its spans. Sources and licences are listed in [`data/README.md`](data/README.md).
+Every chapter works on real data from Asturias and León (Spain): 112 incidents related to trees and power lines, municipal population (INE), municipal boundaries, the forest map, wildfire detections, roads and power lines, elevation models. The last part builds the database of the Pajares project on forests, storms and power lines: the 400 kV line at the Pajares pass and what we know about each of its spans. Sources and licences are listed in [`data/README.md`](data/README.md).
 
 ## Run the code
 
