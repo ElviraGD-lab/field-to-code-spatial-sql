@@ -75,7 +75,7 @@ Antes de ejecutar, hacemos una estimación. La respuesta tiene que ser menor que
 
 ![Fig. 1. La nota con OR (1) y la respuesta: 4 888 filas y 5 037 incidencias (2).](../../images/ch03/03-01-01-or.png)
 
-**4 888 filas, 5 037 incidencias** entre 2012 y 2026. Hay más incidencias que filas: como vimos en la lección 2.2, una fila puede representar varios casos en un día.
+**4888 filas, 5 037 incidencias** entre 2012 y 2026. Hay más incidencias que filas: como vimos en la lección 2.2, una fila puede representar varios casos en un día.
 
 Hemos partido la nota en cuatro líneas y hemos puesto `OR` al principio de una línea, debajo de `WHERE`. Al servidor le da igual dónde están los saltos de línea: lee la nota hasta el punto y coma. Los saltos son para las personas, para que cada condición quede en su propia línea.
 
@@ -325,7 +325,7 @@ Estimamos con la lección 2.3: la tabla tiene 32 847 filas en total, y en 9 533 
 
 ![Fig. 10. Las tres notas (1); la respuesta de la tercera: 23 314 (2); en, la configuración inglesa de DBeaver (3).](../../images/ch03/03-01-10-is-not-null.png)
 
-Las respuestas: **0**, **9 533** y **23 314**. Lo comprobamos: 9 533 + 23 314 = 32 847, exactamente todas las filas de la tabla. `IS NULL` e `IS NOT NULL` dividen de verdad la tabla sin resto, y `= NULL` no ha encontrado ninguna de las 9 533 filas que buscábamos.
+Las respuestas: **0**, **9533** y **23 314**. Lo comprobamos: 9 533 + 23 314 = 32 847, exactamente todas las filas de la tabla. `IS NULL` e `IS NOT NULL` dividen de verdad la tabla sin resto, y `= NULL` no ha encontrado ninguna de las 9 533 filas que buscábamos.
 
 Otro detalle de la figura: el número aparece como `23,314`. Aquí la coma no es decimal. DBeaver trabaja con la configuración inglesa (abajo, en la barra de estado, pone `en`), y en inglés la coma separa los miles. En muchos países, también en España, la coma separa la parte decimal, así que estos números se leen mal con facilidad. En el texto del libro escribimos los números grandes con un espacio: 23 314.
 

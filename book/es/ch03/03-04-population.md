@@ -483,7 +483,7 @@ FROM population;
 
 ![Fig. 14. La comprobación de la tabla nueva (1); la respuesta: 2 418 filas, 2 340 con número, 78 municipios, los años 1996–2026 (2).](../../images/ch03/03-04-14-check.png)
 
-**2 418 filas, 2 340 con número, 78 municipios, los años 1996–2026.** La diferencia entre 2 418 y 2 340 son las 78 filas de 1997, una por municipio.
+**2418 filas, 2 340 con número, 78 municipios, los años 1996–2026.** La diferencia entre 2 418 y 2 340 son las 78 filas de 1997, una por municipio.
 
 Ahora los años aparecen como `1,996` y `2,026`, con el icono `123` y alineados a la derecha. Es la misma coma para facilitar la lectura que DBeaver pone en cualquier número grande. En un año queda rara, pero en la base de datos se guarda simplemente 1996. Lo importante aquí es otra cosa: el año se ha convertido en número. Con él se puede comparar y calcular, y en la tabla en bruto era texto.
 

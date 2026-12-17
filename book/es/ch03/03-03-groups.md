@@ -167,7 +167,7 @@ En `GROUP BY` hemos repetido la expresión entera. PostgreSQL permite escribirlo
 
 ![Fig. 2. El reparto por mes (1); 12 montones en orden de calendario (2).](../../images/ch03/03-03-02-group-by-month.png)
 
-**12 filas**, y los meses van en orden: aquí el mes es un número, así que el orden es el del calendario. Los montones más grandes son noviembre (4 157 filas) y febrero (4 057), y el más pequeño, abril (1 471). Octubre, noviembre, diciembre, enero y febrero son claramente mayores que los meses de verano.
+**12 filas**, y los meses van en orden: aquí el mes es un número, así que el orden es el del calendario. Los montones más grandes son noviembre (4157 filas) y febrero (4057), y el más pequeño, abril (1471). Octubre, noviembre, diciembre, enero y febrero son claramente mayores que los meses de verano.
 
 Aquí va también una salvedad científica. Los datos van del 15 de junio de 2012 al 19 de noviembre de 2026, así que de los meses de junio a noviembre la tabla tiene un año más que de los de diciembre a mayo, y el primer junio (los datos empiezan el día 15) y el último noviembre están incompletos. La diferencia es un año de quince. Noviembre casi triplica a abril, y esa diferencia no se explica con un año. Pero, al comparar grupos, siempre nos preguntamos: **¿están construidos de la misma manera?**
 
@@ -240,7 +240,7 @@ Aquí una función de agregado se divide entre otra. En cada montón, el servido
 
 ![Fig. 5. La división de resúmenes (1): filas por mes (2).](../../images/ch03/03-03-05-rows-per-month.png)
 
-`Apr-Oct`: 2 147 filas por mes; `Nov-Mar`: **3 562**. Ahora la comparación es justa: en un mes de noviembre a marzo hay claramente más llamadas.
+`Apr-Oct`: 2 147 filas por mes; `Nov-Mar`: **3562**. Ahora la comparación es justa: en un mes de noviembre a marzo hay claramente más llamadas.
 
 Los dos números se han dividido de forma entera, y la parte decimal se ha descartado. Para comparar los dos montones, esta pérdida (menos de una fila por mes) no cambia nada. Pero en otro problema, por ejemplo al calcular un porcentaje, la división entera puede dar 0 donde debería dar `0.4`. Por eso, cuando dividimos números enteros, siempre convertimos uno de ellos en decimal: lo multiplicamos por `1.0`.
 
@@ -333,7 +333,7 @@ FROM calls_112;
 
 ![Fig. 8. Toda la tabla como un solo montón (1); una fila de respuesta (2).](../../images/ch03/03-03-08-avg.png)
 
-**4 515 días** con al menos una llamada, **`7.3` filas por día con llamadas** de media y **`1.08` incidencias por fila**. Una media siempre responde a la pregunta «qué por qué»: filas por día, incidencias por fila. «Una media de `7.3`» sin eso no significa nada.
+**4515 días** con al menos una llamada, **`7.3` filas por día con llamadas** de media y **`1.08` incidencias por fila**. Una media siempre responde a la pregunta «qué por qué»: filas por día, incidencias por fila. «Una media de `7.3`» sin eso no significa nada.
 
 La predicción no ha coincidido, y eso importa. `n_days` es 4515, no 5271: el servidor solo cuenta los días que están en la tabla, y un día sin ninguna llamada no entra en la tabla. Esos días son 756. Por eso `7.3` son filas **por día con llamadas**. Por día de calendario saldría menos: 32 847 filas entre 5271 días, `6.2`. Cómo añadir también los días vacíos a la respuesta lo veremos cuando aprendamos a construir un calendario con una consulta.
 
