@@ -3,6 +3,11 @@
 -- Elaboracion propia con datos extraidos del sitio web del INE: www.ine.es
 -- File: https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv
 --   saved as ine_population_asturias.csv in ~/projects/spatial-sql-lessons/data/
+-- A copy of the file downloaded on 16.12.2026 is in data/ine_population_asturias.csv.
+
+-- The script can be run again: both tables are dropped and built anew from the file.
+DROP TABLE IF EXISTS population;
+DROP TABLE IF EXISTS population_raw;
 
 -- Step 2. Raw table: every column is text, nothing is guessed
 CREATE TABLE population_raw (

@@ -6,6 +6,35 @@ In lesson 2.2 we learnt to pick rows with `WHERE` and a single `=` sign, and to 
 
 We work with our clean table `calls_112` from lesson 2.3.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** How many rows of the clean table `calls_112` does `WHERE locality IS NULL` return, and why did the same question give 0 in the raw table?
+
+:::{dropdown} Answer
+9,533. In the raw table the gaps were an empty text `''`, and when we copied the rows into the clean table `NULLIF(localidad, '')` turned them into a real `NULL`.
+:::
+
+**2.** Why did we need the function `to_date()`?
+
+:::{dropdown} Answer
+In the raw table the date is text, and the server compares it letter by letter: the day comes first, so `min` and `max` gave the wrong days. `to_date()` turns the text into a real date by the pattern `'DD/MM/YYYY'`.
+:::
+
+**3.** The server answered with the error `23514`. What does it mean, and did the row get into the table?
+
+:::{dropdown} Answer
+A `CHECK` rule was broken: codes starting with `23` are data rule violations. The row did not get into the table, neither whole nor in part.
+:::
+
+**4.** Can we rely on the order of the rows in an answer without `ORDER BY`?
+
+:::{dropdown} Answer
+No. Without `ORDER BY` the server hands rows back in whatever order suits it, and that order can change.
+:::
+
 ## A new sheet
 
 In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line, as in earlier lessons.
@@ -79,7 +108,7 @@ WHERE municipality = 'Lena'
    OR incident_type = 'Árbol o rama sobre tendido eléctrico';
 ```
 
-We estimate. Asturias has 78 municipalities, and Lena is one of them. Across all of Asturias there were 4,888 rows about lines. So Lena should have noticeably fewer: tens, perhaps a hundred or two. `⌘↩`:
+**Prediction.** We estimate. Asturias has 78 municipalities, and Lena is one of them. Across all of Asturias there were 4,888 rows about lines. So Lena should have noticeably fewer: tens, perhaps a hundred or two. `⌘↩`:
 
 ![Fig. 3. The note without brackets (1) and the answer: 544 rows and 553 incidents (2).](../../images/ch03/03-01-03-and-or-trap.png)
 
@@ -207,6 +236,33 @@ If we hold the mouse over the answer column, DBeaver shows a hint:
 
 `ILIKE` is a convenience of PostgreSQL in particular; it is not in the SQL standard [4]. In other databases, to search without regard to case, the text is first brought to one case. We will see how this is done in lesson 3.2.
 
+
+## One name, many places
+
+We found Pajares with a single condition on `locality`, and all 13 rows turned out to be in Lena. But we are not always so lucky. Locality names in Asturias repeat: villages with the same name exist in different municipalities. We ask in how many municipalities there is a locality `VILLANUEVA`:
+
+```sql
+SELECT count(DISTINCT municipality) AS n_municipalities
+FROM calls_112
+WHERE locality = 'VILLANUEVA';
+```
+
+`count(DISTINCT municipality)` counts the different municipalities among the selected rows.
+
+**Prediction.** One municipality, a few or many?
+
+**14 municipalities.** Behind the single name `VILLANUEVA` there are 14 different villages in different parts of Asturias. The note `WHERE locality = 'VILLANUEVA'` would add them up together, and neither the server nor DBeaver would warn us.
+
+So in the 112 table a place is given not by a name but by a **pair**: the municipality and the locality. The right way to ask about Pajares is this:
+
+```sql
+SELECT count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena' AND locality = 'PAJARES';
+```
+
+The answer is the same, 13 rows: the table has only one Pajares. But the note with two conditions is right for any locality, and the one with a single condition only while the name does not repeat. How to build a table where a place is always given by two columns together we will see when we talk about the keys of a table.
+
 ## Why `= NULL` does not work
 
 In lesson 2.3 we turned the empty localities into a real `NULL`, "the value is unknown". There are 9,533 such rows. We try to find them with an ordinary `=` comparison. But first we work out how the server compares with `NULL` at all.
@@ -279,6 +335,182 @@ We save the sheet (`⌘S`) and rename it, as in earlier lessons: right-click the
 
 ![Fig. 11. The sheet saved under the name 03_01_filters (1).](../../images/ch03/03-01-11-saved.png)
 
+
+## Spot the error
+
+All four notes ran without an error, but the answer is not the right one. Let us find why.
+
+**5.** Question: "how many rows are there from 27 to 29 October 2018?". The raw table answered 2530, although the clean table has 324 rows for those days.
+
+```sql
+SELECT count(*) FROM calls_112_raw WHERE fecha BETWEEN '27/10/2018' AND '29/10/2018';
+```
+
+:::{dropdown} Answer
+In the raw table `fecha` is text, and `BETWEEN` compares it letter by letter: any text that falls alphabetically between `27/10/2018` and `29/10/2018` gets in, for example `28/03/2015` (`28` lies between `27` and `29`). We ask for date ranges only from the clean table:
+
+```sql
+SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
+```
+
+324 rows.
+:::
+
+**6.** Question: "how many rows have a locality recorded and are not Pajares?". The answer is 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE locality NOT IN ('PAJARES', NULL);
+```
+
+:::{dropdown} Answer
+The `NOT IN` list contains `NULL`. For each row the server checks "not equal to `PAJARES` and not equal to `NULL`", and a comparison with `NULL` gives "unknown". "Unknown" does not pass `WHERE`, so no row passes. We do not put `NULL` into the list, and we drop the empty values separately:
+
+```sql
+SELECT count(*) FROM calls_112 WHERE locality IS NOT NULL AND locality <> 'PAJARES';
+```
+:::
+
+**7.** Question: "how many calls were there in the village of Villanueva?". The answer is 101 rows.
+
+```sql
+SELECT count(*), sum(incidents) FROM calls_112 WHERE locality = 'VILLANUEVA';
+```
+
+:::{dropdown} Answer
+The table has the name `VILLANUEVA` 14 times, in 14 different municipalities. The note added up the calls of all fourteen villages. A place is given by the pair "municipality + locality"; for example, for Villanueva in the municipality of Llanes:
+
+```sql
+SELECT count(*), sum(incidents)
+FROM calls_112
+WHERE municipality = 'Llanes' AND locality = 'VILLANUEVA';
+```
+
+22 rows and 22 incidents. First we find out which Villanueva we need, and only then do we count.
+:::
+
+**8.** The same question as in the lesson: three days around the snowfall. The answer is 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-29' AND '2018-10-27';
+```
+
+:::{dropdown} Answer
+The ends of the range are the wrong way round. `BETWEEN a AND b` means "not less than `a` and not more than `b`", and there are no dates that are not earlier than the 29th and not later than the 27th. The smaller value goes first: `BETWEEN '2018-10-27' AND '2018-10-29'`.
+:::
+
+## Practice
+
+**9.** How many rows and incidents of "Falta de suministro eléctrico" (power cut) does Lena have over all the years?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_type = 'Falta de suministro eléctrico';
+```
+
+26 rows and 27 incidents.
+:::
+
+**10.** How many rows and incidents does Lena have from 1 to 5 November 2019, both days included?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_date BETWEEN '2019-11-01' AND '2019-11-05';
+```
+
+2 rows and 3 incidents.
+:::
+
+**11.** How many different localities of Lena start with the word `SAN` followed by a space?
+
+:::{dropdown} Answer
+```sql
+SELECT count(DISTINCT locality)
+FROM calls_112
+WHERE municipality = 'Lena' AND locality LIKE 'SAN %';
+```
+
+4 localities. The space in the pattern matters: without it, `'SAN%'` would also find names where `SAN` is the start of a word, like `SANTA …`.
+:::
+
+**12.** How many different incident types contain the word "árbol" if we do not tell capitals from small letters? And if we do?
+
+:::{dropdown} Answer
+```sql
+SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type ILIKE '%árbol%';
+SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type LIKE '%árbol%';
+```
+
+With `ILIKE`, 3 types: "Caída de árbol", "Árbol o rama sobre vía o vehículo" and "Árbol o rama sobre tendido eléctrico". With `LIKE`, 1: in the other two types the word starts with a capital `Á`.
+:::
+
+**13.** What does the pattern `LIKE 'P_JARES'` find, and how many rows does it return?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112 WHERE locality LIKE 'P_JARES';
+```
+
+`_` is exactly one character of any kind, so the pattern finds `PAJARES`, and would also find `POJARES` or `PUJARES` if they existed. The table has none: 13 rows, the same as for Pajares.
+:::
+
+**14.** How many rows of Lena in 2018 have no locality recorded?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*)
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND locality IS NULL
+  AND incident_date BETWEEN '2018-01-01' AND '2018-12-31';
+```
+
+26 rows.
+:::
+
+**15.** How many rows and incidents about power lines (the two types from the lesson) are there in two municipalities together, Lena and Mieres? We write the note without the `AND` and `OR` trap.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality IN ('Lena', 'Mieres')
+  AND incident_type IN ('Caída de tendido eléctrico o poste',
+                        'Árbol o rama sobre tendido eléctrico');
+```
+
+190 rows and 196 incidents. `IN` keeps each list in its own brackets, so there is no trap.
+:::
+
+**16.** The condition `NOT (incidents > 1)`: which rows does it keep, and how many are there?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112 WHERE NOT (incidents > 1);
+```
+
+The rows with exactly one incident: `NOT` turns "more than one" into "not more than one", and a row with zero incidents is forbidden by the table's rule. There are 30,768 such rows, the same that `WHERE incidents = 1` returns.
+:::
+
+## Explain it in your own words
+
+**17.** Why do we always put brackets in a note that has both `AND` and `OR`, even when we are sure of the order?
+
+:::{dropdown} Answer
+`AND` binds more strongly than `OR`, and the server applies it first. Without brackets a note often means something other than what we had in mind, and the server gives no warning. Brackets make the order clear for the server and for whoever reads the note later.
+:::
+
+**18.** Why does `= NULL` not find empty values, while `IS NULL` does?
+
+:::{dropdown} Answer
+A comparison with something unknown gives "unknown", and `WHERE` only lets through rows whose answer is "yes". `IS NULL` does not compare two values; it asks about the value itself, "is it known?", and that question always has the answer "yes" or "no".
+:::
+
 ## What we understood
 
 `OR` lets a row through if at least one condition is true; `AND` only if both are. `IN (…)` is a short way of writing a chain of `=` and `OR` for one column. `AND` binds more tightly than `OR` and is applied first, like multiplication before addition; so when a condition has both `AND` and `OR`, we use brackets. `BETWEEN … AND …` sets a range, and both ends are included in it; for dates this works correctly only if the column stores dates. `LIKE` searches by a pattern: `%` is any characters in any number, `_` is one character; `LIKE` tells capital and small letters apart, `ILIKE` does not. A comparison with `NULL` using `=` gives "unknown", and `WHERE` drops such rows just as it drops rows with "no". We find an empty value only with `IS NULL` and `IS NOT NULL`.
@@ -317,19 +549,19 @@ The `= NULL` error is so common that PostgreSQL has a special setting for it, `t
 
 ## Three questions
 
-**1. Why did the first note about Lena return 544 rows, when we expected tens?**
+**19. Why did the first note about Lena return 544 rows, when we expected tens?**
 
 :::{dropdown} Answer
 `AND` binds more tightly than `OR`. The server read the condition as "(Lena and a line break) or a tree on the wires anywhere", so trees on the wires from all of Asturias got into the answer. Brackets round the part with `OR` fix the meaning: 63 rows.
 :::
 
-**2. What is the difference between `locality LIKE '%PAJARES%'` and `locality LIKE 'PAJARES'`?**
+**20. What is the difference between `locality LIKE '%PAJARES%'` and `locality LIKE 'PAJARES'`?**
 
 :::{dropdown} Answer
 The first pattern finds `PAJARES` anywhere in the text: any characters may stand before and after the word. The second pattern, without `%`, matches only text that is exactly `PAJARES`, so it works like `=`. In our table both return the same 13 rows, because the name is only ever written this way. But if somewhere it said, for example, `PAJARES (LOS)`, only the first pattern would find it.
 :::
 
-**3. Why did `WHERE locality = NULL` return 0 rows, but `WHERE locality IS NULL` 9,533?**
+**21. Why did `WHERE locality = NULL` return 0 rows, but `WHERE locality IS NULL` 9,533?**
 
 :::{dropdown} Answer
 A comparison with `NULL` using `=` gives "unknown" for every row, and `WHERE` drops such rows just as it drops rows whose answer is "no". `IS NULL` asks whether the value itself is unknown, and for the 9,533 rows with no locality it answers "yes".
@@ -337,10 +569,9 @@ A comparison with `NULL` using `=` gives "unknown" for every row, and `WHERE` dr
 
 ## Exercise
 
-We work out what the 544 rows of the trap were made of. We said the server read the condition as two parts joined by `OR`. We count each part separately: how many rows and incidents of "fallen wire or pole" there are in Lena, and how many rows and incidents of "tree or branch on the wires" there are in all of Asturias. Does the sum match 544 and 553?
+**22.** We work out what the 544 rows of the trap were made of. We said the server read the condition as two parts joined by `OR`. We count each part separately: how many rows and incidents of "fallen wire or pole" there are in Lena, and how many rows and incidents of "tree or branch on the wires" there are in all of Asturias. Does the sum match 544 and 553?
 
 :::{dropdown} Answer
-
 The notes:
 
 ```sql

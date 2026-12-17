@@ -15,3 +15,16 @@ keywords:
   - PostGIS
   - spatial databases
   - Asturias
+preferred-citation:
+  type: book
+  title: "From Field to Code: Spatial SQL from Scratch"
+  authors:
+    - family-names: Gayanova
+      given-names: Elvira
+      orcid: "https://orcid.org/0009-0002-4252-311X"
+  url: "https://elviragd-lab.github.io/field-to-code-spatial-sql/"
+  repository-code: "https://github.com/ElviraGD-lab/field-to-code-spatial-sql"
+  languages:
+    - es
+    - en
+    - ru

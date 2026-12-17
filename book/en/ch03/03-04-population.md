@@ -1,14 +1,41 @@
 ---
 title: "Lesson 3.4. Someone else's table in the database"
-site:
-  hide_footer_links: true
 ---
 
 Statistics offices, ministries and companies publish tables for people to read. In such tables thousands are separated by a point, totals stand among the rows, and the code and the name are written in one cell. Today we load such a table, the population of the municipalities of Asturias from INE (the National Statistics Institute of Spain), find everything in it that will get in the way of calculating, and build a clean table from it. This is the path we take with any table from someone else, from any source and in any database.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** How is `HAVING` different from `WHERE`?
+
+:::{dropdown} Answer
+`WHERE` picks single rows before the grouping; `HAVING`, piles after the grouping, by their totals.
+:::
+
+**2.** Why does `7 / 2` give 3, and `7.0 / 2` give `3.5`?
+
+:::{dropdown} Answer
+`7` and `2` are whole numbers, and the server divides them as whole numbers, dropping the remainder. If one of the numbers has a fractional part, so does the division.
+:::
+
+**3.** How is `NULL` different from an empty text `''`?
+
+:::{dropdown} Answer
+`NULL`: there is no value, it is unknown. `''`: there is a value, a text of zero characters.
+:::
+
+**4.** Why does `count(DISTINCT locality)` count names and not places?
+
+:::{dropdown} Answer
+Names repeat in different municipalities, and a place is given by the pair "municipality + locality".
+:::
+
 ## What we have done before, and what is different today
 
-We have already brought a file into the database once: the table of 112 calls about trees on power lines.
+We have already brought a file into the database once: the table of 112 calls about trees and power lines.
 
 **How it went.** The file `sepa_112_trees_powerlines_2012_2026.csv` came with a data sheet. It told us everything we needed in advance: the delimiter is a semicolon, the encoding is UTF-8, the column names are in the first line. It also gave the check numbers: 32,847 rows and 35,461 incidents. We loaded the file with the **Import Data** wizard in DBeaver. DBeaver read the file itself and chose the column types itself, from the first lines. The result was the raw table `calls_112_raw`, where everything is as in the file. Then we checked it against the data sheet with the note `SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;`. After that we built the clean table `calls_112`: the date is stored as a date, and the empty string is replaced by `NULL`.
 
@@ -94,6 +121,7 @@ The table is called **"Asturias: Población por municipios y sexo"**, and on the
 
 - The table page: https://www.ine.es/jaxiT3/Tabla.htm?t=2886
 - The file itself: https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv
+- A copy of that file, downloaded on 16.12.2026, in the book's repository: https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/ine_population_asturias.csv. Every year INE adds a new year, and then the numbers of the lesson will only match this copy.
 
 We open the link to the file. The browser downloads `2886.csv` to the **Downloads** folder. If the browser shows text instead of downloading, we save the page with **File → Save As…**.
 
@@ -157,11 +185,21 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Here DBeaver only passes on the note. The server opens the file itself, so the path is written **from the server's point of view** [1]. Our server runs on the same Mac as DBeaver, so the path is the same as in Finder. If the server is on another computer, the file must be there. If it cannot be put there, another way is used: the client program reads the file on its own computer and sends the lines to the server. In DBeaver this is how the **Import Data** wizard works.
 
+**On Windows and Linux** the path is also written from the server's point of view, but there is one difference. There the server does not run as us but under a service account: on Windows it is usually NETWORK SERVICE; on Linux, the user `postgres`. The user's folders are closed to it, and `COPY` answers with the error `could not open file … for reading: Permission denied`. So we put the file where any user of the computer can look: on Windows, in the folder `C:\Users\Public`; on Linux, in `/tmp`. In a Windows path we write forward slashes: that way the server understands the path without special characters.
+
+```sql
+COPY population_raw
+FROM 'C:/Users/Public/ine_population_asturias.csv'
+WITH (FORMAT csv, DELIMITER ';', HEADER true);
+```
+
+On Linux the `FROM` line will be: `FROM '/tmp/ine_population_asturias.csv'`. If even that does not work, there is still the **Import Data** wizard we used to load the 112 table: we choose the table `population_raw` that we have already created, and DBeaver sends the lines to the server itself.
+
 `COPY` has a big advantage. It is an ordinary line of SQL. It can be kept on a sheet, repeated a month later with a new file, and run from any program that connects to PostgreSQL: DBeaver, `psql` in Terminal, a Python script.
 
 Reading a file on the computer's disk is a serious right. So `COPY` from a file is allowed only for a superuser of the database or for a user with a special role for reading server files [1]. Our user in Postgres\.app is a superuser.
 
-**Before running it, think:** the file has 7,348 lines, including the header. How many rows will end up in the table?
+**Prediction.** the file has 7,348 lines, including the header. How many rows will end up in the table?
 
 We put the cursor in the `COPY` note and press `⌘↩`. DBeaver runs the note where the cursor is.
 
@@ -410,7 +448,7 @@ Why do `replace` and `CAST` of `NULL` give `NULL`? In SQL almost any calculation
 
 The server moves all the rows at once and checks each against the table's rules. If even one row breaks a rule, nothing is moved.
 
-**Before running it, think:** how many rows will be moved? We have 78 municipalities and 31 years, and each "municipality and year" pair has one `Total` row. We will not multiply in our heads; we let the server do it as a calculator, with a note without `FROM`:
+**Prediction.** how many rows will be moved? We have 78 municipalities and 31 years, and each "municipality and year" pair has one `Total` row. We will not multiply in our heads; we let the server do it as a calculator, with a note without `FROM`:
 
 ```sql
 SELECT 78 * 31 AS expected_rows;
@@ -522,6 +560,180 @@ Every step of this lesson repeats with any table from someone else:
 
 Other tables have other traps. In a bank export a date may be written as text in its own order. A ministry report may have rows saying "Total for the region". A statistics table may have a "no data" sign in place of a number. The way to find them is the same: text first, then inspection with totals, then conversion, then the check.
 
+
+## Spot the error
+
+The server ran everything without a single error. Let us find why the answer is not the right one.
+
+**5.** We wanted the population of Allande in 2026. The answer is `1.476`.
+
+```sql
+SELECT CAST('1.476' AS numeric) AS people;
+```
+
+:::{dropdown} Answer
+The dot in `1.476` is a thousands separator, but the server reads the dot as a decimal point: one and 476 thousandths. First we remove the dot, then we turn the text into a number: `CAST(replace('1.476', '.', '') AS integer)`, 1476.
+:::
+
+**6.** We wanted the population of all of Asturias in 2026 from the raw table. The answer is 2,042,824, twice the INE total.
+
+```sql
+SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
+FROM population_raw
+WHERE periodo = '2026' AND sexo = 'Total';
+```
+
+:::{dropdown} Answer
+The province total row `33 Asturias` got into the sum: the municipalities were added up, and their own total was added on top. We leave it out:
+
+```sql
+SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
+FROM population_raw
+WHERE periodo = '2026' AND sexo = 'Total' AND municipio <> '33 Asturias';
+```
+
+1,021,412, exactly the INE total.
+:::
+
+**7.** A colleague loaded the file like this. `COPY` reported 7348 rows, and he was glad not to have lost a single one.
+
+```sql
+COPY population_raw
+FROM '/Users/<name>/projects/spatial-sql-lessons/data/ine_population_asturias.csv'
+WITH (FORMAT csv, DELIMITER ';');
+```
+
+:::{dropdown} Answer
+`HEADER true` is missing, and the header line `Municipios;Sexo;Periodo;Total` went into the table as an ordinary data row. Hence 7348, not 7347. All columns are text, so the server did not object. The table is emptied and loaded again with `HEADER true`.
+:::
+
+**8.** Question: "does the table have population for 1997?". The answer is 78 rows, and we decided it has it for every municipality.
+
+```sql
+SELECT count(*) FROM population WHERE year = 1997;
+```
+
+:::{dropdown} Answer
+There are 78 rows, but in 1997 the number of inhabitants is empty for every municipality: INE publishes no data for that year. `count(*)` counts rows, and `count(population)`, rows with a number:
+
+```sql
+SELECT count(*) AS n_rows, count(population) AS with_number
+FROM population
+WHERE year = 1997;
+```
+
+78 rows and 0 with a number.
+:::
+
+## Practice
+
+We ask the questions of the clean table `population`.
+
+**9.** Which three municipalities were the largest in 2026, and how many inhabitants did they have?
+
+:::{dropdown} Answer
+```sql
+SELECT municipality, population
+FROM population
+WHERE year = 2026
+ORDER BY population DESC
+LIMIT 3;
+```
+
+Gijón, 272,039; Oviedo, 225,774; Avilés, 76,111.
+:::
+
+**10.** Which municipality was the smallest in 2026?
+
+:::{dropdown} Answer
+```sql
+SELECT municipality, population
+FROM population
+WHERE year = 2026
+ORDER BY population
+LIMIT 1;
+```
+
+Pesoz, with 133 inhabitants.
+:::
+
+**11.** How many municipalities had fewer than 1000 inhabitants in 2026?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM population WHERE year = 2026 AND population < 1000;
+```
+
+18 municipalities.
+:::
+
+**12.** How many inhabitants did Lena have in 2016 and in 2026?
+
+:::{dropdown} Answer
+```sql
+SELECT year, population
+FROM population
+WHERE municipality = 'Lena' AND year IN (2016, 2026)
+ORDER BY year;
+```
+
+2016, 11,430; 2026, 10,560.
+:::
+
+**13.** How many inhabitants did the whole of Asturias have in 1996 and in 2026? We add up the municipalities.
+
+:::{dropdown} Answer
+```sql
+SELECT year, sum(population) AS people
+FROM population
+WHERE year IN (1996, 2026)
+GROUP BY year
+ORDER BY year;
+```
+
+1996, 1,087,885; 2026, 1,021,412.
+:::
+
+**14.** For which years does the table have data, and how many years are there?
+
+:::{dropdown} Answer
+```sql
+SELECT min(year), max(year), count(DISTINCT year) FROM population;
+```
+
+From 1996 to 2026, 31 years (1997 is in the table, but without numbers).
+:::
+
+**15.** How many rows does the clean table have, and how many of them have a number of inhabitants?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
+```
+
+2418 rows, 2340 with a number: the 78 rows of 1997 are empty.
+:::
+
+**16.** What does `substr('33031 Lena', 7)` return, and why not 6?
+
+:::{dropdown} Answer
+`Lena`. `substr(text, 7)` takes the text from the seventh character on: the code takes five characters, the sixth is a space and the name starts at the seventh.
+:::
+
+## Explain it in your own words
+
+**17.** Why does the raw table of someone else's file have only text columns?
+
+:::{dropdown} Answer
+Until we have looked at the file, we do not know what is really in it. Text accepts any value: a thousands dot, an empty cell, a total row. If we declare a number from the start, the load stops at the first odd value. We choose the types later, once we know the data.
+:::
+
+**18.** How do we check the clean table when there is no data sheet?
+
+:::{dropdown} Answer
+We look for a control number in the source itself. In the INE table it is the province total row: the sum of the municipalities in the clean table must match it, year by year. We also check the number of rows: 78 municipalities × 31 years = 2418.
+:::
+
 ## What we understood
 
 A published table is made for people, and before asking it questions we must turn it into a table for a database. First we load the file as it is into a raw table of text columns: this way nothing is guessed and nothing is lost. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` asks the server to read the file itself. The path is written from the server's point of view, and a superuser has the right to do this. We inspect an unfamiliar table with totals and look for traps: total rows, slices of the same data, an empty string instead of `NULL`, numbers in a foreign format, two values in one cell. `NULLIF` turns an empty string into `NULL`. We change the type with `CAST(value AS type)`, and in PostgreSQL also with `value::type`. `CAST('1.476' AS numeric)` gives `1.476` without an error, so we first remove the thousands points with `replace`. We cut text with `split_part` (a piece by a delimiter) and `substr` (the part from a given character). We build the clean table with the `NOT NULL` and `CHECK` rules through `INSERT INTO … SELECT` and check it against the total that the source itself gave. The `A-Z` or `123` icon in a DBeaver column header tells us at once whether we are looking at text or a number.
@@ -562,21 +774,24 @@ The CSV format seems simple and uniform, but it has no strict standard. In 2005 
 
 **The sum for a year does not match the province total.** Either the row `33 Asturias` got into the sum, or some rows were lost. We check `count(DISTINCT ine_code)` for that year: it should be 78.
 
+
+**`could not open file … for reading: Permission denied`** (42501). The server cannot open the file: on Windows and Linux it runs under a service account, and the user's folders are closed to it. We put the file in `C:\Users\Public` (Windows) or `/tmp` (Linux), or load it with the **Import Data** wizard.
+
 ## Three questions
 
-**1. Why does the raw table have only text columns?**
+**19. Why does the raw table have only text columns?**
 
 :::{dropdown} Answer
 To load the file as it is, guessing nothing. Text accepts any value and changes nothing. With a whole-number type the load would stop at the first `1.476`, and with a fractional type it would silently turn it into one point four seven six.
 :::
 
-**2. Why is the row `33 Asturias` dangerous, and how did we use it?**
+**20. Why is the row `33 Asturias` dangerous, and how did we use it?**
 
 :::{dropdown} Answer
 It is the total for the whole province, standing among the municipalities. If we added up all the rows, the population of Asturias would be counted twice. We did not take it into the clean table; we used it as a check number: the sum of the 78 municipalities for 2026 matched it.
 :::
 
-**3. Why do we cut the municipality name with `substr(municipio, 7)` and not with `split_part(municipio, ' ', 2)`?**
+**21. Why do we cut the municipality name with `substr(municipio, 7)` and not with `split_part(municipio, ' ', 2)`?**
 
 :::{dropdown} Answer
 Names can contain spaces, for example `Belmonte de Miranda`. `split_part(…, ' ', 2)` would return only `Belmonte`, while `substr` from the seventh character takes everything to the end of the text.
@@ -584,10 +799,9 @@ Names can contain spaces, for example `Belmonte de Miranda`. `split_part(…, ' 
 
 ## Exercise
 
-The raw table has three rows for each municipality and year: `Hombres`, `Mujeres` and `Total`. Check for Lena in 2026 that men and women together give `Total`. Write a note that shows all three numbers already as whole numbers.
+**22.** The raw table has three rows for each municipality and year: `Hombres`, `Mujeres` and `Total`. Check for Lena in 2026 that men and women together give `Total`. Write a note that shows all three numbers already as whole numbers.
 
 :::{dropdown} Answer
-
 The note:
 
 ```sql

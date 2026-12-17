@@ -6,6 +6,29 @@ Hasta ahora hemos preparado el sitio: el servidor, el cliente y nuestra base de 
 
 La idea de la lección: no basta con cargar un archivo; hay que demostrar que se ha cargado entero. En la ficha de nuestros datos hay dos números de control: **32 847 filas** y **35 461 incidencias** (la suma de la columna `Número de incidencias`). Cuando el archivo esté en la base de datos, le preguntaremos a la propia base de datos cuántas filas tiene y qué suma le sale. Si los dos números coinciden, la carga no ha perdido nada. Si no coinciden, lo sabremos en el momento, y no al cabo de un mes, cuando ya se hayan sacado conclusiones. Es como el error de cierre de una poligonal: mientras no cierra, el levantamiento no se entrega.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿Qué respuesta debe dar la nota `SHOW server_encoding;` en la base de datos `pajares`, y por qué es importante para los datos del 112?
+
+:::{dropdown} Respuesta
+`UTF8`. En los datos del 112 hay muchas letras españolas (`ó`, `ñ`, `á`), y solo en la codificación UTF8 cada una es una sola letra, que las funciones del servidor cuentan y comparan bien.
+:::
+
+**2.** Después de `CREATE DATABASE`, DBeaver no ha mostrado **Results**, sino **Statistics**. ¿Por qué?
+
+:::{dropdown} Respuesta
+`CREATE` no pregunta nada: hace algo. No hay tabla de respuesta, así que DBeaver muestra un informe de la ejecución: cuántas filas han cambiado y cuánto tiempo ha tardado.
+:::
+
+**3.** ¿Cómo encuentra el servidor la fila que necesita: por su número o por sus valores?
+
+:::{dropdown} Respuesta
+Por los valores de sus columnas. En una tabla de una base de datos no hay números de fila, y el orden de las filas no significa nada.
+:::
+
 ## El archivo
 
 El archivo está en el repositorio del libro en GitHub:
@@ -135,6 +158,8 @@ Qué más se ve en la figura:
 
 ## Miramos los datos
 
+**Predicción.** Sabemos que la tabla tiene 32 847 filas. ¿Cuántas mostrará DBeaver en la pestaña **Data** cuando la abramos?
+
 Pasamos a la pestaña **`calls_112_raw`** y, dentro, a la pestaña **Data**:
 
 ![Fig. 11. Los datos de la tabla: DBeaver ha mostrado las primeras 200 filas (1, 2); una celda localidad vacía (3).](../../images/ch02/02-01-11-data-tab.png)
@@ -144,6 +169,113 @@ Son las propias filas de la tabla. Abajo pone `200 row(s) fetched` y `200+`: DBe
 ## Guardamos la hoja
 
 Guardamos la hoja de la comprobación (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: botón derecho en la pestaña de la hoja → **Rename File**. El nombre nuevo, `02_01_import_check.sql`, es el script de la lección 2.1, la comprobación de la carga. Hasta el final del libro lo llamamos así.
+
+
+## Encuentra el error
+
+En las tres historias el servidor no ha avisado de ningún error. Pero la conclusión «la carga ha llegado completa» es precipitada. Buscamos por qué.
+
+**4.** Un compañero ha cargado el archivo dejando el separador `,` y ha comprobado la carga así. La respuesta es 32 847, como en la ficha, y ha decidido que todo está en orden.
+
+```sql
+SELECT count(*) AS n_rows FROM calls_112_raw;
+```
+
+:::{dropdown} Respuesta
+Con el separador `,` cada fila del archivo ha entrado entera en una sola columna. Hay tantas filas como en el archivo, por eso `count(*)` coincide con la ficha. El error solo lo habría mostrado la segunda comprobación, la suma de incidencias: no hay de qué calcularla. Siempre comprobamos dos números.
+:::
+
+**5.** Queríamos comprobar la suma de incidencias y hemos escrito la nota de abajo. Ha devuelto 32 847 y 32 847.
+
+```sql
+SELECT count(*) AS n_rows, count(numero_incidencias) AS n_incidents FROM calls_112_raw;
+```
+
+:::{dropdown} Respuesta
+`count(numero_incidencias)` no suma: cuenta cuántas filas tienen un valor en esa columna. Todas lo tienen, así que otra vez 32 847. La suma la da `sum(numero_incidencias)`: 35 461.
+:::
+
+**6.** Hemos cargado el archivo en `calls_112_raw` y, una semana después, sin acordarnos, otra vez en la misma tabla. La comprobación ha devuelto 65 694 filas y 70 922 incidencias.
+
+:::{dropdown} Respuesta
+El archivo se ha cargado dos veces: 65 694 = 2 × 32 847 y 70 922 = 2 × 35 461. El asistente de importación añade las filas a las que ya hay en la tabla. La comparación con la ficha muestra enseguida que hay el doble de filas. La tabla se vacía y se carga una sola vez.
+:::
+
+## Práctica
+
+**7.** ¿Cuántas columnas tiene `calls_112_raw` y de qué tipo son?
+
+:::{dropdown} Respuesta
+Cinco: cuatro de texto `varchar(50)` (`fecha`, `concejo`, `localidad`, `tipo_incidencia`) y un número entero, `numero_incidencias` (`integer`).
+:::
+
+**8.** ¿Qué significa el tipo `int4` en la pestaña **Properties**?
+
+:::{dropdown} Respuesta
+Un número entero que ocupa 4 bytes. Es otro nombre del mismo tipo `integer`.
+:::
+
+**9.** ¿Cuántas filas tiene la tabla de sistemas de coordenadas `spatial_ref_sys`? Escribimos la nota.
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) AS n_rows FROM spatial_ref_sys;
+```
+
+8500 filas: una por cada sistema de coordenadas.
+:::
+
+**10.** ¿Qué significa el número que devuelve esta nota y qué nos dice?
+
+```sql
+SELECT sum(numero_incidencias) - count(*) AS extra FROM calls_112_raw;
+```
+
+:::{dropdown} Respuesta
+2614. Si en cada fila hubiera exactamente una incidencia, la suma coincidiría con el número de filas y la respuesta sería 0. Así que en parte de las filas hay más de una incidencia: en total, 2614 más que filas.
+:::
+
+**11.** La columna `localidad` es de tipo `varchar(50)`. ¿Qué pasaría en la carga si en el archivo hubiera un nombre de 60 caracteres?
+
+:::{dropdown} Respuesta
+La carga se detendría con el error `value too long for type character varying(50)`: el valor es más largo de lo que permite el tipo. Por eso en la tabla limpia usaremos para el texto el tipo `text`, sin límite de longitud.
+:::
+
+**12.** ¿Por qué abajo, en la pestaña **Data**, pone `200 row(s) fetched`, si la tabla tiene 32 847 filas?
+
+:::{dropdown} Respuesta
+DBeaver trae las filas del servidor por tandas de 200, para no llevar a la pantalla toda la tabla de golpe. Las demás filas están en la base de datos: las hemos contado.
+:::
+
+**13.** ¿Qué tres cosas del archivo le decimos a DBeaver y en qué orden?
+
+:::{dropdown} Respuesta
+El separador (punto y coma), la codificación (UTF-8) y que la primera línea tiene los nombres de las columnas. La codificación y la cabecera las ha adivinado DBeaver; el separador lo hemos cambiado nosotros.
+:::
+
+**14.** Escribimos una nota que responda en una sola fila a dos preguntas: cuántas filas tiene `calls_112_raw` y cuántos tipos de incidencia distintos hay (`tipo_incidencia`). Pista: si dentro de `count`, delante de la columna, ponemos la palabra `DISTINCT` («distintos»), el servidor cuenta solo los valores diferentes.
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) AS n_rows, count(DISTINCT tipo_incidencia) AS n_types FROM calls_112_raw;
+```
+
+32 847 filas y 5 tipos de incidencia.
+:::
+
+## Explícalo con tus palabras
+
+**15.** Explicamos a un compañero por qué una carga sin errores todavía no significa que el archivo haya llegado completo. Usamos la comparación con el error de cierre de la poligonal.
+
+:::{dropdown} Respuesta
+Una carga sin errores solo dice que DBeaver ha escrito algo en la tabla. Como en una poligonal: está trazada, pero mientras el error de cierre no cuadre no se puede decir que sea correcta. El error de cierre de la carga es la diferencia con la ficha en dos números: filas y suma. Si cuadran los dos, la carga está completa.
+:::
+
+**16.** ¿Qué significa la palabra `raw` en el nombre de la tabla y por qué no se corrige la tabla en bruto?
+
+:::{dropdown} Respuesta
+`raw` significa «en bruto»: los datos tal como llegaron en el archivo. La tabla en bruto no se toca; se queda como original. La tabla limpia se construye aparte a partir de ella, y si hay un error en la limpieza siempre se puede empezar de nuevo desde el original.
+:::
 
 ## Lo que hemos entendido
 
@@ -177,19 +309,19 @@ Si hay que repetir la carga (ha llegado un archivo nuevo con el mismo formato), 
 
 ## Tres preguntas
 
-**1. ¿Por qué para comprobar usamos dos números, el número de filas y la suma, y no solo el número de filas?**
+**17. ¿Por qué para comprobar usamos dos números, el número de filas y la suma, y no solo el número de filas?**
 
 :::{dropdown} Respuesta
 El número de filas comprueba que han llegado todas las filas. La suma comprueba que, dentro de las filas, los valores han caído en las columnas correctas y se han leído bien. Con un separador equivocado habría las mismas filas, pero no habría con qué calcular la suma.
 :::
 
-**2. ¿Para qué sirve la palabra `raw` en el nombre de la tabla?**
+**18. ¿Para qué sirve la palabra `raw` en el nombre de la tabla?**
 
 :::{dropdown} Respuesta
 Dice que la tabla tiene datos en bruto, exactamente como en el archivo, todavía sin comprobar ni ordenar. La tabla limpia la construiremos aparte, y la tabla en bruto se quedará como original.
 :::
 
-**3. En la celda, DBeaver muestra `32,847`, y en el panel Value, `32847`. ¿Qué número se guarda en la base de datos?**
+**19. En la celda, DBeaver muestra `32,847`, y en el panel Value, `32847`. ¿Qué número se guarda en la base de datos?**
 
 :::{dropdown} Respuesta
 `32847`. La coma es solo una forma de mostrarlo en la cuadrícula, para que los números grandes se lean mejor.
@@ -197,10 +329,9 @@ Dice que la tabla tiene datos en bruto, exactamente como en el archivo, todavía
 
 ## Ejercicio
 
-Contamos cuántos municipios distintos hay en la tabla (`concejo`: así se llaman los municipios en Asturias). Para eso, dentro de `count` ponemos la palabra `DISTINCT` («distintos»): `count(DISTINCT concejo)`. Antes de ejecutar, miramos la ficha de los datos: ¿cuántos municipios figuran en ella?
+**20.** Contamos cuántos municipios distintos hay en la tabla (`concejo`: así se llaman los municipios en Asturias). Para eso, dentro de `count` ponemos la palabra `DISTINCT` («distintos»): `count(DISTINCT concejo)`. Antes de ejecutar, miramos la ficha de los datos: ¿cuántos municipios figuran en ella?
 
 :::{dropdown} Respuesta
-
 ```sql
 SELECT count(DISTINCT concejo) AS n_concejos FROM calls_112_raw;
 ```

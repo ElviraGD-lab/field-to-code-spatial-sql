@@ -1,13 +1,34 @@
 # Code
 
-From lesson 1.4 on, every lesson with code has its own script here, `chNN/NN_MM_slug.sql`: the same SQL as in the lesson, in the same order. Each script runs top to bottom and is tested on PostgreSQL 18 with PostGIS 3.6.
+From lesson 1.4 on, every lesson with code has its own script here, `chNN/NN_MM_slug.sql`: the same SQL as in the lesson, in the same order. The scripts were run on PostgreSQL 18.7 with PostGIS 3.6 (Postgres.app, Mac) and checked again on PostgreSQL 18.7 with PostGIS 3.7 (Linux).
 
-In the book we write and run SQL in DBeaver: open the script in the SQL editor connected to the book's database and execute it as a script. The same file also runs from the command line:
+In the book we write and run SQL in DBeaver: open the script in the SQL editor connected to the book's database `pajares` and execute it as a script. The same file also runs from the command line:
 
 ```bash
 psql -d pajares -f code/chNN/NN_MM_slug.sql
 ```
 
-Commands that load files into the database (`ogr2ogr`, `raster2pgsql`) are given in the lessons for Mac, Windows and Linux.
+## What to know before running a script
 
-Scripts are added together with their lessons.
+- **Order.** Scripts build on each other: run them in the order of the lessons.
+- **One step is done by hand.** In lesson 2.1 the raw table `calls_112_raw` is loaded with the DBeaver import wizard. The script `02_01_file_into_database.sql` also has the same load as commented-out SQL (`CREATE TABLE` and `COPY`), for those who rebuild the database from the scripts.
+- **File paths.** `COPY` reads a file on the server's computer: replace `/Users/<name>/` with the real path (lesson 3.4 explains it for Mac, Windows and Linux).
+- **Running again.** The scripts that build tables (`02_03_own_table.sql`, `03_04_population.sql`) start with `DROP TABLE IF EXISTS` and can be run again; the other scripts only ask questions.
+
+## Script names in the lessons
+
+In DBeaver each lesson saves its sheet under a short name. The repository keeps the lesson's slug:
+
+| Lesson | Sheet in the lesson | Script here |
+|---|---|---|
+| 1.4 | `Script.sql` | `ch01/01_04_connection.sql` |
+| 1.5 | `01_05_postgis.sql` | `ch01/01_05_our_database.sql` |
+| 2.1 | `02_01_import_check.sql` | `ch02/02_01_file_into_database.sql` |
+| 2.2 | `02_02_first_questions.sql` | `ch02/02_02_first_questions.sql` |
+| 2.3 | `02_03_own_table.sql` | `ch02/02_03_own_table.sql` |
+| 3.1 | `03_01_filters.sql` | `ch03/03_01_filters.sql` |
+| 3.2 | `03_02_expressions.sql` | `ch03/03_02_expressions.sql` |
+| 3.3 | `03_03_groups.sql` | `ch03/03_03_groups.sql` |
+| 3.4 | `03_04_population.sql` | `ch03/03_04_population.sql` |
+
+Commands that load files into the database (`ogr2ogr`, `raster2pgsql`) are given in the lessons for Mac, Windows and Linux. Scripts are added together with their lessons.

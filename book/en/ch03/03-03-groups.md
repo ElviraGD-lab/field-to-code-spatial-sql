@@ -4,6 +4,35 @@ title: "Lesson 3.3. Totals by group"
 
 A database table can hold thousands or millions of rows, but a person needs a short answer: how many, how much in total, how much on average, and all of it for each category separately. For this SQL has aggregate functions, which fold many rows into one number, and `GROUP BY`, which first sorts the rows into groups and then works out a total for each group. In this lesson we see how this works, in which order the server runs such a note, and where the traps are. Then we answer two questions about our data: in which season are there more calls, and which days were the hardest?
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** What does `extract(month FROM incident_date)` return, and what does `to_char(incident_date, 'MM')` return: a number or text?
+
+:::{dropdown} Answer
+`extract`, a number; `to_char`, text (`02`, with a leading zero).
+:::
+
+**2.** What does `coalesce(locality, '(not recorded)')` do, and does it change the table?
+
+:::{dropdown} Answer
+It puts `'(not recorded)'` instead of `NULL` in the answer of the note. It does not change the table: the table still holds `NULL`.
+:::
+
+**3.** Why does `WHERE locality NOT IN ('PAJARES', NULL)` return no rows at all?
+
+:::{dropdown} Answer
+For each row the server also checks "not equal to `NULL`", and a comparison with `NULL` gives "unknown". "Unknown" does not pass `WHERE`.
+:::
+
+**4.** Which two numbers proved that the 112 file was loaded complete?
+
+:::{dropdown} Answer
+32,847 rows and 35,461 incidents.
+:::
+
 ## What we will learn
 
 The task this lesson solves comes up in any work with data:
@@ -109,7 +138,7 @@ ORDER BY n_incidents DESC;
 
 The server sorts the 32,847 rows into piles by the value of `incident_type`. There are as many piles as there are different types. For each one it counts the rows and the sum of incidents. `ORDER BY n_incidents DESC` puts the piles in order from the largest sum to the smallest. We can sort directly by the name `n_incidents` that we gave the total with `AS`.
 
-We estimate before running it. The answer will have as many rows as there are different incident types in the table. And in each row `n_incidents` is no smaller than `n_rows`: the rule `CHECK (incidents > 0)`, which we put on the table when we created it, requires at least one incident in every row. `⌘↩`:
+**Prediction.** We estimate before running it. The answer will have as many rows as there are different incident types in the table. And in each row `n_incidents` is no smaller than `n_rows`: the rule `CHECK (incidents > 0)`, which we put on the table when we created it, requires at least one incident in every row. `⌘↩`:
 
 ![Fig. 1. The note with GROUP BY (1); five type piles (2); 5 rows in the answer (3).](../../images/ch03/03-03-01-group-by-type.png)
 
@@ -300,9 +329,13 @@ FROM calls_112;
 - `avg(incidents)` is the average number of incidents per row. `avg` divides with a fractional part by itself [2].
 - `round(value, 1)` rounds to one digit after the point. Unlike integer division, `round` really rounds; if the digit is exactly half way, it rounds away from zero [5].
 
+**Prediction.** From 15 June 2012 to 19 November 2026 there are 5271 calendar days. Will `n_days` match that number?
+
 ![Fig. 8. The whole table as one pile (1); one row of answer (2).](../../images/ch03/03-03-08-avg.png)
 
-**4,515 days** with at least one call, **`7.3` rows per day** on average, and **`1.08` incidents per row**. An average always answers the question "what per what": rows per day, incidents per row. "An average of `7.3`" means nothing without it.
+**4,515 days** with at least one call, **`7.3` rows per day with calls** on average, and **`1.08` incidents per row**. An average always answers the question "what per what": rows per day, incidents per row. "An average of `7.3`" means nothing without it.
+
+The prediction did not match, and that matters. `n_days` is 4515, not 5271: the server counts only the days that are in the table, and a day without a single call never gets into the table. There are 756 such days. So `7.3` is rows **per day with calls**. Per calendar day it would be less: 32,847 rows over 5271 days, `6.2`. How to add the empty days to the answer we will see when we learn to build a calendar with a query.
 
 And one more property of the average: one large value pulls it up. The record of 306 rows in a day is far above `7.3`, and there are few such days. So the average does not tell us what an "ordinary" day was like. For that there is another measure, the median: the value in the middle when all the days are put in order.
 
@@ -336,6 +369,208 @@ The second note puts everything together: `WHERE` picks the 2026 sales, `GROUP B
 We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `03_03_groups.sql`.
 
 ![Fig. 9. The sheet saved under the name 03_03_groups (1).](../../images/ch03/03-03-09-saved.png)
+
+
+## Spot the error
+
+The server ran every note. Let us find why the answer is not the right one.
+
+**5.** We wanted to know how many rows there are on average per day with calls. The answer is `7`.
+
+```sql
+SELECT count(*) / count(DISTINCT incident_date) AS rows_per_day FROM calls_112;
+```
+
+:::{dropdown} Answer
+Both numbers are whole, and the server divides them as whole numbers: the remainder is dropped. To get a fractional part, we multiply by `1.0`:
+
+```sql
+SELECT round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day FROM calls_112;
+```
+
+`7.3`.
+:::
+
+**6.** We wanted to know in how many different places each incident type happened. For "Caída de árbol" the answer is 7300.
+
+```sql
+SELECT incident_type, count(locality) AS n_places
+FROM calls_112
+GROUP BY incident_type;
+```
+
+:::{dropdown} Answer
+`count(locality)` counts the rows that have a locality, not the different places: the same place appears in many rows over the years. Different values are counted by `count(DISTINCT …)`:
+
+```sql
+SELECT incident_type, count(DISTINCT locality) AS n_names
+FROM calls_112
+GROUP BY incident_type;
+```
+
+For "Caída de árbol", 2015 different names. And since names repeat, this number too is of names, not places.
+:::
+
+**7.** We wanted to know in how many different places of Asturias there were calls. The answer is 2939.
+
+```sql
+SELECT count(DISTINCT locality) AS n_places FROM calls_112;
+```
+
+:::{dropdown} Answer
+2939 is the number of different **names**. One name appears in several municipalities (`VILLANUEVA`, in 14), so a place is the pair "municipality + locality":
+
+```sql
+SELECT count(DISTINCT (municipality, locality)) AS n_places
+FROM calls_112
+WHERE locality IS NOT NULL;
+```
+
+3477 different places. `count(DISTINCT (a, b))` counts different pairs; the brackets around the two columns join them into one value.
+:::
+
+**8.** We wanted to find the hardest day in Lena, the day with the most incidents. The answer is 2026-11-08.
+
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY incident_date
+ORDER BY incident_date DESC
+LIMIT 1;
+```
+
+:::{dropdown} Answer
+The note sorted the days by date, not by the number of incidents, and returned the last day with calls. We sort by the sum:
+
+```sql
+ORDER BY n_incidents DESC, incident_date
+```
+
+Then the answer is 2018-10-28, with 20 incidents.
+:::
+
+## Practice
+
+**9.** How many rows does each incident type have? Which type is the most frequent?
+
+:::{dropdown} Answer
+```sql
+SELECT incident_type, count(*) AS n_rows
+FROM calls_112
+GROUP BY incident_type
+ORDER BY n_rows DESC;
+```
+
+Five rows. The most frequent is "Árbol o rama sobre vía o vehículo", with 15,588 rows; then "Caída de árbol", 10,902; "Caída de tendido eléctrico o poste", 4398; "Falta de suministro eléctrico", 1469; and "Árbol o rama sobre tendido eléctrico", 490.
+:::
+
+**10.** In which year did Lena have the most rows, and how many?
+
+:::{dropdown} Answer
+```sql
+SELECT extract(year FROM incident_date) AS year, count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY year
+ORDER BY n_rows DESC
+LIMIT 1;
+```
+
+The year 2018, with 84 rows.
+:::
+
+**11.** Which municipalities have 1000 rows or more? How many are there?
+
+:::{dropdown} Answer
+```sql
+SELECT municipality, count(*) AS n_rows
+FROM calls_112
+GROUP BY municipality
+HAVING count(*) >= 1000
+ORDER BY n_rows DESC;
+```
+
+Seven municipalities: Gijón, 2219; Oviedo, 2143; Valdés, 1651; Llanes, 1634; Siero, 1631; Villaviciosa, 1136; Mieres, 1082.
+:::
+
+**12.** How many incidents are there on average in one row of Lena? We round to two decimals.
+
+:::{dropdown} Answer
+```sql
+SELECT round(avg(incidents), 2) FROM calls_112 WHERE municipality = 'Lena';
+```
+
+`1.06`.
+:::
+
+**13.** On how many different days were there calls in Lena?
+
+:::{dropdown} Answer
+```sql
+SELECT count(DISTINCT incident_date) FROM calls_112 WHERE municipality = 'Lena';
+```
+
+371 days.
+:::
+
+**14.** Which was the hardest day in Lena by the sum of incidents, and how many were there?
+
+:::{dropdown} Answer
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY incident_date
+ORDER BY n_incidents DESC, incident_date
+LIMIT 1;
+```
+
+2018-10-28, with 20 incidents: the day of the snowfall.
+:::
+
+**15.** How many rows of Lena fall in the months from November to March, and how many in the others? We use the `CASE` label as the grouping key.
+
+:::{dropdown} Answer
+```sql
+SELECT CASE
+           WHEN extract(month FROM incident_date) IN (11, 12, 1, 2, 3) THEN 'Nov-Mar'
+           ELSE 'Apr-Oct'
+       END AS season,
+       count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY season;
+```
+
+`Nov-Mar`, 299 rows; `Apr-Oct`, 285. Together 584: all the rows of Lena.
+:::
+
+**16.** In how many different municipalities did the type "Falta de suministro eléctrico" happen?
+
+:::{dropdown} Answer
+```sql
+SELECT count(DISTINCT municipality)
+FROM calls_112
+WHERE incident_type = 'Falta de suministro eléctrico';
+```
+
+74 municipalities.
+:::
+
+## Explain it in your own words
+
+**17.** What does the server do with the rows when it sees `GROUP BY`? We explain it with piles.
+
+:::{dropdown} Answer
+The server sorts the rows into piles: each pile gets the rows with the same value of the key. Then it works out a total for each pile (`count`, `sum`, `avg`) and returns one row per pile.
+:::
+
+**18.** Why is a condition on a total (`count(*) >= 150`) written in `HAVING` and not in `WHERE`?
+
+:::{dropdown} Answer
+`WHERE` picks single rows before the server sorts them into piles; at that moment there is no total yet. `HAVING` works after the grouping and picks piles by their totals.
+:::
 
 ## What we understood
 
@@ -371,19 +606,19 @@ The sum of an empty set in SQL is not zero but `NULL`, and the PostgreSQL docume
 
 ## Three questions
 
-**1. What is the difference between `count(*)`, `count(locality)` and `count(DISTINCT locality)`?**
+**19. What is the difference between `count(*)`, `count(locality)` and `count(DISTINCT locality)`?**
 
 :::{dropdown} Answer
 `count(*)` counts all rows. `count(locality)` counts only the rows where the locality is recorded, that is, not `NULL`. `count(DISTINCT locality)` counts how many different localities there are, without repeats and without `NULL`.
 :::
 
-**2. Why can the condition `count(*) >= 150` not be written in `WHERE`?**
+**20. Why can the condition `count(*) >= 150` not be written in `WHERE`?**
 
 :::{dropdown} Answer
 `WHERE` runs before `GROUP BY` and looks at one row; there are no piles yet, so there is nothing to count. A condition on a pile's total goes in `HAVING`, which runs after grouping.
 :::
 
-**3. Why does `7 / 2` give 3, but `7.0 / 2` give `3.5`?**
+**21. Why does `7 / 2` give 3, but `7.0 / 2` give `3.5`?**
 
 :::{dropdown} Answer
 When both numbers are whole, the server divides as integers and throws away the fractional part. If one of the numbers has a fractional part, the division keeps it.
@@ -391,10 +626,9 @@ When both numbers are whole, the server divides as integers and throws away the 
 
 ## Exercise
 
-How many different municipalities and how many different localities appear in the table for each incident type? We put the types in order by the number of municipalities, from the largest to the smallest.
+**22.** How many different municipalities and how many different localities appear in the table for each incident type? We put the types in order by the number of municipalities, from the largest to the smallest.
 
 :::{dropdown} Answer
-
 The note:
 
 ```sql
@@ -406,7 +640,7 @@ GROUP BY incident_type
 ORDER BY n_municipalities DESC;
 ```
 
-The answer has five rows, one per type. `count(DISTINCT locality)` skips the rows without a locality (`NULL`), so it counts only the recorded names. No type has more than 78 municipalities: that is how many municipalities there are in Asturias and in our table.
+The answer has five rows, one per type. `count(DISTINCT locality)` skips the rows without a locality (`NULL`), so it counts only the recorded names. No type has more than 78 municipalities: that is how many municipalities there are in Asturias and in our table. And one caveat: locality names repeat in different municipalities, so `n_localities` is the number of different **names**, not places. The whole table has 2939 different names but 3477 different pairs of "municipality + locality".
 :::
 
 ## Sources

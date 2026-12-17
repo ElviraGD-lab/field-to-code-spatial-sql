@@ -12,6 +12,35 @@ In lesson 2.1 the table of 112 calls came into the database in full. Now we lear
 
 We will add them one at a time. At the end of the lesson we ask the table about a real event, 28 October 2018 in Lena, and see where the table can give a wrong answer without a single error.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** Which two control numbers proved that the 112 file was loaded complete?
+
+:::{dropdown} Answer
+32,847 rows and 35,461 incidents, the sum of the column `numero_incidencias`.
+:::
+
+**2.** What does `count(*)` count, and what does `sum(numero_incidencias)` work out?
+
+:::{dropdown} Answer
+`count(*)` counts rows; `sum(numero_incidencias)` adds up the values of the column over all rows.
+:::
+
+**3.** Which note do we run first in every new database, and which answer do we expect?
+
+:::{dropdown} Answer
+`SHOW server_encoding;`; we expect `UTF8`.
+:::
+
+**4.** Why did it take four conditions at once to point to one row of the 112 table?
+
+:::{dropdown} Answer
+The server finds a row by its values. On one day in one place there are several incident types, and a municipality has many localities, so only the date, the municipality, the locality and the type together point to one row.
+:::
+
 ## A new sheet
 
 In **Connections** we select the **pajares** connection, then **SQL ▾ → New SQL script**. The top of the sheet should show `<pajares>`. We write all the notes of this lesson on one sheet, each on a new line.
@@ -128,7 +157,7 @@ We cannot test for `NULL` with an ordinary `=`. A comparison with something unkn
 SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
 ```
 
-How many rows do we expect? We have seen plenty of empty cells.
+**Prediction.** How many rows do we expect? We have seen plenty of empty cells.
 
 ![Fig. 6. The IS NULL test (1), and the answer 0 (2).](../../images/ch02/02-02-06-is-null.png)
 
@@ -179,6 +208,155 @@ We save the sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the shee
 
 ![Fig. 9. The sheet saved under the name 02_02_first_questions (1).](../../images/ch02/02-02-09-saved.png)
 
+
+## Spot the error
+
+Each note ran without an error. But the answer does not answer the question we asked. Let us find why and fix it.
+
+**5.** Question: "do all rows have a locality?". The note returned 0, and we decided that they all do.
+
+```sql
+SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
+```
+
+:::{dropdown} Answer
+The empty cells hold not `NULL` but an empty text `''`. `IS NULL` does not see them. The right note is `WHERE localidad = ''`: 9,533 rows without a locality.
+:::
+
+**6.** Question: "the five rows with the most incidents". The answer has five rows, each with a single incident.
+
+```sql
+SELECT * FROM calls_112_raw ORDER BY numero_incidencias LIMIT 5;
+```
+
+:::{dropdown} Answer
+Without `DESC` the rows go in ascending order, and the smallest values come first. We add `DESC`: `ORDER BY numero_incidencias DESC`.
+:::
+
+**7.** Question: "the five earliest rows of the table". Today the answer starts with 15/06/2012 and looks right.
+
+```sql
+SELECT * FROM calls_112_raw LIMIT 5;
+```
+
+:::{dropdown} Answer
+Without `ORDER BY` the server promises no order; matching the file is a coincidence of a fresh load. We ask for the order explicitly:
+
+```sql
+SELECT * FROM calls_112_raw ORDER BY fecha LIMIT 5;
+```
+
+But even this does not yet give the earliest dates: see the next question.
+:::
+
+**8.** Question: "the three earliest dates". The answer is `01/01/2014` three times, although the data starts in 2012.
+
+```sql
+SELECT fecha FROM calls_112_raw ORDER BY fecha LIMIT 3;
+```
+
+:::{dropdown} Answer
+Our date is text, and text is sorted by its first characters: `01/01/2014` starts with `01` and comes before `15/06/2012`. Dates can only be sorted properly once the column has the type `date`, which we will do when we build the clean table.
+:::
+
+## Practice
+
+We write all the notes on the same sheet, under the notes of the lesson.
+
+**9.** How many rows and how many incidents does the table have for 3 November 2019?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
+FROM calls_112_raw
+WHERE fecha = '03/11/2019';
+```
+
+306 rows and 423 incidents.
+:::
+
+**10.** And how many of them are in Lena?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
+FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Lena';
+```
+
+2 rows and 3 incidents.
+:::
+
+**11.** We show the five rows of Lena with the most incidents. So that the answer does not depend on chance, we add a second sort key. How many incidents are in the first row?
+
+:::{dropdown} Answer
+```sql
+SELECT * FROM calls_112_raw
+WHERE concejo = 'Lena'
+ORDER BY numero_incidencias DESC, fecha
+LIMIT 5;
+```
+
+The first row has 4 incidents. Lena has three such rows (04/02/2018, 05/02/2018 and 28/10/2018), followed by two rows with 3.
+:::
+
+**12.** How many rows of Lena have no locality recorded?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112_raw WHERE concejo = 'Lena' AND localidad = '';
+```
+
+185 rows.
+:::
+
+**13.** How many rows of the type "Caída de árbol" are there for 28/10/2018 in the whole table?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112_raw
+WHERE fecha = '28/10/2018' AND tipo_incidencia = 'Caída de árbol';
+```
+
+72 rows.
+:::
+
+**14.** What does the note `SELECT NULL = NULL;` return, and why?
+
+:::{dropdown} Answer
+`[NULL]`: comparing with something unknown gives something unknown. The server cannot say whether two values it does not know are equal. That is why emptiness has its own check, `IS NULL`.
+:::
+
+**15.** We put the parts of the note in the right order: `LIMIT 5`, `FROM calls_112_raw`, `ORDER BY fecha`, `WHERE concejo = 'Lena'`, `SELECT *`.
+
+:::{dropdown} Answer
+```sql
+SELECT * FROM calls_112_raw WHERE concejo = 'Lena' ORDER BY fecha LIMIT 5;
+```
+
+The order is strict: `SELECT … FROM … WHERE … ORDER BY … LIMIT`.
+:::
+
+**16.** Apart from the number of columns, how do the answers to `SELECT * FROM calls_112_raw LIMIT 5;` and `SELECT fecha, concejo FROM calls_112_raw LIMIT 5;` differ?
+
+:::{dropdown} Answer
+In nothing but the columns: the rows are the same if the server returns them in the same order. But without `ORDER BY` the order is not promised, and the five rows of the two answers can be different.
+:::
+
+## Explain it in your own words
+
+**17.** How is `NULL` different from an empty text `''`? We explain it with a sheet of paper.
+
+:::{dropdown} Answer
+`NULL`: there is no sheet at all; the value is unknown. `''`: there is a sheet, but it is blank; the value exists and is a text of zero letters. So `IS NULL` finds the first and `= ''` the second.
+:::
+
+**18.** Why can we not rely on the order of rows without `ORDER BY`, even when it looks right?
+
+:::{dropdown} Answer
+The server hands back rows in whatever order is easiest for it to read them. After a load this matches the file, but after some changes or on another server the order can differ. Only `ORDER BY` gives an order we can rely on.
+:::
+
 ## What we understood
 
 A `SELECT` note is assembled from parts in a strict order: `SELECT` chooses the columns, `FROM` the table, `WHERE` picks the rows, `ORDER BY` puts them in order, and `LIMIT` cuts off the number we need. Text is written in single quotes and compared character for character. `AND` requires both conditions to be true. Without `ORDER BY` no order of rows is promised, and when values are equal the order is fixed with a second sort key. In our table a row is not a call but a group of identical incidents, so incidents are summed, not counted. `NULL` is the absence of a value, and we find it with `IS NULL`. The empty string `''` is a value, and we find it with `= ''`.
@@ -211,19 +389,19 @@ In PostgreSQL the empty string and `NULL` are different things, as the SQL stand
 
 ## Three questions
 
-**1. Why can we not rely on the order of rows in the answer without `ORDER BY`, even if today it matches the order of the file?**
+**19. Why can we not rely on the order of rows in the answer without `ORDER BY`, even if today it matches the order of the file?**
 
 :::{dropdown} Answer
 SQL promises no order of rows at all unless we ask for one explicitly. The server returns rows in whatever order is easiest for it to read, and after changes to the table this order can change.
 :::
 
-**2. The table has 15 rows for Lena on 28/10/2018. Can we say there were 15 incidents?**
+**20. The table has 15 rows for Lena on 28/10/2018. Can we say there were 15 incidents?**
 
 :::{dropdown} Answer
 No. A row is a group of identical incidents: day, municipality, locality and type. How many there were is recorded in `numero_incidencias`. The number of incidents is the sum of this column, not the count of rows.
 :::
 
-**3. Why did `WHERE localidad IS NULL` return 0, although the table has empty cells?**
+**21. Why did `WHERE localidad IS NULL` return 0, although the table has empty cells?**
 
 :::{dropdown} Answer
 The empty cells hold an empty string `''`, not `NULL`. An empty string is a value, and `IS NULL` does not find it. Such rows can be found with `WHERE localidad = ''`.
@@ -231,10 +409,9 @@ The empty cells hold an empty string `''`, not `NULL`. An empty string is a valu
 
 ## Exercise
 
-How many **incidents** (not rows) were there in Campumanes on 28 October 2018? Before running the note, we recall: which column records the number of incidents, and how is the locality called in the data?
+**22.** How many **incidents** (not rows) were there in Campumanes on 28 October 2018? Before running the note, we recall: which column records the number of incidents, and how is the locality called in the data?
 
 :::{dropdown} Answer
-
 ```sql
 SELECT sum(numero_incidencias) AS n_incidents
 FROM calls_112_raw

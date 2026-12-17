@@ -244,7 +244,7 @@ On the Mac where the book's screenshots were made, the `version()` line says `aa
 
 ## Possible errors
 
-**Test Connection says the connection was refused.** DBeaver knocked on door 5432, and nobody is behind it: the server is not running. On a Mac we open Postgres\.app and check that the server is **Running**; otherwise we click **Start**. On Windows and Linux the server runs as a service, and the simplest fix is to restart the computer. Then **Test Connection** again.
+**Test Connection says the connection was refused.** DBeaver knocked on door 5432, and nobody is behind it: the server is not running. On a Mac we open Postgres\.app and check that the server is **Running**; otherwise we click **Start**. On Windows we open the **Services** app, find the service `postgresql-x64-18` and click **Start**. On Linux we start the server in Terminal with the command `sudo systemctl start postgresql`. Whether the server is running is shown, on Windows and Linux, by the command `pg_isready`: if it is waiting for questions, it answers `accepting connections`. Then **Test Connection** again.
 
 **We clicked Don't Allow in the Postgres\.app window.** Then DBeaver is not let in without a password. As the window itself says, the permission can be changed later in the Postgres\.app settings.
 

@@ -12,6 +12,35 @@ En la lección 2.1, la tabla de llamadas al 112 llegó entera a la base de datos
 
 Las iremos añadiendo de una en una. Al final de la lección preguntaremos a la tabla por un suceso real, el 28 de octubre de 2018 en Lena, y veremos dónde puede responder mal la tabla aunque no haya ni un solo error.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿Qué dos números de control demostraron que el archivo del 112 se había cargado completo?
+
+:::{dropdown} Respuesta
+32 847 filas y 35 461 incidencias, la suma de la columna `numero_incidencias`.
+:::
+
+**2.** ¿Qué cuenta `count(*)` y qué calcula `sum(numero_incidencias)`?
+
+:::{dropdown} Respuesta
+`count(*)` cuenta filas; `sum(numero_incidencias)` suma los valores de la columna en todas las filas.
+:::
+
+**3.** ¿Qué nota ejecutamos la primera en cada base de datos nueva y qué respuesta esperamos?
+
+:::{dropdown} Respuesta
+`SHOW server_encoding;`; esperamos `UTF8`.
+:::
+
+**4.** ¿Por qué hicieron falta cuatro condiciones a la vez para señalar una fila de la tabla del 112?
+
+:::{dropdown} Respuesta
+El servidor encuentra una fila por sus valores. Un mismo día, en un mismo lugar, hay varios tipos de incidencia, y un municipio tiene muchas localidades, así que solo la fecha, el municipio, la localidad y el tipo juntos señalan una fila.
+:::
+
 ## Una hoja nueva
 
 En **Connections** seleccionamos la conexión **pajares** y después **SQL ▾ → New SQL script**. Arriba de la hoja tiene que poner `<pajares>`. Todas las notas de esta lección las escribimos en la misma hoja, cada una en una línea nueva.
@@ -128,7 +157,7 @@ Nos queda ocuparnos de las celdas vacías de `localidad` que vimos desde el prin
 SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
 ```
 
-¿Cuántas filas esperamos? Hemos visto muchas celdas vacías.
+**Predicción.** ¿Cuántas filas esperamos? Hemos visto muchas celdas vacías.
 
 ![Fig. 6. La comprobación IS NULL (1), y la respuesta: 0 (2).](../../images/ch02/02-02-06-is-null.png)
 
@@ -179,6 +208,155 @@ Guardamos la hoja (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: bo
 
 ![Fig. 9. La hoja guardada con el nombre 02_02_first_questions (1).](../../images/ch02/02-02-09-saved.png)
 
+
+## Encuentra el error
+
+Cada nota se ha ejecutado sin error. Pero la respuesta no contesta a la pregunta que hacíamos. Buscamos por qué y lo corregimos.
+
+**5.** Pregunta: «¿todas las filas tienen localidad?». La nota ha devuelto 0, y hemos decidido que todas la tienen.
+
+```sql
+SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
+```
+
+:::{dropdown} Respuesta
+En las celdas vacías no hay `NULL`, sino un texto vacío `''`. `IS NULL` no las ve. La nota correcta es `WHERE localidad = ''`: 9 533 filas sin localidad.
+:::
+
+**6.** Pregunta: «las cinco filas con más incidencias». En la respuesta hay cinco filas, y en cada una hay una sola incidencia.
+
+```sql
+SELECT * FROM calls_112_raw ORDER BY numero_incidencias LIMIT 5;
+```
+
+:::{dropdown} Respuesta
+Sin `DESC` las filas van en orden ascendente, y primero salen los valores más pequeños. Añadimos `DESC`: `ORDER BY numero_incidencias DESC`.
+:::
+
+**7.** Pregunta: «las cinco primeras filas de la tabla en el tiempo». Hoy la respuesta empieza por 15/06/2012 y parece correcta.
+
+```sql
+SELECT * FROM calls_112_raw LIMIT 5;
+```
+
+:::{dropdown} Respuesta
+Sin `ORDER BY` el servidor no promete ningún orden; la coincidencia con el archivo es casualidad de una carga reciente. El orden se pide de forma explícita:
+
+```sql
+SELECT * FROM calls_112_raw ORDER BY fecha LIMIT 5;
+```
+
+Pero ni así tendremos todavía las fechas más antiguas: veamos la pregunta siguiente.
+:::
+
+**8.** Pregunta: «las tres fechas más antiguas». La respuesta es tres veces `01/01/2014`, aunque los datos empiezan en 2012.
+
+```sql
+SELECT fecha FROM calls_112_raw ORDER BY fecha LIMIT 3;
+```
+
+:::{dropdown} Respuesta
+Nuestra fecha es un texto, y el texto se ordena por sus primeros caracteres: `01/01/2014` empieza por `01` y va antes que `15/06/2012`. Las fechas solo se pueden ordenar bien cuando la columna sea de tipo `date`, y eso lo haremos al construir la tabla limpia.
+:::
+
+## Práctica
+
+Escribimos todas las notas en la misma hoja, debajo de las notas de la lección.
+
+**9.** ¿Cuántas filas y cuántas incidencias hay en la tabla el 3 de noviembre de 2019?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
+FROM calls_112_raw
+WHERE fecha = '03/11/2019';
+```
+
+306 filas y 423 incidencias.
+:::
+
+**10.** ¿Y cuántas de ellas en Lena?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
+FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Lena';
+```
+
+2 filas y 3 incidencias.
+:::
+
+**11.** Mostramos las cinco filas de Lena con más incidencias. Para que la respuesta no dependa del azar, añadimos una segunda clave de orden. ¿Cuántas incidencias hay en la primera fila?
+
+:::{dropdown} Respuesta
+```sql
+SELECT * FROM calls_112_raw
+WHERE concejo = 'Lena'
+ORDER BY numero_incidencias DESC, fecha
+LIMIT 5;
+```
+
+En la primera fila hay 4 incidencias. En Lena hay tres filas así (04/02/2018, 05/02/2018 y 28/10/2018), y detrás dos filas con 3.
+:::
+
+**12.** ¿En cuántas filas de Lena no figura la localidad?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM calls_112_raw WHERE concejo = 'Lena' AND localidad = '';
+```
+
+185 filas.
+:::
+
+**13.** ¿Cuántas filas del tipo «Caída de árbol» hay el 28/10/2018 en toda la tabla?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM calls_112_raw
+WHERE fecha = '28/10/2018' AND tipo_incidencia = 'Caída de árbol';
+```
+
+72 filas.
+:::
+
+**14.** ¿Qué devuelve la nota `SELECT NULL = NULL;` y por qué?
+
+:::{dropdown} Respuesta
+`[NULL]`: comparar con algo desconocido da algo desconocido. El servidor no puede decir si dos valores que no conoce son iguales. Por eso, para el vacío hay una comprobación aparte: `IS NULL`.
+:::
+
+**15.** Ponemos las partes de la nota en el orden correcto: `LIMIT 5`, `FROM calls_112_raw`, `ORDER BY fecha`, `WHERE concejo = 'Lena'`, `SELECT *`.
+
+:::{dropdown} Respuesta
+```sql
+SELECT * FROM calls_112_raw WHERE concejo = 'Lena' ORDER BY fecha LIMIT 5;
+```
+
+El orden es estricto: `SELECT … FROM … WHERE … ORDER BY … LIMIT`.
+:::
+
+**16.** Además del número de columnas, ¿en qué se diferencian las respuestas a `SELECT * FROM calls_112_raw LIMIT 5;` y a `SELECT fecha, concejo FROM calls_112_raw LIMIT 5;`?
+
+:::{dropdown} Respuesta
+En nada, salvo en las columnas: las filas son las mismas si el servidor las devuelve en el mismo orden. Pero sin `ORDER BY` el orden no está prometido, y las cinco filas de las dos respuestas pueden ser distintas.
+:::
+
+## Explícalo con tus palabras
+
+**17.** ¿En qué se diferencia `NULL` de un texto vacío `''`? Lo explicamos con una hoja de papel.
+
+:::{dropdown} Respuesta
+`NULL`: no hay hoja; el valor es desconocido. `''`: hay hoja, pero en blanco; el valor existe y es un texto de cero letras. Por eso `IS NULL` encuentra lo primero y `= ''`, lo segundo.
+:::
+
+**18.** ¿Por qué no podemos fiarnos del orden de las filas sin `ORDER BY`, aunque parezca correcto?
+
+:::{dropdown} Respuesta
+El servidor entrega las filas como le resulta más cómodo leerlas. Después de la carga eso coincide con el archivo, pero tras unos cambios o en otro servidor el orden puede ser otro. Un orden en el que se puede confiar solo lo da `ORDER BY`.
+:::
+
 ## Lo que hemos entendido
 
 La nota `SELECT` se monta con partes en un orden estricto: `SELECT` elige las columnas; `FROM`, la tabla; `WHERE` filtra las filas; `ORDER BY` las ordena, y `LIMIT` corta el número que hace falta. El texto se escribe entre comillas simples y se compara letra por letra. `AND` exige que se cumplan las dos condiciones. Sin `ORDER BY` no hay orden prometido, y con valores iguales el orden se fija con una segunda clave de ordenación. En nuestra tabla, una fila no es una llamada, sino un grupo de incidencias iguales, así que las incidencias se suman, no se cuentan. `NULL` es la ausencia de valor y se busca con `IS NULL`. La cadena vacía `''` es un valor, y se busca con `= ''`.
@@ -211,19 +389,19 @@ En PostgreSQL, la cadena vacía y `NULL` son cosas distintas: así lo exige el e
 
 ## Tres preguntas
 
-**1. ¿Por qué, sin `ORDER BY`, no podemos fiarnos del orden de las filas de la respuesta, aunque hoy coincida con el orden del archivo?**
+**19. ¿Por qué, sin `ORDER BY`, no podemos fiarnos del orden de las filas de la respuesta, aunque hoy coincida con el orden del archivo?**
 
 :::{dropdown} Respuesta
 SQL no promete ningún orden de las filas si no se pide expresamente. El servidor entrega las filas como le resulta más cómodo leerlas, y después de cambios en la tabla ese orden puede cambiar.
 :::
 
-**2. Para Lena el 28/10/2018 hay 15 filas en la tabla. ¿Se puede decir que hubo 15 incidencias?**
+**20. Para Lena el 28/10/2018 hay 15 filas en la tabla. ¿Se puede decir que hubo 15 incidencias?**
 
 :::{dropdown} Respuesta
 No. Una fila es un grupo de incidencias iguales: día, municipio, localidad y tipo. Cuántas hubo está en `numero_incidencias`. El número de incidencias lo da la suma de esa columna, no el recuento de filas.
 :::
 
-**3. ¿Por qué `WHERE localidad IS NULL` ha devuelto 0, si en la tabla hay celdas vacías?**
+**21. ¿Por qué `WHERE localidad IS NULL` ha devuelto 0, si en la tabla hay celdas vacías?**
 
 :::{dropdown} Respuesta
 Las celdas vacías guardan una cadena vacía, `''`, no `NULL`. Una cadena vacía es un valor, y `IS NULL` no la encuentra. Esas filas se encuentran con `WHERE localidad = ''`.
@@ -231,10 +409,9 @@ Las celdas vacías guardan una cadena vacía, `''`, no `NULL`. Una cadena vacía
 
 ## Ejercicio
 
-¿Cuántas **incidencias** (no filas) hubo en Campumanes el 28 de octubre de 2018? Antes de ejecutar, recordamos: ¿en qué columna está el número de incidencias y cómo se llama la localidad en los datos?
+**22.** ¿Cuántas **incidencias** (no filas) hubo en Campumanes el 28 de octubre de 2018? Antes de ejecutar, recordamos: ¿en qué columna está el número de incidencias y cómo se llama la localidad en los datos?
 
 :::{dropdown} Respuesta
-
 ```sql
 SELECT sum(numero_incidencias) AS n_incidents
 FROM calls_112_raw

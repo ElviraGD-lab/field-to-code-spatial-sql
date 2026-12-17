@@ -6,6 +6,35 @@ Hasta ahora, el servidor nos devolvía los valores tal como están en la tabla, 
 
 Trabajamos con la tabla `calls_112` de la lección 2.3.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿Cuál de las dos palabras ejecuta primero el servidor, `AND` u `OR`, y qué se deduce de ello?
+
+:::{dropdown} Respuesta
+`AND`: une con más fuerza, como la multiplicación en aritmética. Por eso, en una nota con `AND` y `OR`, siempre ponemos paréntesis.
+:::
+
+**2.** ¿Entran los extremos del intervalo en `BETWEEN '2018-10-27' AND '2018-10-29'`?
+
+:::{dropdown} Respuesta
+Sí, entran los dos: es lo mismo que `>= '2018-10-27' AND <= '2018-10-29'`.
+:::
+
+**3.** ¿Por qué la nota `WHERE locality = 'VILLANUEVA'` no responde a una pregunta sobre un solo pueblo?
+
+:::{dropdown} Respuesta
+Hay 14 `VILLANUEVA`, en 14 municipios distintos. El lugar lo da la pareja «municipio + localidad».
+:::
+
+**4.** ¿En qué se diferencian `count(*)` y `count(locality)`?
+
+:::{dropdown} Respuesta
+`count(*)` cuenta todas las filas; `count(locality)`, solo las filas en las que `locality` tiene valor, no `NULL`.
+:::
+
 ## Una hoja nueva
 
 En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva.
@@ -161,6 +190,8 @@ ORDER BY locality;
 - **`length(locality)`**: cuántos caracteres tiene el texto [4]. Los espacios y los paréntesis también cuentan.
 - **`||`**: dos barras verticales, que **pegan** textos [4]. `municipality || ' / ' || locality` significa: el municipio, después el texto `' / '` y después la localidad. En el teclado del Mac, la barra `|` se escribe con `⌥` + `1` en la distribución española y con `⇧` + `\` en la inglesa.
 
+**Predicción.** ¿Qué saldrá en la columna `place` en las filas sin localidad, es decir, con `NULL`? ¿Solo `Lena / `, una celda vacía u otra cosa?
+
 Para una fila:
 
 | `locality` | `initcap` | `length` | `municipality \|\| ' / ' \|\| locality` |
@@ -258,6 +289,181 @@ Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pesta�
 
 En la captura se ha quedado el aviso de DBeaver que apareció al dejar el ratón sobre la columna `locality` en una de las respuestas. Sus dos primeras líneas ya las entendemos: la columna `locality`, el tipo `text`, la tabla `pajares.public.calls_112`. La tercera, `Read-only: No unique key. Row modification is not available.`, dice que las filas de esta tabla no se pueden corregir directamente en la cuadrícula de DBeaver: la tabla no tiene una **clave única**, una columna que distinga cada fila de todas las demás. Sin ella, DBeaver no sabe qué fila exactamente tiene que cambiar. Las claves las veremos en la lección 4.2.
 
+
+## Encuentra el error
+
+El servidor ha ejecutado todas las notas sin error. Buscamos por qué la respuesta no es la buena.
+
+**5.** Queríamos rotular las filas con tres o más incidencias como `'three or more'`. Pero ninguna fila tiene ese rótulo, ni siquiera la de 19 incidencias.
+
+```sql
+SELECT incidents,
+       CASE
+           WHEN incidents >= 1 THEN 'one or more'
+           WHEN incidents >= 3 THEN 'three or more'
+       END AS size
+FROM calls_112
+ORDER BY incidents DESC
+LIMIT 5;
+```
+
+:::{dropdown} Respuesta
+`CASE` comprueba las condiciones de arriba abajo y se detiene en la primera que se cumple. Para la fila de 19 incidencias, la primera condición, `>= 1`, ya se cumple, y el servidor no llega a la segunda. La condición más estrecha va primero:
+
+```sql
+CASE
+    WHEN incidents >= 3 THEN 'three or more'
+    WHEN incidents >= 1 THEN 'one or more'
+END
+```
+:::
+
+**6.** Queríamos la lista de los meses en el orden del calendario. La respuesta empieza por `Apr`, `Aug`, `Dec`.
+
+```sql
+SELECT DISTINCT to_char(incident_date, 'Mon') AS month_name
+FROM calls_112
+ORDER BY month_name;
+```
+
+:::{dropdown} Respuesta
+`to_char(…, 'Mon')` es un texto, y `ORDER BY` lo ordena alfabéticamente. Ordenamos por el número del mes y dejamos el nombre para mostrarlo:
+
+```sql
+SELECT DISTINCT extract(month FROM incident_date) AS month,
+       to_char(incident_date, 'Mon') AS month_name
+FROM calls_112
+ORDER BY month;
+```
+:::
+
+**7.** Queríamos encontrar Pajares sin distinguir mayúsculas, de una forma que sirva en cualquier base de datos. La respuesta es 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE lower(locality) LIKE '%PAJARES%';
+```
+
+:::{dropdown} Respuesta
+A la izquierda, `lower(locality)` siempre está en minúsculas, y el patrón está en mayúsculas. `pajares` nunca es igual a `PAJARES`. El patrón va en minúsculas: `'%pajares%'`, 13 filas.
+:::
+
+**8.** Queríamos contar las filas de los meses de noviembre a marzo. La respuesta es 0.
+
+```sql
+SELECT count(*)
+FROM calls_112
+WHERE extract(month FROM incident_date) BETWEEN 11 AND 3;
+```
+
+:::{dropdown} Respuesta
+`BETWEEN 11 AND 3` significa «no menor que 11 y no mayor que 3», y no hay números así. Un intervalo que cruza el fin de año no se puede escribir con números: hace falta una lista:
+
+```sql
+WHERE extract(month FROM incident_date) IN (11, 12, 1, 2, 3)
+```
+:::
+
+## Práctica
+
+**9.** ¿Cuántas filas de Lena caen en los meses de noviembre a marzo?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*)
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);
+```
+
+299 filas.
+:::
+
+**10.** ¿Cuántas filas hay en toda la tabla del año 2019? El año lo sacamos de la fecha.
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM calls_112 WHERE extract(year FROM incident_date) = 2019;
+```
+
+3054 filas.
+:::
+
+**11.** ¿Cuántos caracteres tiene el nombre de localidad más largo de la tabla? (Pista: `max()` también funciona con un valor calculado.)
+
+:::{dropdown} Respuesta
+```sql
+SELECT max(length(locality)) FROM calls_112;
+```
+
+43 caracteres: `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`.
+:::
+
+**12.** ¿Qué devuelve `initcap('BARCENA (LA)')`?
+
+:::{dropdown} Respuesta
+`Barcena (La)`.
+:::
+
+**13.** ¿Qué devuelve `coalesce(NULL, NULL, 'x')`?
+
+:::{dropdown} Respuesta
+`x`: `coalesce` devuelve el primer valor, empezando por la izquierda, que no es `NULL`.
+:::
+
+**14.** Rotulamos cada fila según su número de incidencias: 1, `'single'`; 2 o 3, `'few'`; 4 o más, `'many'`. ¿Cuántas filas llevarán el rótulo `'many'`? Lo contamos con una nota aparte con `WHERE`.
+
+:::{dropdown} Respuesta
+```sql
+SELECT incidents,
+       CASE
+           WHEN incidents = 1 THEN 'single'
+           WHEN incidents <= 3 THEN 'few'
+           ELSE 'many'
+       END AS size
+FROM calls_112;
+
+SELECT count(*) FROM calls_112 WHERE incidents >= 4;
+```
+
+111 filas llevarán el rótulo `'many'`. Para comprobarlo: `'single'`, 30 768 filas; `'few'`, 1968; junto con `'many'`, las 32 847.
+:::
+
+**15.** ¿Cómo mostramos con `to_char` la fecha `2018-10-28` en la forma `28.10.2018`?
+
+:::{dropdown} Respuesta
+```sql
+SELECT to_char(DATE '2018-10-28', 'DD.MM.YYYY');
+```
+
+`DATE '2018-10-28'` es la forma de escribir una fecha directamente en una nota, sin tabla.
+:::
+
+**16.** ¿Cuántas filas y cuántos tipos de incidencia distintos encuentra `WHERE lower(incident_type) LIKE '%tendido%'`?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*), count(DISTINCT incident_type)
+FROM calls_112
+WHERE lower(incident_type) LIKE '%tendido%';
+```
+
+4888 filas y 2 tipos: los dos tipos de líneas eléctricas. Son las mismas filas que dan esos dos tipos si los enumeramos con `IN`.
+:::
+
+## Explícalo con tus palabras
+
+**17.** ¿Cuándo usamos `extract` y cuándo `to_char`? Lo explicamos con el ejemplo del mes.
+
+:::{dropdown} Respuesta
+`extract` da un número: se compara, se suma y se ordena bien, el 2 va antes que el 10. `to_char` da un texto para leer: `Feb`, `02`. Ordenar por él es peligroso: `Apr` irá antes que `Jan`.
+:::
+
+**18.** ¿Por qué `Lena / ` ha desaparecido entero en las filas sin localidad, y por qué `coalesce` no cambia la tabla?
+
+:::{dropdown} Respuesta
+Pegar un texto a un valor desconocido da algo desconocido: `'Lena / ' || NULL` da `NULL`. `coalesce` pone el rótulo solo en la respuesta de la nota; en la tabla sigue habiendo `NULL`, y así debe ser: la tabla guarda la verdad, y el informe la muestra de forma clara.
+:::
+
 ## Lo que hemos entendido
 
 El servidor sabe calcular directamente en la nota, fila a fila, y devolver el resultado en columnas nuevas que no existen en la tabla. `extract` saca de una fecha el año o el mes como número, con el que se puede calcular. `to_char` escribe una fecha como texto según un patrón (`YYYY`, `MM`, `Mon`); es la pareja de `to_date`. `CASE WHEN … THEN … ELSE … END` rotula las filas con nuestra regla; las condiciones se comprueban de arriba abajo, y sin `ELSE` las filas que no cumplen ninguna reciben `NULL`. `initcap`, `length`, `lower` y `upper` trabajan con texto, y `||` pega textos. Si en un cálculo interviene `NULL`, todo el resultado pasa a ser desconocido. `coalesce` pone nuestra marca en lugar de `NULL` sin tocar la tabla. `lower(…) LIKE` busca sin distinguir mayúsculas y minúsculas en cualquier base de datos.
@@ -296,19 +502,19 @@ PostgreSQL tiene dos formas de pegar textos, y con `NULL` se comportan de forma 
 
 ## Tres preguntas
 
-**1. ¿En qué se diferencian `extract(month FROM incident_date)` y `to_char(incident_date, 'MM')`?**
+**19. ¿En qué se diferencian `extract(month FROM incident_date)` y `to_char(incident_date, 'MM')`?**
 
 :::{dropdown} Respuesta
 `extract` devuelve un número (para febrero, 2), con el que se puede calcular y ordenar correctamente. `to_char` devuelve un texto según un patrón (para febrero, `02`, con un cero delante); es cómodo para mostrar, pero se compara letra por letra.
 :::
 
-**2. ¿Por qué en las filas sin localidad `municipality || ' / ' || locality` ha dado `NULL`, si `municipality` es conocido?**
+**20. ¿Por qué en las filas sin localidad `municipality || ' / ' || locality` ha dado `NULL`, si `municipality` es conocido?**
 
 :::{dropdown} Respuesta
 Si al menos una parte del cálculo es desconocida, todo el resultado es desconocido. Al pegar un texto conocido con uno desconocido, el servidor no puede saber qué ha salido, y responde `NULL`.
 :::
 
-**3. ¿Qué habrá en la columna `season` si quitamos de nuestro `CASE` la línea `ELSE 'Apr-Oct'`?**
+**21. ¿Qué habrá en la columna `season` si quitamos de nuestro `CASE` la línea `ELSE 'Apr-Oct'`?**
 
 :::{dropdown} Respuesta
 En las 11 filas de los meses de noviembre a marzo seguirá poniendo `Nov-Mar`. En las dos filas de octubre y de junio no se cumplirá ninguna condición, y sin `ELSE` el servidor pondrá `NULL`.
@@ -316,10 +522,9 @@ En las 11 filas de los meses de noviembre a marzo seguirá poniendo `Nov-Mar`. E
 
 ## Ejercicio
 
-Rotulemos las filas de Pajares no por meses, sino por tipo de incidencia. Que el servidor añada la columna `group_name`: para `Caída de tendido eléctrico o poste` y `Árbol o rama sobre tendido eléctrico`, `'line'`; para `Falta de suministro eléctrico`, `'no power'`, y para todas las demás, `'other'`. ¿Cuántas filas de Pajares recibirá cada rótulo?
+**22.** Rotulemos las filas de Pajares no por meses, sino por tipo de incidencia. Que el servidor añada la columna `group_name`: para `Caída de tendido eléctrico o poste` y `Árbol o rama sobre tendido eléctrico`, `'line'`; para `Falta de suministro eléctrico`, `'no power'`, y para todas las demás, `'other'`. ¿Cuántas filas de Pajares recibirá cada rótulo?
 
 :::{dropdown} Respuesta
-
 La nota:
 
 ```sql

@@ -6,7 +6,7 @@ title: "Prólogo. Para qué necesitamos una base de datos"
 
 A finales de octubre de 2018 nevó con fuerza en Asturias. Todavía era otoño, los árboles tenían hoja, y la nieve se acumuló directamente en las copas. Con su peso cayeron cientos de árboles. Un bombero contaba que en sus años de servicio nunca había visto algo así: la nieve doblaba, rompía y arrancaba los árboles como si nada. Somiedo y Teverga llevaban dos días sin luz, y parte de Quirós también; los árboles caídos ponían difícil el paso a las brigadas que reparaban las líneas y a las quitanieves [1].
 
-Todo eso quedó en los datos. Tenemos una tabla del servicio 112 Asturias: todas las llamadas relacionadas con árboles y líneas eléctricas, día a día, de junio de 2012 a noviembre de 2026 [2]. En un solo día, el 28 de octubre de 2018, hay registradas 259 incidencias en 39 municipios de 78. En Lena, donde está Puerto de Pajares, 20.
+Todo eso quedó en los datos. Tenemos una tabla del servicio 112 Asturias: todas las llamadas relacionadas con árboles y líneas eléctricas, día a día, de junio de 2012 a noviembre de 2026 [2]. En un solo día, el 28 de octubre de 2018, hay registradas 259 incidencias en 39 municipios de 78. En Lena, donde está el puerto de Pajares, 20.
 
 Y lo interesante es esto: no fue el día más duro. En la tabla hay un día con todavía más incidencias: el 3 de noviembre de 2019, con 423. ¿Cómo lo sabemos? No a simple vista. La tabla tiene 32 847 filas, y leerlas todas, sumarlas por días y encontrar el más duro es imposible. Le hicimos la pregunta a una base de datos, y respondió en un segundo.
 
@@ -32,7 +32,7 @@ Empezamos desde cero. De antemano solo hay que saber lo que sabe cualquier ingen
 
 «Nosotros» somos todos los que estudiamos este libro juntos: ingenieros que quieren aprender a trabajar con datos como se trabaja en las empresas.
 
-Primero aprendemos el lenguaje SQL con la tabla de llamadas al 112. Después, con PostGIS, añadimos el mapa: municipios, bosque, incendios, carreteras, relieve. Después construimos la base de datos de nuestra línea de Puerto de Pajares. Y al final nos preparamos para el trabajo en una empresa y para la entrevista de trabajo.
+Primero aprendemos el lenguaje SQL con la tabla de llamadas al 112. Después, con PostGIS, añadimos el mapa: municipios, bosque, incendios, carreteras, relieve. Después construimos la base de datos de nuestra línea del puerto de Pajares. Y al final nos preparamos para el trabajo en una empresa y para la entrevista de trabajo.
 
 Cada lección es una idea. Primero entendemos para qué sirve, después la hacemos con nuestras manos y miramos qué ha salido. Todos los programas son gratuitos y funcionan en Mac, Windows y Linux.
 

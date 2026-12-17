@@ -4,6 +4,35 @@ title: "Lección 2.3. Una tabla propia"
 
 En la tabla en bruto `calls_112_raw`, la fecha es solo texto, y el servidor la compara como texto, letra por letra, no como tiempo. Por eso, cuando le preguntamos cuál es el primer día y cuál el último, responde mal, aunque no da ningún error. Hoy construimos nuestra propia tabla limpia, `calls_112`, en la que una fecha es una fecha, un número es un número y «vacío» es un `NULL` de verdad, y pasamos a ella los datos con una comprobación.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿Qué devuelve `SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;` y por qué?
+
+:::{dropdown} Respuesta
+0. Las celdas vacías de `localidad` en la tabla en bruto no son `NULL`, sino un texto vacío `''`; el asistente de importación lo puso en lugar de la marca «no hay valor». Se encuentran con la condición `localidad = ''`.
+:::
+
+**2.** ¿En qué orden van las partes de una nota: `WHERE`, `LIMIT`, `SELECT`, `ORDER BY`, `FROM`?
+
+:::{dropdown} Respuesta
+`SELECT … FROM … WHERE … ORDER BY … LIMIT`.
+:::
+
+**3.** ¿Para qué comprobamos dos números después de una carga, y no uno?
+
+:::{dropdown} Respuesta
+El número de filas comprueba que han llegado todas las filas, y la suma, que los valores han caído en las columnas correctas y se han leído bien. Un solo número puede coincidir aunque la carga esté mal.
+:::
+
+**4.** ¿Qué hace `IF NOT EXISTS` en la nota `CREATE EXTENSION IF NOT EXISTS postgis;`?
+
+:::{dropdown} Respuesta
+Le dice al servidor «actívalo si todavía no está activado». Al repetirla, la orden no se detiene en un error: el servidor solo avisa de que se la salta.
+:::
+
 ## Donde el texto engaña
 
 En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva, como en la lección 2.2.
@@ -145,7 +174,7 @@ FROM calls_112;
 
 Lo nuevo aquí es **`count(locality)`**. El asterisco de `count(*)` significa «todas las filas». Con el nombre de una columna, `count` cuenta solo las filas que tienen valor en esa columna, es decir, que no son `NULL` [5]. Si `NULLIF` ha funcionado, en `locality` ya no quedan cadenas vacías, sino `NULL`, y `count(locality)` se las saltará.
 
-Decimos los cinco números de antemano. Filas: 32 847; incidencias: 35 461, como en la ficha. Filas con localidad: 32 847 − 9 533 = 23 314. Fechas: 2012-06-15 y 2026-11-19.
+**Predicción.** Decimos los cinco números de antemano. Filas: 32 847; incidencias: 35 461, como en la ficha. Filas con localidad: 32 847 − 9 533 = 23 314. Fechas: 2012-06-15 y 2026-11-19.
 
 ![Fig. 6. La nota de comprobación (1) y la respuesta: los cinco números coinciden con lo esperado (2).](../../images/ch02/02-03-06-check-new-table.png)
 
@@ -202,6 +231,160 @@ Guardamos la hoja (`⌘S`) y le cambiamos el nombre, como en la lección 1.5: bo
 
 ![Fig. 9. La hoja guardada con el nombre 02_03_own_table (1).](../../images/ch02/02-03-09-saved.png)
 
+
+## Encuentra el error
+
+El servidor ha ejecutado todas las notas de abajo sin un solo error. Buscamos qué falla en ellas.
+
+**5.** La copia ha funcionado: `Updated Rows 32847`. Pero la comprobación ha dado `with_locality` 32 847, y no 23 314.
+
+```sql
+INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+SELECT to_date(fecha, 'DD/MM/YYYY'), concejo, localidad, tipo_incidencia, numero_incidencias
+FROM calls_112_raw;
+```
+
+:::{dropdown} Respuesta
+Falta `NULLIF(localidad, '')`: el texto vacío ha pasado como texto vacío, y `count(locality)` lo ha contado como valor. Lo correcto es `NULLIF(localidad, '')` en lugar de `localidad`. Antes de repetir la copia se vacía la tabla; si no, habría el doble de filas.
+:::
+
+**6.** Pregunta: «¿cuántas filas de la tabla limpia no tienen localidad?». La respuesta es 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE locality = '';
+```
+
+:::{dropdown} Respuesta
+En la tabla limpia ya no hay textos vacíos: `NULLIF` los ha convertido en `NULL`, y `NULL` no es igual ni siquiera a un texto vacío. Lo correcto es `WHERE locality IS NULL`: 9 533 filas.
+:::
+
+**7.** La copia ha funcionado, y la comprobación de filas, suma y fechas cuadra. Pero en la columna `municipality` ahora hay `Caída de árbol` y `Árbol o rama sobre vía o vehículo`.
+
+```sql
+INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+SELECT to_date(fecha, 'DD/MM/YYYY'), tipo_incidencia, NULLIF(localidad, ''), concejo, numero_incidencias
+FROM calls_112_raw;
+```
+
+:::{dropdown} Respuesta
+Las columnas del `SELECT` caen en las columnas del `INSERT` por orden, no por sentido. El tipo de incidencia y el municipio se han intercambiado. Las dos columnas son de texto y obligatorias, así que las reglas no han servido, y la comprobación con números no ve este error. Miramos unas cuantas filas y contamos valores distintos: `count(DISTINCT municipality)` debe dar 78, y no 5.
+:::
+
+**8.** Un compañero ha construido la misma tabla, pero ha escrito así la regla de la columna `incidents`. El servidor ha aceptado sin protestar una fila con cero incidencias.
+
+```sql
+incidents integer NOT NULL CHECK (incidents >= 0)
+```
+
+:::{dropdown} Respuesta
+`>=` significa «mayor o igual», así que el cero pasa. Por el sentido de la fila, una fila solo aparece si hubo al menos una incidencia: la regla debe ser `CHECK (incidents > 0)`.
+:::
+
+## Práctica
+
+Ahora hacemos todas las preguntas a la tabla limpia `calls_112`.
+
+**9.** ¿Cuántas filas hay del 28 de octubre de 2018? Escribimos la fecha como la entiende el servidor.
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM calls_112 WHERE incident_date = '2018-10-28';
+```
+
+227 filas, tantas como en la tabla en bruto con `fecha = '28/10/2018'`.
+:::
+
+**10.** ¿Cuál es el primer día y cuál el último con llamadas en Lena?
+
+:::{dropdown} Respuesta
+```sql
+SELECT min(incident_date) AS first_day, max(incident_date) AS last_day
+FROM calls_112
+WHERE municipality = 'Lena';
+```
+
+2012-07-02 y 2026-11-08.
+:::
+
+**11.** ¿En cuántas filas de Lena no figura la localidad? Escribimos la condición para la tabla limpia.
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality IS NULL;
+```
+
+185 filas.
+:::
+
+**12.** ¿Qué devuelve esta nota y qué icono tendrá la cabecera de la columna de respuesta?
+
+```sql
+SELECT to_date('03/11/2019', 'DD/MM/YYYY');
+```
+
+:::{dropdown} Respuesta
+La fecha 2019-11-03; en la cabecera, el icono del reloj: ya es de tipo `date`, no texto.
+:::
+
+**13.** ¿Qué devuelve esta nota en las columnas `a` y `b`?
+
+```sql
+SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
+```
+
+:::{dropdown} Respuesta
+```sql
+SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
+```
+
+`a`: `[NULL]`, porque los valores son iguales y `NULLIF` devuelve `NULL`. `b`: `Lena`, porque los valores son distintos y devuelve el primero.
+:::
+
+**14.** Aplicamos lo mismo a otros datos. Diseñamos una tabla de lecturas de sensores: qué sensor, qué día y qué lectura, un número entero no menor que cero. Los tres valores son obligatorios.
+
+:::{dropdown} Respuesta
+Por ejemplo, así:
+
+```sql
+CREATE TABLE sensor_readings (
+    sensor_id    text    NOT NULL,
+    reading_date date    NOT NULL,
+    reading      integer NOT NULL CHECK (reading >= 0)
+);
+```
+:::
+
+**15.** ¿Qué código de error responderá el servidor si insertamos en `calls_112` una fila sin municipio, con `NULL` en su lugar?
+
+:::{dropdown} Respuesta
+`23502`, una infracción de `NOT NULL`. La fila no se insertará.
+:::
+
+**16.** ¿Cuántas filas hay del último día de la tabla? Primero averiguamos ese día y después contamos.
+
+:::{dropdown} Respuesta
+```sql
+SELECT max(incident_date) FROM calls_112;
+SELECT count(*) FROM calls_112 WHERE incident_date = '2026-11-19';
+```
+
+El último día es 2026-11-19, con 4 filas. Más adelante aprenderemos a hacer estas preguntas con una sola nota.
+:::
+
+## Explícalo con tus palabras
+
+**17.** ¿Por qué una fecha guardada como texto «miente» al compararla, y una fecha de tipo `date`, no?
+
+:::{dropdown} Respuesta
+El texto se compara carácter a carácter de izquierda a derecha, y en nuestra forma el día va primero: el servidor compara días y casi nunca llega al año. El tipo `date` guarda el tiempo mismo, y las fechas se comparan como fechas.
+:::
+
+**18.** ¿Para qué escribir las reglas `NOT NULL` y `CHECK` en la propia tabla, si basta con revisar bien los datos antes de cargarlos?
+
+:::{dropdown} Respuesta
+Las personas nos equivocamos, y el servidor comprueba la regla en cada fila, siempre y para todos los clientes: DBeaver, QGIS, un script. Una fila incorrecta simplemente no entra en la tabla, y dentro de un año no tendremos que buscar de dónde ha salido una fila con cero incidencias.
+:::
+
 ## Lo que hemos entendido
 
 El tipo de la columna decide cómo entiende el servidor los valores. Una fecha escrita como texto se compara letra por letra, y `min` y `max` dan una respuesta equivocada sin ningún error. `to_date()` convierte un texto en una fecha según un patrón. Nuestra propia tabla la diseñamos con la orden `CREATE TABLE`: nombre, tipo y reglas de cada columna. `NOT NULL` prohíbe el valor vacío, y `CHECK`, un valor para el que la condición sea falsa; el servidor comprueba estas reglas en cada inserción. `INSERT INTO … SELECT` pasa los datos de una tabla a otra y, de paso, los pone en orden. `NULLIF` convierte la cadena vacía en `NULL`. `count(*)` cuenta todas las filas, y `count(columna)`, solo las filas que tienen valor en esa columna. Después del traspaso, una comprobación, igual que después de una carga.
@@ -234,19 +417,19 @@ Miremos otra vez cómo escribe DBeaver la fecha: `2012-06-15`. Es la forma de la
 
 ## Tres preguntas
 
-**1. ¿Por qué `max(fecha)` en la tabla en bruto ha devuelto 31/12/2025, si los datos llegan hasta noviembre de 2026?**
+**19. ¿Por qué `max(fecha)` en la tabla en bruto ha devuelto 31/12/2025, si los datos llegan hasta noviembre de 2026?**
 
 :::{dropdown} Respuesta
 En la tabla en bruto, `fecha` es texto, y el texto se compara carácter por carácter, de izquierda a derecha. En la fecha va primero el día, y `31` es mayor que `19`, así que la «última» ha resultado ser `31/12/2025`. La comparación no ha llegado al año.
 :::
 
-**2. ¿Por qué la columna `locality` no tiene la regla `NOT NULL`?**
+**20. ¿Por qué la columna `locality` no tiene la regla `NOT NULL`?**
 
 :::{dropdown} Respuesta
 Porque en 9 533 filas no se anotó la localidad. Con la regla `NOT NULL`, el servidor se habría negado a pasar esas filas, y el traspaso entero no se habría hecho.
 :::
 
-**3. ¿En qué se diferencian `count(*)` y `count(locality)`?**
+**21. ¿En qué se diferencian `count(*)` y `count(locality)`?**
 
 :::{dropdown} Respuesta
 `count(*)` cuenta todas las filas. `count(locality)` cuenta solo las filas en las que `locality` tiene valor, es decir, no es `NULL`. En nuestra tabla son 32 847 y 23 314.
@@ -254,10 +437,9 @@ Porque en 9 533 filas no se anotó la localidad. Con la regla `NOT NULL`, el ser
 
 ## Ejercicio
 
-Comprobemos la segunda regla, `NOT NULL`. Intentamos insertar una fila sin fecha: en el lugar de la fecha escribimos `NULL`, y ponemos 1 incidencia, para no incumplir `CHECK`. Antes de ejecutarla, pensamos: ¿qué regla se incumplirá y con qué código de error responderá el servidor?
+**22.** Comprobemos la segunda regla, `NOT NULL`. Intentamos insertar una fila sin fecha: en el lugar de la fecha escribimos `NULL`, y ponemos 1 incidencia, para no incumplir `CHECK`. Antes de ejecutarla, pensamos: ¿qué regla se incumplirá y con qué código de error responderá el servidor?
 
 :::{dropdown} Respuesta
-
 La nota:
 
 ```sql

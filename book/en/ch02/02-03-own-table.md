@@ -4,6 +4,35 @@ title: "Lesson 2.3. Our own table"
 
 In the raw table `calls_112_raw` the date is just text, and the server compares it as text, letter by letter, not as time. So when we ask "which day is the first and which is the last", it answers wrongly, without any error. Today we build our own clean table, `calls_112`, where a date is a date, a number is a number and "empty" is a real `NULL`, and we move the data into it with a check.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** What does `SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;` return, and why?
+
+:::{dropdown} Answer
+0. The empty cells of `localidad` in the raw table are not `NULL` but an empty text `''`; the import wizard put it there instead of the mark "no value". They are found with the condition `localidad = ''`.
+:::
+
+**2.** In which order do the parts of a note go: `WHERE`, `LIMIT`, `SELECT`, `ORDER BY`, `FROM`?
+
+:::{dropdown} Answer
+`SELECT … FROM … WHERE … ORDER BY … LIMIT`.
+:::
+
+**3.** Why do we check two numbers after a load, and not one?
+
+:::{dropdown} Answer
+The number of rows checks that all rows arrived, and the sum, that the values went into the right columns and were read correctly. One number can match even when the load is wrong.
+:::
+
+**4.** What does `IF NOT EXISTS` do in the note `CREATE EXTENSION IF NOT EXISTS postgis;`?
+
+:::{dropdown} Answer
+It tells the server "switch it on if it is not on yet". When repeated, the command does not stop on an error; the server only reports that it skips it.
+:::
+
 ## Where text lies
 
 In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line, as in lesson 2.2.
@@ -145,7 +174,7 @@ FROM calls_112;
 
 The new thing here is **`count(locality)`**. The asterisk in `count(*)` means "all rows". With a column name, `count` counts only the rows where that column has a value, that is, is not `NULL` [5]. If `NULLIF` worked, there are no empty strings left in `locality`, only `NULL` in their place, and `count(locality)` will skip them.
 
-We name all five numbers in advance. Rows: 32,847; incidents: 35,461, as in the data sheet. Rows with a locality: 32,847 − 9,533 = 23,314. Dates: 2012-06-15 and 2026-11-19.
+**Prediction.** We name all five numbers in advance. Rows: 32,847; incidents: 35,461, as in the data sheet. Rows with a locality: 32,847 − 9,533 = 23,314. Dates: 2012-06-15 and 2026-11-19.
 
 ![Fig. 6. The check note (1) and the answer: all five numbers match what we expected (2).](../../images/ch02/02-03-06-check-new-table.png)
 
@@ -202,6 +231,160 @@ We save the sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the shee
 
 ![Fig. 9. The sheet saved under the name 02_03_own_table (1).](../../images/ch02/02-03-09-saved.png)
 
+
+## Spot the error
+
+The server ran every note below without a single error. Let us find what is wrong with them.
+
+**5.** The copy worked: `Updated Rows 32847`. But the check gave `with_locality` 32,847, not 23,314.
+
+```sql
+INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+SELECT to_date(fecha, 'DD/MM/YYYY'), concejo, localidad, tipo_incidencia, numero_incidencias
+FROM calls_112_raw;
+```
+
+:::{dropdown} Answer
+`NULLIF(localidad, '')` is missing: the empty text came across as empty text, and `count(locality)` counted it as a value. The right form is `NULLIF(localidad, '')` in place of `localidad`. The table is emptied before the copy is repeated, otherwise there would be twice as many rows.
+:::
+
+**6.** Question: "how many rows of the clean table have no locality?". The answer is 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE locality = '';
+```
+
+:::{dropdown} Answer
+The clean table no longer has empty texts: `NULLIF` turned them into `NULL`, and `NULL` is not equal even to an empty text. The right condition is `WHERE locality IS NULL`: 9,533 rows.
+:::
+
+**7.** The copy worked, and the check of rows, sum and dates matched. But the column `municipality` now holds `Caída de árbol` and `Árbol o rama sobre vía o vehículo`.
+
+```sql
+INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+SELECT to_date(fecha, 'DD/MM/YYYY'), tipo_incidencia, NULLIF(localidad, ''), concejo, numero_incidencias
+FROM calls_112_raw;
+```
+
+:::{dropdown} Answer
+The columns of `SELECT` go into the columns of `INSERT` by position, not by meaning. The incident type and the municipality swapped places. Both columns are text and required, so the rules did not help, and a check with numbers does not see this error. We look at a few rows and count distinct values: `count(DISTINCT municipality)` must give 78, not 5.
+:::
+
+**8.** A colleague built the same table but wrote the rule of the column `incidents` like this. The server accepted a row with zero incidents without complaint.
+
+```sql
+incidents integer NOT NULL CHECK (incidents >= 0)
+```
+
+:::{dropdown} Answer
+`>=` means "greater than or equal to", so zero gets through. By the meaning of a row, a row only appears if there was at least one incident: the rule must be `CHECK (incidents > 0)`.
+:::
+
+## Practice
+
+Now we ask all the questions of the clean table `calls_112`.
+
+**9.** How many rows are there for 28 October 2018? We write the date the way the server understands it.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112 WHERE incident_date = '2018-10-28';
+```
+
+227 rows, as many as in the raw table with `fecha = '28/10/2018'`.
+:::
+
+**10.** What are the first and the last day of calls in Lena?
+
+:::{dropdown} Answer
+```sql
+SELECT min(incident_date) AS first_day, max(incident_date) AS last_day
+FROM calls_112
+WHERE municipality = 'Lena';
+```
+
+2012-07-02 and 2026-11-08.
+:::
+
+**11.** How many rows of Lena have no locality recorded? We write the condition for the clean table.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality IS NULL;
+```
+
+185 rows.
+:::
+
+**12.** What does this note return, and which icon will the heading of the answer column have?
+
+```sql
+SELECT to_date('03/11/2019', 'DD/MM/YYYY');
+```
+
+:::{dropdown} Answer
+The date 2019-11-03; the heading shows the clock icon: it is now the type `date`, not text.
+:::
+
+**13.** What does this note return in the columns `a` and `b`?
+
+```sql
+SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
+```
+
+:::{dropdown} Answer
+```sql
+SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
+```
+
+`a`: `[NULL]`, because the values are equal and `NULLIF` returned `NULL`. `b`: `Lena`, because the values differ and the first one comes back.
+:::
+
+**14.** Let us apply the same to other data. We design a table of sensor readings: which sensor, on which day and which reading, a whole number not below zero. All three values are required.
+
+:::{dropdown} Answer
+For example:
+
+```sql
+CREATE TABLE sensor_readings (
+    sensor_id    text    NOT NULL,
+    reading_date date    NOT NULL,
+    reading      integer NOT NULL CHECK (reading >= 0)
+);
+```
+:::
+
+**15.** Which error code will the server answer if we insert into `calls_112` a row with no municipality, `NULL` in its place?
+
+:::{dropdown} Answer
+`23502`, a `NOT NULL` violation. The row will not be inserted.
+:::
+
+**16.** How many rows does the table have for its very last day? First we find that day, then we count.
+
+:::{dropdown} Answer
+```sql
+SELECT max(incident_date) FROM calls_112;
+SELECT count(*) FROM calls_112 WHERE incident_date = '2026-11-19';
+```
+
+The last day is 2026-11-19, with 4 rows. Later we will learn to ask such questions in a single note.
+:::
+
+## Explain it in your own words
+
+**17.** Why does a date stored as text "lie" when compared, while a date of the type `date` does not?
+
+:::{dropdown} Answer
+Text is compared character by character from left to right, and in our form the day comes first: the server compares days and hardly ever reaches the year. The type `date` stores the time itself, and dates are compared as dates.
+:::
+
+**18.** Why write the rules `NOT NULL` and `CHECK` into the table itself, if we could simply check the data carefully before loading it?
+
+:::{dropdown} Answer
+People make mistakes, while the server checks the rule on every row, always and for every client: DBeaver, QGIS, a script. A wrong row simply does not get into the table, and a year from now we will not have to hunt for where a row with zero incidents came from.
+:::
+
 ## What we understood
 
 The column type decides how the server understands values. A date written as text is compared letter by letter, and `min` and `max` give a wrong answer without any error. `to_date()` turns text into a date by a pattern. We design our own table with the `CREATE TABLE` command: a name, a type and rules for each column. `NOT NULL` forbids an empty value, `CHECK` forbids a value for which the condition is false, and the server checks these rules on every insert. `INSERT INTO … SELECT` moves data from one table to another and tidies it up on the way. `NULLIF` turns an empty string into `NULL`. `count(*)` counts all rows, `count(column)` only the rows with a value in that column. After a move comes a check, just as after a load.
@@ -234,19 +417,19 @@ We look once more at how DBeaver writes the date: `2012-06-15`. This is the inte
 
 ## Three questions
 
-**1. Why did `max(fecha)` in the raw table return 31/12/2025, although the data run to November 2026?**
+**19. Why did `max(fecha)` in the raw table return 31/12/2025, although the data run to November 2026?**
 
 :::{dropdown} Answer
 In the raw table `fecha` is text, and text is compared character by character from left to right. The day comes first in the date, and `31` is larger than `19`, so `31/12/2025` came out as "last". The comparison never reached the year.
 :::
 
-**2. Why does the `locality` column have no `NOT NULL` rule?**
+**20. Why does the `locality` column have no `NOT NULL` rule?**
 
 :::{dropdown} Answer
 Because 9,533 rows have no locality recorded. With a `NOT NULL` rule the server would refuse to move those rows, and the whole move would fail.
 :::
 
-**3. What is the difference between `count(*)` and `count(locality)`?**
+**21. What is the difference between `count(*)` and `count(locality)`?**
 
 :::{dropdown} Answer
 `count(*)` counts all rows. `count(locality)` counts only the rows where `locality` has a value, that is, is not `NULL`. In our table that is 32,847 and 23,314.
@@ -254,10 +437,9 @@ Because 9,533 rows have no locality recorded. With a `NOT NULL` rule the server 
 
 ## Exercise
 
-We check the second rule, `NOT NULL`. We try to insert a row without a date: in place of the date we write `NULL`, and we set incidents to 1 so as not to break `CHECK`. Before running it, we think: which rule will be broken, and which error code will the server answer with?
+**22.** We check the second rule, `NOT NULL`. We try to insert a row without a date: in place of the date we write `NULL`, and we set incidents to 1 so as not to break `CHECK`. Before running it, we think: which rule will be broken, and which error code will the server answer with?
 
 :::{dropdown} Answer
-
 The note:
 
 ```sql

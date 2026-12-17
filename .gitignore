@@ -11,6 +11,7 @@ data/*
 !data/README.md
 !data/towers.csv
 !data/sepa_112_trees_powerlines_2012_2026.csv
+!data/ine_population_asturias.csv
 *.zip
 *.tif
 *.tiff

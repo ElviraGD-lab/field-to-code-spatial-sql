@@ -4,6 +4,35 @@ title: "Lección 3.3. Resúmenes por grupos"
 
 Una tabla de la base de datos puede guardar miles o millones de filas, pero una persona necesita una respuesta corta: cuántos hay, cuántos en total, cuántos de media, y todo eso para cada categoría por separado. Para eso SQL tiene las funciones de agregado, que resumen muchas filas en un solo número, y `GROUP BY`, que primero reparte las filas en grupos y después resume cada grupo. En esta lección veremos cómo funciona, en qué orden ejecuta el servidor una nota así y dónde están las trampas, y después responderemos a dos preguntas sobre nuestros datos: en qué época del año hay más llamadas y qué días fueron los más duros.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿Qué devuelve `extract(month FROM incident_date)` y qué `to_char(incident_date, 'MM')`: un número o un texto?
+
+:::{dropdown} Respuesta
+`extract`, un número; `to_char`, un texto (`02`, con cero delante).
+:::
+
+**2.** ¿Qué hace `coalesce(locality, '(not recorded)')` y cambia la tabla?
+
+:::{dropdown} Respuesta
+Pone `'(not recorded)'` en lugar de `NULL` en la respuesta de la nota. No cambia la tabla: en ella sigue habiendo `NULL`.
+:::
+
+**3.** ¿Por qué `WHERE locality NOT IN ('PAJARES', NULL)` no devuelve ninguna fila?
+
+:::{dropdown} Respuesta
+Para cada fila el servidor comprueba también «distinto de `NULL`», y comparar con `NULL` da «desconocido». «Desconocido» no pasa el `WHERE`.
+:::
+
+**4.** ¿Qué dos números demostraron que el archivo del 112 se había cargado completo?
+
+:::{dropdown} Respuesta
+32 847 filas y 35 461 incidencias.
+:::
+
 ## Qué vamos a aprender
 
 El problema que resuelve esta lección aparece en cualquier trabajo con datos:
@@ -109,7 +138,7 @@ ORDER BY n_incidents DESC;
 
 El servidor reparte las 32 847 filas en montones según el valor de `incident_type`. Habrá tantos montones como tipos distintos. En cada uno cuenta las filas y suma las incidencias. `ORDER BY n_incidents DESC` coloca los montones de la suma mayor a la menor. Se puede ordenar directamente por el nombre `n_incidents`, que le hemos dado al resumen con `AS`.
 
-Hacemos una estimación antes de ejecutar. La respuesta tendrá tantas filas como tipos de incidencia distintos haya en la tabla. Y en cada fila, `n_incidents` no será menor que `n_rows`: la regla `CHECK (incidents > 0)`, que pusimos al crear la tabla, exige al menos una incidencia en cada fila. `⌘↩`:
+**Predicción.** Hacemos una estimación antes de ejecutar. La respuesta tendrá tantas filas como tipos de incidencia distintos haya en la tabla. Y en cada fila, `n_incidents` no será menor que `n_rows`: la regla `CHECK (incidents > 0)`, que pusimos al crear la tabla, exige al menos una incidencia en cada fila. `⌘↩`:
 
 ![Fig. 1. La nota con GROUP BY (1); cinco montones, uno por tipo (2); la respuesta tiene 5 filas (3).](../../images/ch03/03-03-01-group-by-type.png)
 
@@ -300,9 +329,13 @@ FROM calls_112;
 - `avg(incidents)`: el número medio de incidencias por fila. `avg` ya divide con parte decimal [2].
 - `round(valor, 1)`: redondear a un decimal después del punto. A diferencia de la división entera, `round` redondea de verdad; si la cifra está justo en la mitad, redondea alejándose del cero [5].
 
+**Predicción.** Del 15 de junio de 2012 al 19 de noviembre de 2026 han pasado 5271 días de calendario. ¿Coincidirá `n_days` con ese número?
+
 ![Fig. 8. Toda la tabla como un solo montón (1); una fila de respuesta (2).](../../images/ch03/03-03-08-avg.png)
 
-**4 515 días** con al menos una llamada, **`7.3` filas por día** de media y **`1.08` incidencias por fila**. Una media siempre responde a la pregunta «qué por qué»: filas por día, incidencias por fila. «Una media de `7.3`» sin eso no significa nada.
+**4 515 días** con al menos una llamada, **`7.3` filas por día con llamadas** de media y **`1.08` incidencias por fila**. Una media siempre responde a la pregunta «qué por qué»: filas por día, incidencias por fila. «Una media de `7.3`» sin eso no significa nada.
+
+La predicción no ha coincidido, y eso importa. `n_days` es 4515, no 5271: el servidor solo cuenta los días que están en la tabla, y un día sin ninguna llamada no entra en la tabla. Esos días son 756. Por eso `7.3` son filas **por día con llamadas**. Por día de calendario saldría menos: 32 847 filas entre 5271 días, `6.2`. Cómo añadir también los días vacíos a la respuesta lo veremos cuando aprendamos a construir un calendario con una consulta.
 
 Y otra propiedad de la media: un valor grande la arrastra hacia arriba. El récord de 306 filas en un día está muy por encima de `7.3`, y días así hay pocos. Por eso la media no dice cómo era un día «normal». Para eso hay otra medida, la mediana: el valor que queda en el centro si se ordenan todos los días.
 
@@ -336,6 +369,208 @@ La segunda nota lo reúne todo: `WHERE` selecciona las ventas de 2026, `GROUP BY
 Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File** → `03_03_groups.sql`.
 
 ![Fig. 9. La hoja guardada con el nombre 03_03_groups (1).](../../images/ch03/03-03-09-saved.png)
+
+
+## Encuentra el error
+
+El servidor ha ejecutado todas las notas. Buscamos por qué la respuesta no es la buena.
+
+**5.** Queríamos saber cuántas filas hay de media por día con llamadas. La respuesta es `7`.
+
+```sql
+SELECT count(*) / count(DISTINCT incident_date) AS rows_per_day FROM calls_112;
+```
+
+:::{dropdown} Respuesta
+Los dos números son enteros, y el servidor hace una división entera: el resto se pierde. Para que la división tenga decimales, multiplicamos por `1.0`:
+
+```sql
+SELECT round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day FROM calls_112;
+```
+
+`7.3`.
+:::
+
+**6.** Queríamos saber en cuántos lugares distintos se ha dado cada tipo de incidencia. Para «Caída de árbol», la respuesta es 7300.
+
+```sql
+SELECT incident_type, count(locality) AS n_places
+FROM calls_112
+GROUP BY incident_type;
+```
+
+:::{dropdown} Respuesta
+`count(locality)` cuenta las filas que tienen localidad, no los lugares distintos: un mismo lugar aparece a lo largo de los años en muchas filas. Los valores distintos los cuenta `count(DISTINCT …)`:
+
+```sql
+SELECT incident_type, count(DISTINCT locality) AS n_names
+FROM calls_112
+GROUP BY incident_type;
+```
+
+Para «Caída de árbol», 2015 nombres distintos. Y recordando que los nombres se repiten, también este número es de nombres, no de lugares.
+:::
+
+**7.** Queríamos saber en cuántos lugares distintos de Asturias ha habido llamadas. La respuesta es 2939.
+
+```sql
+SELECT count(DISTINCT locality) AS n_places FROM calls_112;
+```
+
+:::{dropdown} Respuesta
+2939 son **nombres** distintos. Un mismo nombre aparece en varios municipios (`VILLANUEVA`, en 14), así que un lugar es la pareja «municipio + localidad»:
+
+```sql
+SELECT count(DISTINCT (municipality, locality)) AS n_places
+FROM calls_112
+WHERE locality IS NOT NULL;
+```
+
+3477 lugares distintos. `count(DISTINCT (a, b))` cuenta parejas distintas; los paréntesis alrededor de las dos columnas las juntan en un solo valor.
+:::
+
+**8.** Queríamos encontrar el día más duro de Lena, el día con más incidencias. La respuesta es 2026-11-08.
+
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY incident_date
+ORDER BY incident_date DESC
+LIMIT 1;
+```
+
+:::{dropdown} Respuesta
+La nota ha ordenado los días por fecha, no por número de incidencias, y ha devuelto el último día con llamadas. Ordenamos por la suma:
+
+```sql
+ORDER BY n_incidents DESC, incident_date
+```
+
+Entonces la respuesta es 2018-10-28, con 20 incidencias.
+:::
+
+## Práctica
+
+**9.** ¿Cuántas filas tiene cada tipo de incidencia? ¿Qué tipo aparece más?
+
+:::{dropdown} Respuesta
+```sql
+SELECT incident_type, count(*) AS n_rows
+FROM calls_112
+GROUP BY incident_type
+ORDER BY n_rows DESC;
+```
+
+Cinco filas. El más frecuente es «Árbol o rama sobre vía o vehículo», con 15 588 filas; después vienen «Caída de árbol», 10 902; «Caída de tendido eléctrico o poste», 4398; «Falta de suministro eléctrico», 1469; y «Árbol o rama sobre tendido eléctrico», 490.
+:::
+
+**10.** ¿En qué año hubo más filas en Lena, y cuántas?
+
+:::{dropdown} Respuesta
+```sql
+SELECT extract(year FROM incident_date) AS year, count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY year
+ORDER BY n_rows DESC
+LIMIT 1;
+```
+
+El año 2018, con 84 filas.
+:::
+
+**11.** ¿Qué municipios tienen 1000 filas o más? ¿Cuántos son?
+
+:::{dropdown} Respuesta
+```sql
+SELECT municipality, count(*) AS n_rows
+FROM calls_112
+GROUP BY municipality
+HAVING count(*) >= 1000
+ORDER BY n_rows DESC;
+```
+
+Siete municipios: Gijón, 2219; Oviedo, 2143; Valdés, 1651; Llanes, 1634; Siero, 1631; Villaviciosa, 1136; Mieres, 1082.
+:::
+
+**12.** ¿Cuántas incidencias hay de media en una fila de Lena? Redondeamos a dos decimales.
+
+:::{dropdown} Respuesta
+```sql
+SELECT round(avg(incidents), 2) FROM calls_112 WHERE municipality = 'Lena';
+```
+
+`1.06`.
+:::
+
+**13.** ¿En cuántos días distintos hubo llamadas en Lena?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(DISTINCT incident_date) FROM calls_112 WHERE municipality = 'Lena';
+```
+
+371 días.
+:::
+
+**14.** ¿Cuál fue el día más duro de Lena por suma de incidencias, y cuántas hubo?
+
+:::{dropdown} Respuesta
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY incident_date
+ORDER BY n_incidents DESC, incident_date
+LIMIT 1;
+```
+
+El 2018-10-28, con 20 incidencias: el día de la nevada.
+:::
+
+**15.** ¿Cuántas filas de Lena caen en los meses de noviembre a marzo y cuántas en los demás? Usamos el rótulo de `CASE` como clave de agrupación.
+
+:::{dropdown} Respuesta
+```sql
+SELECT CASE
+           WHEN extract(month FROM incident_date) IN (11, 12, 1, 2, 3) THEN 'Nov-Mar'
+           ELSE 'Apr-Oct'
+       END AS season,
+       count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena'
+GROUP BY season;
+```
+
+`Nov-Mar`, 299 filas; `Apr-Oct`, 285. En total, 584: todas las filas de Lena.
+:::
+
+**16.** ¿En cuántos municipios distintos se ha dado el tipo «Falta de suministro eléctrico»?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(DISTINCT municipality)
+FROM calls_112
+WHERE incident_type = 'Falta de suministro eléctrico';
+```
+
+74 municipios.
+:::
+
+## Explícalo con tus palabras
+
+**17.** ¿Qué hace el servidor con las filas cuando ve `GROUP BY`? Lo explicamos con montones.
+
+:::{dropdown} Respuesta
+El servidor reparte las filas en montones: en cada montón van las filas con el mismo valor de la clave. Después calcula un resumen para cada montón (`count`, `sum`, `avg`) y devuelve una fila por montón.
+:::
+
+**18.** ¿Por qué una condición sobre un resumen (`count(*) >= 150`) se escribe en `HAVING` y no en `WHERE`?
+
+:::{dropdown} Respuesta
+`WHERE` selecciona filas sueltas antes de que el servidor las reparta en montones; en ese momento todavía no hay resumen. `HAVING` actúa después de agrupar y selecciona montones según sus resúmenes.
+:::
 
 ## Lo que hemos entendido
 
@@ -371,19 +606,19 @@ En SQL, la suma de un conjunto vacío no es cero, sino `NULL`, y la documentaci�
 
 ## Tres preguntas
 
-**1. ¿En qué se diferencian `count(*)`, `count(locality)` y `count(DISTINCT locality)`?**
+**19. ¿En qué se diferencian `count(*)`, `count(locality)` y `count(DISTINCT locality)`?**
 
 :::{dropdown} Respuesta
 `count(*)` cuenta todas las filas. `count(locality)`, solo las filas en las que la localidad está anotada, es decir, no es `NULL`. `count(DISTINCT locality)`, cuántas localidades distintas hay, sin repeticiones y sin `NULL`.
 :::
 
-**2. ¿Por qué la condición `count(*) >= 150` no se puede escribir en `WHERE`?**
+**20. ¿Por qué la condición `count(*) >= 150` no se puede escribir en `WHERE`?**
 
 :::{dropdown} Respuesta
 `WHERE` se ejecuta antes que `GROUP BY` y mira una sola fila; todavía no hay montones, y no hay nada que contar. La condición sobre el resumen de un montón se escribe en `HAVING`, que se ejecuta después del reparto.
 :::
 
-**3. ¿Por qué `7 / 2` da 3, y `7.0 / 2` da `3.5`?**
+**21. ¿Por qué `7 / 2` da 3, y `7.0 / 2` da `3.5`?**
 
 :::{dropdown} Respuesta
 Cuando los dos números son enteros, el servidor hace la división entera y descarta la parte decimal. Si uno de los números es decimal, la división se hace con parte decimal.
@@ -391,10 +626,9 @@ Cuando los dos números son enteros, el servidor hace la división entera y desc
 
 ## Ejercicio
 
-¿Cuántos municipios distintos y cuántas localidades distintas aparecen en la tabla para cada tipo de incidencia? Ordenamos los tipos por el número de municipios, de mayor a menor.
+**22.** ¿Cuántos municipios distintos y cuántas localidades distintas aparecen en la tabla para cada tipo de incidencia? Ordenamos los tipos por el número de municipios, de mayor a menor.
 
 :::{dropdown} Respuesta
-
 La nota:
 
 ```sql
@@ -406,7 +640,7 @@ GROUP BY incident_type
 ORDER BY n_municipalities DESC;
 ```
 
-La respuesta tiene cinco filas, una por tipo. `count(DISTINCT locality)` se salta las filas sin localidad (`NULL`), así que solo cuenta los nombres anotados. En ningún tipo el número de municipios pasa de 78: los municipios que tiene Asturias y que hay en nuestra tabla.
+La respuesta tiene cinco filas, una por tipo. `count(DISTINCT locality)` se salta las filas sin localidad (`NULL`), así que solo cuenta los nombres anotados. En ningún tipo el número de municipios pasa de 78: los municipios que tiene Asturias y que hay en nuestra tabla. Y una advertencia: los nombres de las localidades se repiten en municipios distintos, así que `n_localities` es el número de **nombres** distintos, no de lugares. En toda la tabla hay 2939 nombres distintos, pero 3477 parejas distintas de «municipio + localidad».
 :::
 
 ## Fuentes

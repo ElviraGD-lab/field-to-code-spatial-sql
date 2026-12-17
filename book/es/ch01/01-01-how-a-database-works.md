@@ -123,6 +123,8 @@ No es un error, es una respuesta honesta: no hay filas así. Pero una respuesta 
 
 Aquí hay una diferencia importante con Excel. En Excel cada fila tiene un número. En una tabla de una base de datos las filas no tienen número, y su orden no significa nada. El servidor encuentra una fila por sus valores: «aquella cuya fecha es tal y cuyo municipio es tal».
 
+**Predicción.** Antes de mirar la tabla de abajo, hagamos nuestra propia estimación: ¿cuántas filas del archivo corresponden solo al día 28 de octubre de 2018: una, decenas o cientos? Una pista: aquel día la nieve rompió árboles por toda Asturias, y solo en Campumanes encontramos tres filas.
+
 Miramos cuántos valores hacen falta para nuestra fila:
 
 | Qué hemos indicado | Cuántas filas cumplen |
@@ -132,7 +134,143 @@ Miramos cuántos valores hacen falta para nuestra fila:
 | la fecha, Lena y CAMPOMANES | 3 |
 | la fecha, Lena, CAMPOMANES y el tipo «Caída de árbol» | 1 |
 
+Si hemos dicho «cientos», la predicción era correcta: en un solo día hay 227 filas. Una fila no es un día, sino una combinación de día, lugar y tipo de incidencia.
+
 Solo los cuatro valores juntos señalan una única fila. Por eso nuestra nota tiene cuatro condiciones. Recordémoslo: la pregunta «¿qué identifica a una fila?» es una de las principales en la organización de cualquier base de datos, y volveremos a ella.
+
+
+## Encuentra el error
+
+Cada nota de abajo está escrita sin un solo error de lenguaje: el servidor la ejecutará y no dirá ni una palabra. Pero la respuesta no será la que queríamos: el número 2 de incidencias de «Caída de árbol» en Campumanes el 28 de octubre de 2018. Buscamos qué falla y lo corregimos.
+
+**1.** La nota ha devuelto una respuesta vacía `(0 rows)`:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'LENA'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Caída de árbol';
+```
+
+:::{dropdown} Respuesta
+En la condición está `'LENA'` en mayúsculas, y en los datos el municipio está escrito `Lena`. Para el servidor son textos distintos, por eso no ha encajado ninguna fila. Lo corregimos: `municipality = 'Lena'`.
+:::
+
+**2.** La nota ha devuelto tres filas en lugar de un número:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
+```
+
+:::{dropdown} Respuesta
+Falta la cuarta condición, el tipo de incidencia. En Campumanes aquel día hay tres filas, una por cada tipo, y el servidor ha devuelto las tres: `1`, `2`, `2`. Añadimos `AND incident_type = 'Caída de árbol'`.
+:::
+
+**3.** La nota ha devuelto una respuesta vacía, aunque el lugar es el correcto:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'Campumanes'
+  AND incident_type = 'Caída de árbol';
+```
+
+:::{dropdown} Respuesta
+Campumanes es el nombre del lugar en los mapas, pero en los datos está escrito como `CAMPOMANES`. El servidor compara el texto letra por letra. Lo corregimos: `locality = 'CAMPOMANES'`.
+:::
+
+## Práctica
+
+Todavía no tenemos base de datos, así que respondemos razonando, con el archivo en el navegador (búsqueda con Cmd + F o Ctrl + F) y con notas en papel. Las respuestas están al final de la lección.
+
+**4.** Decimos quién es quién en nuestra imagen de la sala de archivo: PostgreSQL, DBeaver, la nota `SELECT …`, QGIS con una capa de la base de datos, un script en Python.
+
+:::{dropdown} Respuesta
+PostgreSQL es el servidor (el archivero). DBeaver es un cliente (la ventanilla). La nota `SELECT …` es una consulta en SQL. QGIS con una capa de la base de datos también es un cliente. El script en Python también es un cliente.
+:::
+
+**5.** ¿De qué partes se compone la respuesta del servidor que hemos visto en esta lección?
+
+:::{dropdown} Respuesta
+Arriba, el nombre de la columna; bajo la raya, los valores; abajo del todo, cuántas filas tiene la respuesta, por ejemplo `(1 row)`.
+:::
+
+**6.** ¿Qué devuelve esta nota? Buscamos la respuesta en el archivo.
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Árbol o rama sobre vía o vehículo';
+```
+
+:::{dropdown} Respuesta
+Una fila con el valor 2: en el archivo es la línea `28/10/2018;Lena;CAMPOMANES;Árbol o rama sobre vía o vehículo;2`.
+:::
+
+**7.** ¿Cuántas filas del archivo cumplen la fecha 28/10/2018, el municipio Lena y el tipo «Caída de árbol» si no indicamos la localidad? Buscamos en el navegador `28/10/2018;Lena;` y contamos las filas de ese tipo.
+
+:::{dropdown} Respuesta
+7 filas: CAMPOMANES con 2 incidencias; FRECHA (LA), LLANOS DE SOMERÓN, NAVIDIELLO, PARANA y SAN MARTINO con una cada una; y una fila más con una incidencia.
+:::
+
+**8.** En la respuesta a la pregunta 7 hay una fila especial. ¿Por qué?
+
+:::{dropdown} Respuesta
+Tiene la localidad vacía: en el archivo no hay nada entre los dos puntos y coma, `28/10/2018;Lena;;Caída de árbol;1`. El lugar de la incidencia no está anotado. Qué hacer con estas filas lo veremos cuando los datos estén en la base de datos.
+:::
+
+**9.** ¿Por qué en SQL la fecha se escribe `'2018-10-28'` y no `28/10/2018`, como en el archivo?
+
+:::{dropdown} Respuesta
+En SQL la fecha se escribe como año-mes-día y siempre entre comillas simples. Esa forma es la misma en todos los países, y el servidor no confundirá el 10 de octubre con un mes 28.
+:::
+
+**10.** ¿Cambia la respuesta si la misma nota no la envía DBeaver, sino un script en Python?
+
+:::{dropdown} Respuesta
+No. La respuesta la da el servidor; el cliente solo entrega la nota y muestra la respuesta. El mismo servidor y la misma nota dan la misma respuesta.
+:::
+
+**11.** Pasamos a SQL: «muestra el tipo de incidencia de la tabla `calls_112` donde la fecha es el 28 de octubre de 2018, el municipio es Lena y la localidad es CAMPOMANES». ¿Cuántas filas devolverá el servidor?
+
+:::{dropdown} Respuesta
+```sql
+SELECT incident_type
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
+```
+
+Tres filas, una por cada tipo de incidencia: «Caída de tendido eléctrico o poste», «Caída de árbol» y «Árbol o rama sobre vía o vehículo».
+:::
+
+## Explícalo con tus palabras
+
+Primero respondemos nosotros, en voz alta o en papel, como se lo explicaríamos a un compañero, y luego lo comparamos con la sección «Lo que hemos entendido».
+
+**12.** ¿Qué pasa entre el momento en que pulsamos «ejecutar» en DBeaver y el momento en que aparece la tabla con la respuesta? Lo explicamos sin las palabras «servidor» y «cliente», solo con la sala de archivo y el archivero.
+
+:::{dropdown} Respuesta
+Más o menos así: escribimos una nota y la entregamos en la ventanilla de la sala de archivo. El archivero la lee, va él mismo a las estanterías, encuentra las filas que cumplen las condiciones y nos devuelve una pequeña tabla. La ventanilla nos la muestra. Nosotros no vamos a las estanterías.
+:::
+
+**13.** ¿En qué se diferencia una fila de una tabla de una base de datos de una fila de Excel?
+
+:::{dropdown} Respuesta
+En Excel una fila tiene un número, y se puede encontrar por él. En una tabla de una base de datos no hay números y el orden de las filas no significa nada: el servidor encuentra una fila solo por los valores de sus columnas.
+:::
 
 ## Lo que hemos entendido
 
@@ -170,19 +308,19 @@ ERROR:  relation "calls_112" does not exist
 
 ## Tres preguntas
 
-**1. ¿Por qué no abrimos nunca nosotros mismos los archivos de la base de datos, como abrimos un CSV?**
+**14. ¿Por qué no abrimos nunca nosotros mismos los archivos de la base de datos, como abrimos un CSV?**
 
 :::{dropdown} Respuesta
 Con ellos trabaja solo el servidor. Solo así puede comprobar cada registro, atender a muchos clientes a la vez y responder de que los datos no están estropeados.
 :::
 
-**2. QGIS, DBeaver y un script en Python preguntan a la misma base de datos. ¿Por qué los tres tienen los mismos datos?**
+**15. QGIS, DBeaver y un script en Python preguntan a la misma base de datos. ¿Por qué los tres tienen los mismos datos?**
 
 :::{dropdown} Respuesta
 Porque los tres son clientes de un mismo servidor. Los datos solo los guarda el servidor; los clientes solo hacen preguntas y muestran las respuestas. No hay copias: la verdad es una.
 :::
 
-**3. ¿Por qué han hecho falta cuatro condiciones para señalar una fila de la tabla del 112?**
+**16. ¿Por qué han hecho falta cuatro condiciones para señalar una fila de la tabla del 112?**
 
 :::{dropdown} Respuesta
 El servidor encuentra una fila por sus valores, no por un número. Un mismo día, en un mismo lugar, puede haber varios tipos de incidencias, y en un mismo municipio hay muchas localidades. Solo la fecha, el municipio, la localidad y el tipo juntos señalan una fila.
@@ -190,7 +328,7 @@ El servidor encuentra una fila por sus valores, no por un número. Un mismo día
 
 ## Ejercicio
 
-Buscamos en el archivo cuántas incidencias de «Caída de tendido eléctrico o poste» (un cable o un poste caído) se registraron en Campumanes el 28 de octubre de 2018, y escribimos la nota que devuelve ese número.
+**17.** Buscamos en el archivo cuántas incidencias de «Caída de tendido eléctrico o poste» (un cable o un poste caído) se registraron en Campumanes el 28 de octubre de 2018, y escribimos la nota que devuelve ese número.
 
 :::{dropdown} Respuesta
 En el archivo es la línea `28/10/2018;Lena;CAMPOMANES;Caída de tendido eléctrico o poste;1`: una incidencia. La nota:

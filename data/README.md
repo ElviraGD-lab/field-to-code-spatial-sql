@@ -9,6 +9,7 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | Dataset | Source | Licence and attribution | Downloaded | Chapters | Status |
 |---|---|---|---|---|---|
 | 112 Asturias incidents related to trees and power lines, by day, municipality (concejo), locality and type, 15 June 2012 – 19 November 2026 (32,847 rows, 35,461 incidents) | Servicio de Emergencias del Principado de Asturias (SEPA), extraction of 19 November 2026, released on request (access to public information) | reuse allowed with the attribution «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» and without distorting the meaning of the data: these are calls to 112 and incidents handled, not verified damage | 2026-11-24 | 1– | checked |
+| Population of the municipalities of Asturias by sex, 1996–2026 (INE table 2886, «Asturias: Población por municipios y sexo», Padrón municipal; 1 January of each year, 1 May for 1996; no figures for 1997) | Instituto Nacional de Estadística (INE), https://www.ine.es/jaxiT3/Tabla.htm?t=2886 | CC BY 4.0; attribution for derived data: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» | 2026-12-16 | 3– | checked |
 | Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC-BY 4.0 scne.es»; ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 9– | checked |
 
 ## Files in this folder
@@ -26,6 +27,20 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | `Número de incidencias` | number of incidents of that type on that day in that place |
 
 How to read it: these are calls to 112 and incidents handled, not verified damage. One incident can appear under more than one type. `Falta de suministro eléctrico` covers only the cases reported to 112, not all power cuts. No time of day, road or coordinates. Attribution in every product made with these data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.»
+
+
+### `ine_population_asturias.csv` — population of the municipalities (part I and later)
+
+7,347 rows and a header row (7,348 lines); separator `;`; UTF-8 with a byte order mark; Windows line ends. The file is kept exactly as downloaded from https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv on 16 December 2026 (SHA-256 `d0b62d03bbe380e1432a803fcd188772d989e0dd5fac343d527ee4dab4f682e0`). INE adds a new year every January, so the numbers of the lessons match this copy, not necessarily today's file.
+
+| Column | Meaning |
+|---|---|
+| `Municipios` | INE code and name in one cell, e.g. `33001 Allande`; the row `33 Asturias` is the province total |
+| `Sexo` | `Total`, `Hombres`, `Mujeres`: the same people three times |
+| `Periodo` | year, 1996–2026 |
+| `Total` | inhabitants, with a dot as thousands separator (`1.476`); empty for 1997 |
+
+Checks: 78 municipalities plus the province row; sum of the municipalities = province total in every year with figures (2026: 1,021,412).
 
 
 ### `towers.csv` — towers of the 400 kV line (part III)

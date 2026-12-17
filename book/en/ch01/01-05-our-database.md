@@ -8,6 +8,35 @@ So today we set up the project's own database. We call it `pajares`, like the pr
 
 The idea of the lesson: a project database is a separate store on the server, and we prepare it with commands. We write these commands so that they can be repeated without harm.
 
+
+## Warm-up
+
+Four questions about what we already know. We answer ourselves, without hints, and only then look at the answers at the end of the lesson.
+
+**1.** Where is the data stored: in DBeaver or in PostgreSQL? Why?
+
+:::{dropdown} Answer
+In PostgreSQL. The server stores the data and is responsible for it; DBeaver is a client, the window: it only passes on the notes and shows the answers.
+:::
+
+**2.** What will the server show in answer to `SELECT 1 + 1 AS total;`? We name both the column and the value.
+
+:::{dropdown} Answer
+A table with one column `total` and one row with the value `2`. `AS` gives the column a name.
+:::
+
+**3.** The server answered `(0 rows)`. Is it an error? What is worth checking?
+
+:::{dropdown} Answer
+No, it is an honest answer: no rows match. But the conditions are worth checking; for example, the text is written differently from the data (`'LENA'` instead of `'Lena'`).
+:::
+
+**4.** An error with the code `42601`: did the server not understand the note, or did it understand but could not run it?
+
+:::{dropdown} Answer
+It did not understand it: `42601` is a syntax error, the note is written wrongly, like a typo in a sentence. The server also shows where the error is.
+:::
+
 ## We create the database
 
 We open DBeaver, expand the `PostgreSQL@localhost` connection in **Connections** and open a new sheet: **SQL ▾ → New SQL script** (lesson 1.4). We write one note:
@@ -34,6 +63,14 @@ At the bottom, the tab that opened is not **Results** but **Statistics 1**. This
 
 In the screenshot the note is typed in lower case, `create database`, and the server ran it. The server does not care whether the words are in capitals or lower case. Capitals are a programmers' habit that makes the language words easier to tell apart from names. In the book we write SQL words in capitals.
 
+On Linux we write the note a little longer, for a reason we will see in the next section:
+
+```sql
+CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;
+```
+
+`ENCODING 'UTF8'` says in which encoding the text is stored; `LOCALE 'C.UTF-8'`, the rules for sorting and for capitals and small letters; `TEMPLATE template0`, that the clean system database, which has no encoding of its own yet, is taken as the model. On Mac and Windows the short note is enough: the installer has already chosen UTF8 itself.
+
 ## We move the connection to the new database
 
 The database exists, but we cannot see it in the tree on the left. We recall lesson 1.4: we did not tick **Show all databases**, so DBeaver shows only the database named in the connection, which is `postgres`. We will not tick that box now either: it would show every database on the server, and we need to work in one. Instead, we move the connection to the new database.
@@ -56,6 +93,45 @@ The message says the connection has changed and asks whether to reconnect. The c
 ![Fig. 4. pajares everywhere: in the tree (1), on the sheet tab (2), on the toolbar, with the pajares database and the public@pajares schema (3).](../../images/ch01/01-05-04-connected-pajares.png)
 
 Now wherever we look, it says `pajares`: in the tree (with a green tick, because we are connected), on the `<pajares> Script-1` tab, in the window title and on the toolbar. Our notes will go to the `pajares` database, to the `public` schema.
+
+
+## We check the encoding of the database
+
+A computer stores numbers, not letters. The rule that turns a letter into a number is called an encoding. The UTF8 encoding knows every letter of every language: the `Ó` in `SOMERÓN`, the Spanish `ñ`, the Cyrillic alphabet. The 112 data has many such letters, so the project database must be in UTF8.
+
+We ask the server which encoding our database uses. The connection already points to `pajares`; we write:
+
+```sql
+SHOW server_encoding;
+```
+
+`SHOW` means "show a setting"; `server_encoding` is the encoding of the database we are connected to.
+
+**Prediction.** What do we want to see in the answer?
+
+On screen:
+
+```text
+server_encoding
+---------------
+UTF8
+```
+
+The answer `UTF8` means everything is in order. On Mac and Windows it will always be like this.
+
+On Linux it can be different. If the system language is set to `C` or `POSIX` (common on servers), the short note `CREATE DATABASE pajares;` creates the database with the encoding `SQL_ASCII`. The server says nothing about it. But such a database does not know where one letter ends and the next begins: for it, `Ó` is two separate characters. We check it on a text from our data:
+
+```sql
+SELECT length('LLANOS DE SOMERÓN');
+```
+
+In a UTF8 database the answer is 17: the letters and spaces of `LLANOS DE SOMERÓN`. In a `SQL_ASCII` database the answer is 18, and every function that works with letters goes wrong just as quietly. That is why `SHOW server_encoding;` is the first note in every new database. If the answer is not `UTF8` and the database is still empty, we switch the connection back to `postgres`, delete the database and create it again with the long note from the previous section:
+
+```sql
+DROP DATABASE pajares;
+```
+
+`DROP DATABASE` means "delete the database" with everything in it. It cannot be undone, so we only do it with a database we have just created and that has nothing in it yet.
 
 ## An error on purpose: this database already exists
 
@@ -136,6 +212,8 @@ SELECT postgis_full_version();
 
 Now we run **the whole sheet** at once. There is a button for this, **Execute SQL script**: the fourth from the top in the column to the left of the sheet, with a picture of a sheet with lines. The keys are `⌥X` (Option and X). It runs all the notes on the sheet in turn, from top to bottom.
 
+**Prediction.** How many notes will the server run when we run the whole sheet, and what will it say about the first one, since PostGIS is already switched on?
+
 Before the run DBeaver may ask:
 
 ![Fig. 8. Close extra result tabs: close the old answer tabs, Yes (1); Cancel runs nothing (2).](../../images/ch01/01-05-08-close-extra-tabs.png)
@@ -187,6 +265,108 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 SELECT postgis_full_version();
 ```
 
+
+## Spot the error
+
+Each of these stories ended without a server error, but the result is not the one we wanted. Let us find what went wrong.
+
+**5.** We opened a new sheet and ran these notes on it. The server answered with the PostGIS version. But in the tree, under **Extensions** of `pajares`, there is no `postgis`, and the sheet tab says `<PostgreSQL@localhost> Script-2`.
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+SELECT postgis_full_version();
+```
+
+:::{dropdown} Answer
+The notes went to the wrong database: the sheet is open in the connection `PostgreSQL@localhost`, that is, in the database `postgres`. PostGIS was switched on there. We open the sheet from the connection `pajares` (the tab must say `<pajares>`) and run it there. The extra extension does no harm in `postgres`, but project data must not live there.
+:::
+
+**6.** A colleague created the database on Linux with the short note `CREATE DATABASE pajares;`, loaded the data and measured the length of the names. `length('LLANOS DE SOMERÓN')` returned 18, and the server gave no warning.
+
+:::{dropdown} Answer
+The database was created with the encoding `SQL_ASCII`: on Linux with the system language `C` or `POSIX` this happens without a warning. For such a database `Ó` is two characters, hence 18 instead of 17. The check is `SHOW server_encoding;`. The cure is to create the database again with `ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0` and load the data once more.
+:::
+
+**7.** We wanted to make sure that the database `pajares` already exists and ran the note below. The server answered without an error. How many project databases are on the server now?
+
+```sql
+CREATE DATABASE "Pajares";
+```
+
+:::{dropdown} Answer
+Two: `pajares` and `Pajares`. A name in double quotes is taken letter for letter, with its capital; a name without quotes is turned into small letters. So the note did not find the database that "already existed", it created a new one. We write names in small letters and without quotes; the extra database is removed with `DROP DATABASE "Pajares";`.
+:::
+
+## Practice
+
+**8.** What does **Updated Rows** say after `CREATE DATABASE pajares;`, and why?
+
+:::{dropdown} Answer
+`0`: no rows in any table changed. `CREATE DATABASE` creates a store on the server; it does not change data.
+:::
+
+**9.** Why does `CREATE EXTENSION postgis;` take more than a second the first time, and with `IF NOT EXISTS` the second time only thousandths of a second?
+
+:::{dropdown} Answer
+The first time, the server writes the whole PostGIS kit into the database: functions, types, the table `spatial_ref_sys`. The second time it sees that the extension is already there and skips the command.
+:::
+
+**10.** Which message will the **Output** panel show if we run the sheet with `CREATE EXTENSION IF NOT EXISTS postgis;` a second time? Is it an error or a notice?
+
+:::{dropdown} Answer
+`extension "postgis" already exists, skipping`. It is a notice, not an error: the note did not stop, and the sheet carried on.
+:::
+
+**11.** The sheet tab is called `<pajares> Script-1`. To which database and which schema will the notes go?
+
+:::{dropdown} Answer
+To the database `pajares`, the schema `public`.
+:::
+
+**12.** Which PostGIS library will work out whether a forest lies closer than 500 metres to a tower, and which one will convert coordinates from one system to another?
+
+:::{dropdown} Answer
+Distances and intersections are worked out by GEOS; converting coordinates, by PROJ.
+:::
+
+**13.** What is the `7M` label next to the table `spatial_ref_sys`, and how many rows does this table have?
+
+:::{dropdown} Answer
+The size of the table on disk, about 7 megabytes. It has 8500 rows, one for each coordinate system.
+:::
+
+**14.** We created a table, but it does not show in the tree. What do we do?
+
+:::{dropdown} Answer
+We select the connection in **Connections** and press `F5`: DBeaver does not refresh the tree by itself.
+:::
+
+**15.** Let us write a sheet that we can run as many times as we like: it switches on PostGIS if it is not on yet, checks the encoding of the database and shows the PostGIS version.
+
+:::{dropdown} Answer
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+SHOW server_encoding;
+SELECT postgis_full_version();
+```
+
+The first note does no harm when repeated; the second and third only ask.
+:::
+
+## Explain it in your own words
+
+**16.** Why does the project need its own database if the server already has the database `postgres`?
+
+:::{dropdown} Answer
+We go into `postgres` while we have no database of our own; it is the server's front office. Project data lives in its own database, with its own tables and extensions, where it cannot be mixed up with anyone else's.
+:::
+
+**17.** Why can the sheet with `IF NOT EXISTS` be run every day, and the sheet with a plain `CREATE EXTENSION` cannot?
+
+:::{dropdown} Answer
+`IF NOT EXISTS` turns the command into "do it if it is not done yet". The second run changes nothing and does not stop on an error. A plain `CREATE EXTENSION` answers with an error the second time, because the extension is already there.
+:::
+
 ## What we understood
 
 The project has its own database on the server. The command `CREATE DATABASE` creates it, and this is done once. To work in the new database, we move the connection to it: **Edit Connection**, the **Database** field, reconnect. Commands that do something, rather than ask, answer with a **Statistics** report, not a table. If a note is correct but cannot run, the server refuses with an error code and breaks nothing. PostGIS is switched on in each database separately with the command `CREATE EXTENSION`. With `IF NOT EXISTS` the command can be repeated without harm. `⌘↩` runs one note, and **Execute SQL script** (`⌥X`) runs the whole sheet in turn.
@@ -221,21 +401,24 @@ Next to it are `4326` (WGS 84, the degrees GPS works in), `4258` (ETRS89 in degr
 
 **After OK in the settings, notes still go to the old database.** We answered **No** to the question about reconnecting. We reconnect: we select the connection and click the reconnect button on the toolbar, the second of the three plug buttons (lesson 1.3).
 
+
+**`SHOW server_encoding` answers `SQL_ASCII`** (happens on Linux). The database was created without an encoding. While it is still empty, we switch the connection to `postgres`, run `DROP DATABASE pajares;` and create it again: `CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`.
+
 ## Three questions
 
-**1. How is the answer to `CREATE DATABASE` different from the answer to `SELECT`, and why?**
+**18. How is the answer to `CREATE DATABASE` different from the answer to `SELECT`, and why?**
 
 :::{dropdown} Answer
 `SELECT` asks, and the server answers with a table. `CREATE DATABASE` asks nothing but does something, so there is nothing to show as a table. DBeaver shows a report on the run, the **Statistics** tab.
 :::
 
-**2. What is the difference between error `42601` from lesson 1.4 and error `42P04` from this lesson?**
+**19. What is the difference between error `42601` from lesson 1.4 and error `42P04` from this lesson?**
 
 :::{dropdown} Answer
 `42601` is a syntax error: the note is written wrongly, and the server shows where the error is. With `42P04` the note is written correctly, but it cannot run, because a database with this name already exists. The error position is empty.
 :::
 
-**3. Why does the first note on the sheet have `IF NOT EXISTS`?**
+**20. Why does the first note on the sheet have `IF NOT EXISTS`?**
 
 :::{dropdown} Answer
 So that the sheet can be run again. If PostGIS is already switched on, the server gives no error, only reports that it is skipping the command, and the sheet goes on running.
@@ -243,7 +426,7 @@ So that the sheet can be run again. If PostGIS is already switched on, the serve
 
 ## Exercise
 
-We run the whole sheet `01_05_postgis.sql` once more and, without looking at the screen, predict three things: will there be an error, what will be in the **Output** panel, and how many notes will **Statistics** show? Then we check.
+**21.** We run the whole sheet `01_05_postgis.sql` once more and, without looking at the screen, predict three things: will there be an error, what will be in the **Output** panel, and how many notes will **Statistics** show? Then we check.
 
 :::{dropdown} Answer
 There will be no error. **Output** will again show the notice `extension "postgis" already exists, skipping`. **Statistics** will show `Queries 2`, and **Results** the same line with PostGIS version 3.6.3. The sheet is ready to be repeated, which is exactly what we wanted.

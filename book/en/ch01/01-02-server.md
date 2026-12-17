@@ -100,6 +100,14 @@ Now we install the server and PostGIS:
 sudo apt install -y postgresql-18 postgresql-18-postgis-3
 ```
 
+We check that the server is running and at which door it waits:
+
+```bash
+pg_lsclusters
+```
+
+The command shows one line for each server on the computer: the version `18`, the name `main`, the port and the status `online`. If the computer already had another PostgreSQL and door 5432 is taken, the new server takes the next free door, `5433`. Then, in the lesson on the connection, we write `5433` in the port field.
+
 `postgresql-18` is the version 18 server, and `postgresql-18-postgis-3` is PostGIS for it. After installation the server starts by itself as a system service.
 
 We set a password for the main user `postgres`. DBeaver will need it:
@@ -152,6 +160,9 @@ That is why Postgres\.app greets us with an elephant too.
 **On Windows, the password of the user `postgres` is forgotten.** Without it DBeaver cannot connect. The simplest fix is to reinstall the server while it holds none of our data yet, and to write the password down this time.
 
 **On Linux, `Unable to locate package postgresql-18`.** The system did not find the package, which means the official repository was not added. We repeat the first two commands and install the server again.
+
+
+**On Linux DBeaver connects but sees the old server.** There are two PostgreSQL servers on the computer, and the new one took door `5433`. We look up the port with the command `pg_lsclusters` and write it in the connection.
 
 ## Three questions
 

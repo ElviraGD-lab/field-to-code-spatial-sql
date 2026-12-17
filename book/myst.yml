@@ -42,12 +42,14 @@ project:
             - file: es/ch02/02-01-file-into-database.md
             - file: es/ch02/02-02-first-questions.md
             - file: es/ch02/02-03-own-table.md
+            - file: es/ch02/02-90-practicum.md
         - title: "3. Seleccionar y calcular"
           children:
             - file: es/ch03/03-01-filters.md
             - file: es/ch03/03-02-expressions.md
             - file: es/ch03/03-03-groups.md
             - file: es/ch03/03-04-population.md
+            - file: es/ch03/03-90-practicum.md
     - title: English
       children:
         - file: en/index.md
@@ -64,12 +66,14 @@ project:
             - file: en/ch02/02-01-file-into-database.md
             - file: en/ch02/02-02-first-questions.md
             - file: en/ch02/02-03-own-table.md
+            - file: en/ch02/02-90-practicum.md
         - title: "3. Selecting and calculating"
           children:
             - file: en/ch03/03-01-filters.md
             - file: en/ch03/03-02-expressions.md
             - file: en/ch03/03-03-groups.md
             - file: en/ch03/03-04-population.md
+            - file: en/ch03/03-90-practicum.md
     - title: Русский
       children:
         - file: ru/index.md
@@ -86,12 +90,14 @@ project:
             - file: ru/ch02/02-01-file-into-database.md
             - file: ru/ch02/02-02-first-questions.md
             - file: ru/ch02/02-03-own-table.md
+            - file: ru/ch02/02-90-practicum.md
         - title: "3. Отбираем и считаем"
           children:
             - file: ru/ch03/03-01-filters.md
             - file: ru/ch03/03-02-expressions.md
             - file: ru/ch03/03-03-groups.md
             - file: ru/ch03/03-04-population.md
+            - file: ru/ch03/03-90-practicum.md
 site:
   template: book-theme
   options:

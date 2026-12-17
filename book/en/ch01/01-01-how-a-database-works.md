@@ -123,6 +123,8 @@ This is not an error; it is an honest answer: there are no such rows. But an emp
 
 There is one important difference from Excel here. In Excel every row has a number. In a database table there are no row numbers, and the order of the rows means nothing. The server finds a row by its values: "the one where the date is such-and-such and the municipality is such-and-such".
 
+**Prediction.** Before we look at the table below, let us make our own estimate: how many rows of the file belong to the single day of 28 October 2018 — one, dozens or hundreds? A hint: that day the snow broke trees all over Asturias, and Campumanes alone gave us three rows.
+
 We look at how many values our row needs:
 
 | What we gave | How many rows match |
@@ -132,7 +134,143 @@ We look at how many values our row needs:
 | the date, Lena and CAMPOMANES | 3 |
 | the date, Lena, CAMPOMANES and the type "Caída de árbol" | 1 |
 
+If we said "hundreds", the prediction was right: one day gives 227 rows. A row is not a day but a combination of a day, a place and an incident type.
+
 Only all four values together point to one single row. This is why our note has four conditions. We remember this: the question "by what do we recognise a row" is one of the main ones in the design of any database, and we will come back to it.
+
+
+## Spot the error
+
+Each note below is written without a single language error: the server will run it and say nothing. But the answer will not be the one we wanted, the number 2 of "Caída de árbol" incidents in Campumanes on 28 October 2018. Let us find what is wrong and fix it.
+
+**1.** The note returned an empty answer `(0 rows)`:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'LENA'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Caída de árbol';
+```
+
+:::{dropdown} Answer
+The condition has `'LENA'` in capitals, and in the data the municipality is written `Lena`. For the server these are different texts, so no row matched. We fix it: `municipality = 'Lena'`.
+:::
+
+**2.** The note returned three rows instead of one number:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
+```
+
+:::{dropdown} Answer
+The fourth condition, the incident type, is missing. Campumanes has three rows that day, one for each type, and the server returned all three: `1`, `2`, `2`. We add `AND incident_type = 'Caída de árbol'`.
+:::
+
+**3.** The note returned an empty answer, although the place is the right one:
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'Campumanes'
+  AND incident_type = 'Caída de árbol';
+```
+
+:::{dropdown} Answer
+Campumanes is the name of the place on maps, but in the data it is written `CAMPOMANES`. The server compares text letter for letter. We fix it: `locality = 'CAMPOMANES'`.
+:::
+
+## Practice
+
+We do not have a database yet, so we answer by reasoning, with the file in the browser (search with Cmd + F or Ctrl + F) and with notes on paper. The answers are at the end of the lesson.
+
+**4.** Let us say who is who in our picture of the archive: PostgreSQL, DBeaver, the note `SELECT …`, QGIS with a layer from the database, a Python script.
+
+:::{dropdown} Answer
+PostgreSQL is the server (the archivist). DBeaver is a client (the window). The note `SELECT …` is a query in SQL. QGIS with a layer from the database is also a client. The Python script is also a client.
+:::
+
+**5.** Which parts make up the server's answer that we saw in this lesson?
+
+:::{dropdown} Answer
+At the top, the column name; under the line, the values; at the very bottom, how many rows the answer has, for example `(1 row)`.
+:::
+
+**6.** What does this note return? We find the answer in the file.
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Árbol o rama sobre vía o vehículo';
+```
+
+:::{dropdown} Answer
+One row with the value 2: in the file it is the line `28/10/2018;Lena;CAMPOMANES;Árbol o rama sobre vía o vehículo;2`.
+:::
+
+**7.** How many rows of the file match the date 28/10/2018, the municipality Lena and the type "Caída de árbol" if we do not give the locality? We search the browser for `28/10/2018;Lena;` and count the rows of that type.
+
+:::{dropdown} Answer
+7 rows: CAMPOMANES with 2 incidents; FRECHA (LA), LLANOS DE SOMERÓN, NAVIDIELLO, PARANA and SAN MARTINO with one each; and one more row with one incident.
+:::
+
+**8.** In the answer to question 7 one row is special. Why?
+
+:::{dropdown} Answer
+Its locality is empty: in the file there is nothing between the two semicolons, `28/10/2018;Lena;;Caída de árbol;1`. The place of the incident was not recorded. What to do with such rows we will see once the data is in the database.
+:::
+
+**9.** Why is the date written `'2018-10-28'` in SQL and not `28/10/2018`, as in the file?
+
+:::{dropdown} Answer
+In SQL a date is written as year-month-day and always in single quotes. This form is the same in every country, and the server will not confuse 10 October with a month number 28.
+:::
+
+**10.** Does the answer change if the same note is sent by a Python script instead of DBeaver?
+
+:::{dropdown} Answer
+No. The server gives the answer; the client only passes on the note and shows the answer. The same server and the same note give the same answer.
+:::
+
+**11.** Let us put it into SQL: "show the incident type from the table `calls_112` where the date is 28 October 2018, the municipality is Lena and the locality is CAMPOMANES". How many rows will the server return?
+
+:::{dropdown} Answer
+```sql
+SELECT incident_type
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
+```
+
+Three rows, one for each incident type: "Caída de tendido eléctrico o poste", "Caída de árbol" and "Árbol o rama sobre vía o vehículo".
+:::
+
+## Explain it in your own words
+
+First we answer ourselves, out loud or on paper, the way we would explain it to a colleague, and then we compare with the section "What we understood".
+
+**12.** What happens between pressing "run" in DBeaver and the table with the answer appearing? We explain it without the words "server" and "client", only with the archive and the archivist.
+
+:::{dropdown} Answer
+Roughly like this: we write a note and hand it in at the window of the archive. The archivist reads it, goes to the shelves himself, finds the rows that meet the conditions and hands back a small table. The window shows it to us. We never go to the shelves.
+:::
+
+**13.** How is a row in a database table different from a row in Excel?
+
+:::{dropdown} Answer
+In Excel a row has a number, and we can find it by that number. A database table has no row numbers and the order of the rows means nothing: the server finds a row only by the values in its columns.
+:::
 
 ## What we understood
 
@@ -170,19 +308,19 @@ ERROR:  relation "calls_112" does not exist
 
 ## Three questions
 
-**1. Why do we never open the database files ourselves, as we open a CSV?**
+**14. Why do we never open the database files ourselves, as we open a CSV?**
 
 :::{dropdown} Answer
 Only the server works with them. Only this way can it check every record, serve many clients at once and take responsibility for the data not being damaged.
 :::
 
-**2. QGIS, DBeaver and a Python script ask the same database. Why do all three have the same data?**
+**15. QGIS, DBeaver and a Python script ask the same database. Why do all three have the same data?**
 
 :::{dropdown} Answer
 Because all three are clients of one server. Only the server stores the data, and the clients only ask questions and show answers. There are no copies; there is one truth.
 :::
 
-**3. Why did it take four conditions to point to one row of the 112 table?**
+**16. Why did it take four conditions to point to one row of the 112 table?**
 
 :::{dropdown} Answer
 The server finds a row by its values, not by a number. On one day in one place there can be several incident types, and one municipality has many localities. Only the date, the municipality, the locality and the type together point to one row.
@@ -190,7 +328,7 @@ The server finds a row by its values, not by a number. On one day in one place t
 
 ## Exercise
 
-We find in the file how many "Caída de tendido eléctrico o poste" (fallen wire or pole) incidents are recorded in Campumanes on 28 October 2018, and we write a note that returns this number.
+**17.** We find in the file how many "Caída de tendido eléctrico o poste" (fallen wire or pole) incidents are recorded in Campumanes on 28 October 2018, and we write a note that returns this number.
 
 :::{dropdown} Answer
 In the file it is the line `28/10/2018;Lena;CAMPOMANES;Caída de tendido eléctrico o poste;1` – one incident. The note:

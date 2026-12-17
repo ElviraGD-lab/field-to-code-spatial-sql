@@ -1,14 +1,41 @@
 ---
 title: "Lección 3.4. Una tabla ajena en la base de datos"
-site:
-  hide_footer_links: true
 ---
 
 Los servicios de estadística, los ministerios y las empresas publican tablas para que las lean personas. En esas tablas los miles van separados con un punto, entre las filas hay totales, y el código y el nombre están escritos en la misma celda. Hoy cargamos una tabla así, la población de los municipios de Asturias del INE (Instituto Nacional de Estadística), buscamos en ella todo lo que nos impida calcular y construimos a partir de ella una tabla limpia. Este es el camino que se sigue con cualquier tabla ajena, de cualquier fuente y en cualquier base de datos.
 
+
+## Calentamiento
+
+Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+
+**1.** ¿En qué se diferencia `HAVING` de `WHERE`?
+
+:::{dropdown} Respuesta
+`WHERE` selecciona filas sueltas antes de agrupar; `HAVING`, montones después de agrupar, según sus resúmenes.
+:::
+
+**2.** ¿Por qué `7 / 2` da 3, y `7.0 / 2` da `3.5`?
+
+:::{dropdown} Respuesta
+`7` y `2` son enteros, y el servidor hace una división entera y tira el resto. Si uno de los números tiene decimales, la división también los tiene.
+:::
+
+**3.** ¿En qué se diferencia `NULL` de un texto vacío `''`?
+
+:::{dropdown} Respuesta
+`NULL`: no hay valor, es desconocido. `''`: hay valor, es un texto de cero caracteres.
+:::
+
+**4.** ¿Por qué `count(DISTINCT locality)` cuenta nombres y no lugares?
+
+:::{dropdown} Respuesta
+Los nombres se repiten en distintos municipios, y un lugar lo da la pareja «municipio + localidad».
+:::
+
 ## Lo que ya hicimos y qué cambia hoy
 
-Ya hemos llevado una vez un archivo a la base de datos: la tabla de llamadas al 112 por árboles sobre líneas eléctricas.
+Ya hemos llevado una vez un archivo a la base de datos: la tabla de llamadas al 112 sobre árboles y líneas eléctricas.
 
 **Cómo fue.** El archivo `sepa_112_trees_powerlines_2012_2026.csv` venía con una ficha de los datos. La ficha decía de antemano todo lo necesario: el separador es el punto y coma, la codificación es UTF-8 y la primera línea tiene los nombres de las columnas. También traía los números de control: 32 847 filas y 35 461 incidencias. Cargamos el archivo con el asistente **Import Data** de DBeaver. El archivo lo leyó el propio DBeaver, y también eligió él los tipos de las columnas, mirando las primeras líneas. Salió la tabla en bruto `calls_112_raw`, con todo como en el archivo. Después la comprobamos con la ficha mediante la nota `SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;`. Luego construimos la tabla limpia `calls_112`: la fecha se guarda como fecha, y la cadena vacía se ha sustituido por `NULL`.
 
@@ -94,6 +121,7 @@ La tabla se llama **«Asturias: Población por municipios y sexo»**, y en la we
 
 - La página de la tabla: https://www.ine.es/jaxiT3/Tabla.htm?t=2886
 - El archivo: https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/2886.csv
+- Una copia de ese archivo, descargada el 16.12.2026, en el repositorio del libro: https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/ine_population_asturias.csv. Cada año el INE añade un año nuevo, y entonces los números de la lección solo cuadrarán con esta copia.
 
 Abrimos el enlace del archivo. El navegador descargará `2886.csv` en la carpeta **Downloads**. Si en lugar de descargarlo el navegador muestra el texto, guardamos la página con **File → Save As…**.
 
@@ -157,11 +185,21 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Aquí DBeaver solo entrega la nota. El archivo lo abre el propio servidor, así que la ruta se escribe **desde el punto de vista del servidor** [1]. Nuestro servidor funciona en el mismo Mac que DBeaver, así que la ruta es la misma que en Finder. Si el servidor está en otro ordenador, el archivo tiene que estar allí. Si no se puede poner allí, se usa otra forma: el programa cliente lee el archivo en su propio ordenador y envía las filas al servidor. En DBeaver así funciona el asistente **Import Data**.
 
+**En Windows y Linux** la ruta también se escribe desde el punto de vista del servidor, pero hay una diferencia. Allí el servidor no trabaja en nuestro nombre, sino con una cuenta de servicio: en Windows suele ser NETWORK SERVICE; en Linux, el usuario `postgres`. Las carpetas del usuario le están cerradas, y `COPY` responderá con el error `could not open file … for reading: Permission denied`. Por eso dejamos el archivo donde puede mirar cualquier usuario del ordenador: en Windows, en la carpeta `C:\Users\Public`; en Linux, en `/tmp`. En la ruta de Windows escribimos barras normales: así el servidor entiende la ruta sin caracteres especiales.
+
+```sql
+COPY population_raw
+FROM 'C:/Users/Public/ine_population_asturias.csv'
+WITH (FORMAT csv, DELIMITER ';', HEADER true);
+```
+
+En Linux, la línea `FROM` será así: `FROM '/tmp/ine_population_asturias.csv'`. Si ni así funciona, queda el asistente **Import Data**, con el que cargamos la tabla del 112: elegimos la tabla ya creada `population_raw`, y DBeaver envía él mismo las filas al servidor.
+
 `COPY` tiene una gran ventaja. Es una línea normal de SQL. Se puede guardar en la hoja, repetir dentro de un mes con un archivo nuevo y ejecutar desde cualquier programa que se conecte a PostgreSQL: DBeaver, `psql` en Terminal, un script de Python.
 
 Leer un archivo del disco del ordenador es un permiso serio. Por eso `COPY` desde un archivo solo está permitida al superusuario de la base de datos o a un usuario con un rol especial para leer archivos del servidor [1]. Nuestro usuario de Postgres\.app es superusuario.
 
-**Antes de ejecutar, piensa:** el archivo tiene 7 348 líneas contando la cabecera. ¿Cuántas filas tendrá la tabla?
+**Predicción.** el archivo tiene 7 348 líneas contando la cabecera. ¿Cuántas filas tendrá la tabla?
 
 Ponemos el cursor en la nota `COPY` y pulsamos `⌘↩`. DBeaver ejecuta la nota en la que está el cursor.
 
@@ -410,7 +448,7 @@ Las funciones van unas dentro de otras, y el servidor las ejecuta de dentro haci
 
 El servidor pasa todas las filas de golpe y comprueba cada una con las reglas de la tabla. Si una sola fila incumple una regla, no pasa ninguna.
 
-**Antes de ejecutar, piensa:** ¿cuántas filas pasarán? Tenemos 78 municipios y 31 años, y cada pareja «municipio-año» tiene una fila `Total`. No vamos a multiplicar de cabeza: que lo calcule el servidor como calculadora, con una nota sin `FROM`:
+**Predicción.** ¿cuántas filas pasarán? Tenemos 78 municipios y 31 años, y cada pareja «municipio-año» tiene una fila `Total`. No vamos a multiplicar de cabeza: que lo calcule el servidor como calculadora, con una nota sin `FROM`:
 
 ```sql
 SELECT 78 * 31 AS expected_rows;
@@ -522,6 +560,180 @@ Cada paso de esta lección se repite con cualquier tabla ajena:
 
 En otras tablas, las trampas son otras. En una exportación de un banco, la fecha puede estar escrita como texto en su propio orden. En un informe de un ministerio aparecen filas «Total de la región». En una tabla de estadística, en lugar de un número puede haber un signo de «no hay datos». La forma de buscarlas es la misma: primero texto, después revisión con resúmenes, después conversión y después comprobación.
 
+
+## Encuentra el error
+
+El servidor lo ha ejecutado todo sin un solo error. Buscamos por qué la respuesta no es la buena.
+
+**5.** Queríamos la población de Allande en 2026. La respuesta es `1.476`.
+
+```sql
+SELECT CAST('1.476' AS numeric) AS people;
+```
+
+:::{dropdown} Respuesta
+El punto de `1.476` es el separador de miles, pero el servidor lee el punto como parte decimal: una unidad y 476 milésimas. Primero quitamos el punto y después lo convertimos en número: `CAST(replace('1.476', '.', '') AS integer)`, 1476.
+:::
+
+**6.** Queríamos la población de toda Asturias en 2026 a partir de la tabla en bruto. La respuesta es 2 042 824, el doble del total del INE.
+
+```sql
+SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
+FROM population_raw
+WHERE periodo = '2026' AND sexo = 'Total';
+```
+
+:::{dropdown} Respuesta
+En la suma ha entrado la fila de total de la provincia, `33 Asturias`: se han sumado los municipios y, además, su propio total. La quitamos:
+
+```sql
+SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
+FROM population_raw
+WHERE periodo = '2026' AND sexo = 'Total' AND municipio <> '33 Asturias';
+```
+
+1 021 412, exactamente el total del INE.
+:::
+
+**7.** Un compañero ha cargado el archivo así. `COPY` ha dicho 7348 filas, y se ha alegrado de no haber perdido ninguna.
+
+```sql
+COPY population_raw
+FROM '/Users/<name>/projects/spatial-sql-lessons/data/ine_population_asturias.csv'
+WITH (FORMAT csv, DELIMITER ';');
+```
+
+:::{dropdown} Respuesta
+Falta `HEADER true`, y la línea de cabecera `Municipios;Sexo;Periodo;Total` ha entrado en la tabla como una fila más de datos. Por eso 7348, y no 7347. Todas las columnas son de texto, así que el servidor no ha protestado. La tabla se vacía y se carga de nuevo con `HEADER true`.
+:::
+
+**8.** Pregunta: «¿hay población del año 1997 en la tabla?». La respuesta es 78 filas, y hemos decidido que la hay para todos los municipios.
+
+```sql
+SELECT count(*) FROM population WHERE year = 1997;
+```
+
+:::{dropdown} Respuesta
+Hay 78 filas, pero en 1997 el número de habitantes está vacío en todos los municipios: el INE no publica datos de ese año. `count(*)` cuenta filas, y `count(population)`, filas con número:
+
+```sql
+SELECT count(*) AS n_rows, count(population) AS with_number
+FROM population
+WHERE year = 1997;
+```
+
+78 filas y 0 con número.
+:::
+
+## Práctica
+
+Hacemos las preguntas a la tabla limpia `population`.
+
+**9.** ¿Qué tres municipios eran los más grandes en 2026 y cuántos habitantes tenían?
+
+:::{dropdown} Respuesta
+```sql
+SELECT municipality, population
+FROM population
+WHERE year = 2026
+ORDER BY population DESC
+LIMIT 3;
+```
+
+Gijón, 272 039; Oviedo, 225 774; Avilés, 76 111.
+:::
+
+**10.** ¿Qué municipio era el más pequeño en 2026?
+
+:::{dropdown} Respuesta
+```sql
+SELECT municipality, population
+FROM population
+WHERE year = 2026
+ORDER BY population
+LIMIT 1;
+```
+
+Pesoz, con 133 habitantes.
+:::
+
+**11.** ¿Cuántos municipios tenían menos de 1000 habitantes en 2026?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) FROM population WHERE year = 2026 AND population < 1000;
+```
+
+18 municipios.
+:::
+
+**12.** ¿Cuántos habitantes tenía Lena en 2016 y en 2026?
+
+:::{dropdown} Respuesta
+```sql
+SELECT year, population
+FROM population
+WHERE municipality = 'Lena' AND year IN (2016, 2026)
+ORDER BY year;
+```
+
+2016, 11 430; 2026, 10 560.
+:::
+
+**13.** ¿Cuántos habitantes tenía toda Asturias en 1996 y en 2026? Calculamos la suma de los municipios.
+
+:::{dropdown} Respuesta
+```sql
+SELECT year, sum(population) AS people
+FROM population
+WHERE year IN (1996, 2026)
+GROUP BY year
+ORDER BY year;
+```
+
+1996, 1 087 885; 2026, 1 021 412.
+:::
+
+**14.** ¿De qué años hay datos en la tabla y cuántos años son?
+
+:::{dropdown} Respuesta
+```sql
+SELECT min(year), max(year), count(DISTINCT year) FROM population;
+```
+
+De 1996 a 2026, 31 años (1997 está en la tabla, pero sin números).
+:::
+
+**15.** ¿Cuántas filas tiene la tabla limpia y cuántas tienen número de habitantes?
+
+:::{dropdown} Respuesta
+```sql
+SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
+```
+
+2418 filas, 2340 con número: las 78 filas de 1997 están vacías.
+:::
+
+**16.** ¿Qué devuelve `substr('33031 Lena', 7)` y por qué no 6?
+
+:::{dropdown} Respuesta
+`Lena`. `substr(texto, 7)` toma el texto a partir del séptimo carácter: el código ocupa cinco caracteres, el sexto es un espacio y el nombre empieza en el séptimo.
+:::
+
+## Explícalo con tus palabras
+
+**17.** ¿Por qué la tabla en bruto de un archivo ajeno solo tiene columnas de texto?
+
+:::{dropdown} Respuesta
+Mientras no hemos examinado el archivo, no sabemos qué hay en él de verdad. El texto acepta cualquier valor: el punto de los miles, una celda vacía, una fila de total. Si declaramos un número desde el principio, la carga se detendrá en el primer valor raro. Los tipos se eligen después, cuando conocemos los datos.
+:::
+
+**18.** ¿Cómo comprobamos la tabla limpia si no hay ficha de los datos?
+
+:::{dropdown} Respuesta
+Buscamos un número de control en la propia fuente. En la tabla del INE es la fila de total de la provincia: la suma de los municipios de la tabla limpia tiene que coincidir con ella, año por año. También comprobamos el número de filas: 78 municipios × 31 años = 2418.
+:::
+
 ## Lo que hemos entendido
 
 Una tabla publicada está hecha para personas, y antes de hacerle preguntas hay que convertirla en una tabla para una base de datos. Primero cargamos el archivo tal cual en una tabla en bruto con columnas de texto: así no se adivina ni se pierde nada. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` le pide al servidor que lea él el archivo. La ruta se escribe desde el punto de vista del servidor, y el permiso lo tiene el superusuario. Una tabla desconocida la revisamos con resúmenes y buscamos las trampas: filas de totales, desgloses de los mismos datos, cadenas vacías en lugar de `NULL`, números con un formato ajeno, dos valores en una celda. `NULLIF` convierte la cadena vacía en `NULL`. El tipo se cambia con `CAST(valor AS tipo)`, y en PostgreSQL también con `valor::tipo`. `CAST('1.476' AS numeric)` da `1.476` sin error, así que los puntos de miles se quitan primero con `replace`. El texto se corta con `split_part` (un trozo según un separador) y `substr` (una parte desde el carácter indicado). La tabla limpia con las reglas `NOT NULL` y `CHECK` la construimos con `INSERT INTO … SELECT` y la comprobamos con el total que da la propia fuente. El icono `A-Z` o `123` de la cabecera de una columna de DBeaver dice enseguida si tenemos delante un texto o un número.
@@ -562,21 +774,24 @@ El formato CSV parece sencillo y único, pero no tiene una norma estricta. En 20
 
 **La suma de un año no coincide con el total de la provincia.** O en la suma ha entrado la fila `33 Asturias`, o se ha perdido una parte de las filas. Comprobamos `count(DISTINCT ine_code)` de ese año: tiene que dar 78.
 
+
+**`could not open file … for reading: Permission denied`** (42501). El servidor no puede abrir el archivo: en Windows y Linux trabaja con una cuenta de servicio, y las carpetas del usuario le están cerradas. Dejamos el archivo en `C:\Users\Public` (Windows) o en `/tmp` (Linux), o lo cargamos con el asistente **Import Data**.
+
 ## Tres preguntas
 
-**1. ¿Por qué la tabla en bruto tiene solo columnas de texto?**
+**19. ¿Por qué la tabla en bruto tiene solo columnas de texto?**
 
 :::{dropdown} Respuesta
 Para cargar el archivo tal cual, sin adivinar nada. El texto acepta cualquier valor y no cambia nada. Con un tipo entero, la carga se habría parado en el primer `1.476`, y con uno decimal lo habría convertido sin decir nada en uno coma cuatrocientos setenta y seis.
 :::
 
-**2. ¿Por qué es peligrosa la fila `33 Asturias` y cómo la hemos usado?**
+**20. ¿Por qué es peligrosa la fila `33 Asturias` y cómo la hemos usado?**
 
 :::{dropdown} Respuesta
 Es el total de toda la provincia, colocado entre los municipios. Si sumamos todas las filas, la población de Asturias se contará dos veces. No la hemos pasado a la tabla limpia, sino que la hemos usado como número de control: la suma de los 78 municipios de 2026 ha coincidido con ella.
 :::
 
-**3. ¿Por qué el nombre del municipio lo cortamos con `substr(municipio, 7)` y no con `split_part(municipio, ' ', 2)`?**
+**21. ¿Por qué el nombre del municipio lo cortamos con `substr(municipio, 7)` y no con `split_part(municipio, ' ', 2)`?**
 
 :::{dropdown} Respuesta
 En los nombres hay espacios, por ejemplo en `Belmonte de Miranda`. `split_part(…, ' ', 2)` devolvería solo `Belmonte`, mientras que `substr` desde el séptimo carácter lo toma todo hasta el final del texto.
@@ -584,10 +799,9 @@ En los nombres hay espacios, por ejemplo en `Belmonte de Miranda`. `split_part(�
 
 ## Ejercicio
 
-En la tabla en bruto, cada municipio y año tiene tres filas: `Hombres`, `Mujeres` y `Total`. Comprueba con Lena en 2026 que los hombres y las mujeres juntos dan `Total`. Escribe una nota que muestre los tres números ya como números enteros.
+**22.** En la tabla en bruto, cada municipio y año tiene tres filas: `Hombres`, `Mujeres` y `Total`. Comprueba con Lena en 2026 que los hombres y las mujeres juntos dan `Total`. Escribe una nota que muestre los tres números ya como números enteros.
 
 :::{dropdown} Respuesta
-
 La nota:
 
 ```sql

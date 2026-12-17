@@ -6,6 +6,35 @@ Until now the server has given us values as they lie in the table, or counted wh
 
 We work with the table `calls_112` from lesson 2.3.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** Which of the two words does the server apply first, `AND` or `OR`, and what follows from that?
+
+:::{dropdown} Answer
+`AND`: it binds more strongly, like multiplication in arithmetic. That is why a note with both `AND` and `OR` always gets brackets.
+:::
+
+**2.** Are the ends of the range included in `BETWEEN '2018-10-27' AND '2018-10-29'`?
+
+:::{dropdown} Answer
+Yes, both ends are included: it is the same as `>= '2018-10-27' AND <= '2018-10-29'`.
+:::
+
+**3.** Why does the note `WHERE locality = 'VILLANUEVA'` not answer a question about one village?
+
+:::{dropdown} Answer
+There are 14 `VILLANUEVA`, in 14 different municipalities. A place is given by the pair "municipality + locality".
+:::
+
+**4.** How are `count(*)` and `count(locality)` different?
+
+:::{dropdown} Answer
+`count(*)` counts all rows; `count(locality)`, only the rows where `locality` has a value, not `NULL`.
+:::
+
 ## A new sheet
 
 In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line.
@@ -161,6 +190,8 @@ ORDER BY locality;
 - **`length(locality)`** is how many characters the text has [4]. Spaces and brackets count too.
 - **`||`**, two vertical bars, **joins** texts [4]. `municipality || ' / ' || locality` means: the municipality, then the text `' / '`, then the locality. On a Mac keyboard the bar `|` is typed with `⌥` + `1` on the Spanish layout and `⇧` + `\` on the English one.
 
+**Prediction.** What will the column `place` show in the rows with no locality, that is, with `NULL`? Just `Lena / `, an empty cell or something else?
+
 For one row:
 
 | `locality` | `initcap` | `length` | `municipality \|\| ' / ' \|\| locality` |
@@ -258,6 +289,181 @@ We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename
 
 The screenshot still shows a DBeaver hint that appeared when the mouse rested over the `locality` column in one of the answers. Its first two lines are clear to us: the column `locality`, the type `text`, the table `pajares.public.calls_112`. The third, `Read-only: No unique key. Row modification is not available.`, says that the rows of this table cannot be edited directly in the DBeaver grid: the table has no **unique key**, a column by which each row can be told apart from all the others. Without one, DBeaver does not know which row to change. We will look at keys in lesson 4.2.
 
+
+## Spot the error
+
+The server ran every note without an error. Let us find why the answer is not the right one.
+
+**5.** We wanted to label the rows with three or more incidents as `'three or more'`. But no row has that label, not even the row with 19 incidents.
+
+```sql
+SELECT incidents,
+       CASE
+           WHEN incidents >= 1 THEN 'one or more'
+           WHEN incidents >= 3 THEN 'three or more'
+       END AS size
+FROM calls_112
+ORDER BY incidents DESC
+LIMIT 5;
+```
+
+:::{dropdown} Answer
+`CASE` checks the conditions from top to bottom and stops at the first true one. For the row with 19 incidents the first condition, `>= 1`, is already true, and the server never reaches the second. The narrowest condition goes first:
+
+```sql
+CASE
+    WHEN incidents >= 3 THEN 'three or more'
+    WHEN incidents >= 1 THEN 'one or more'
+END
+```
+:::
+
+**6.** We wanted the list of months in calendar order. The answer starts with `Apr`, `Aug`, `Dec`.
+
+```sql
+SELECT DISTINCT to_char(incident_date, 'Mon') AS month_name
+FROM calls_112
+ORDER BY month_name;
+```
+
+:::{dropdown} Answer
+`to_char(…, 'Mon')` is text, and `ORDER BY` sorts it alphabetically. We sort by the month number and keep the name for display:
+
+```sql
+SELECT DISTINCT extract(month FROM incident_date) AS month,
+       to_char(incident_date, 'Mon') AS month_name
+FROM calls_112
+ORDER BY month;
+```
+:::
+
+**7.** We wanted to find Pajares without minding capitals, in a way that works in any database. The answer is 0.
+
+```sql
+SELECT count(*) FROM calls_112 WHERE lower(locality) LIKE '%PAJARES%';
+```
+
+:::{dropdown} Answer
+On the left, `lower(locality)` is always in small letters, while the pattern is in capitals. `pajares` is never equal to `PAJARES`. The pattern goes in small letters: `'%pajares%'`, 13 rows.
+:::
+
+**8.** We wanted to count the rows for the months from November to March. The answer is 0.
+
+```sql
+SELECT count(*)
+FROM calls_112
+WHERE extract(month FROM incident_date) BETWEEN 11 AND 3;
+```
+
+:::{dropdown} Answer
+`BETWEEN 11 AND 3` means "not less than 11 and not more than 3", and there are no such numbers. A range across the end of the year cannot be written with numbers; we need a list:
+
+```sql
+WHERE extract(month FROM incident_date) IN (11, 12, 1, 2, 3)
+```
+:::
+
+## Practice
+
+**9.** How many rows of Lena fall in the months from November to March?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*)
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);
+```
+
+299 rows.
+:::
+
+**10.** How many rows does the whole table have for the year 2019? We take the year from the date.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) FROM calls_112 WHERE extract(year FROM incident_date) = 2019;
+```
+
+3054 rows.
+:::
+
+**11.** How many characters does the longest locality name in the table have? (A hint: `max()` also works with a calculated value.)
+
+:::{dropdown} Answer
+```sql
+SELECT max(length(locality)) FROM calls_112;
+```
+
+43 characters: `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`.
+:::
+
+**12.** What does `initcap('BARCENA (LA)')` return?
+
+:::{dropdown} Answer
+`Barcena (La)`.
+:::
+
+**13.** What does `coalesce(NULL, NULL, 'x')` return?
+
+:::{dropdown} Answer
+`x`: `coalesce` returns the first value from the left that is not `NULL`.
+:::
+
+**14.** We label each row by its number of incidents: 1, `'single'`; 2 or 3, `'few'`; 4 or more, `'many'`. How many rows will get the label `'many'`? We count them with a separate note with `WHERE`.
+
+:::{dropdown} Answer
+```sql
+SELECT incidents,
+       CASE
+           WHEN incidents = 1 THEN 'single'
+           WHEN incidents <= 3 THEN 'few'
+           ELSE 'many'
+       END AS size
+FROM calls_112;
+
+SELECT count(*) FROM calls_112 WHERE incidents >= 4;
+```
+
+111 rows get the label `'many'`. To check: `'single'`, 30,768 rows; `'few'`, 1968; together with `'many'`, all 32,847.
+:::
+
+**15.** How do we use `to_char` to show the date `2018-10-28` as `28.10.2018`?
+
+:::{dropdown} Answer
+```sql
+SELECT to_char(DATE '2018-10-28', 'DD.MM.YYYY');
+```
+
+`DATE '2018-10-28'` is how we write a date directly in a note, without a table.
+:::
+
+**16.** How many rows and how many different incident types does `WHERE lower(incident_type) LIKE '%tendido%'` find?
+
+:::{dropdown} Answer
+```sql
+SELECT count(*), count(DISTINCT incident_type)
+FROM calls_112
+WHERE lower(incident_type) LIKE '%tendido%';
+```
+
+4888 rows and 2 types: both power line types. These are the same rows the two types give when we list them with `IN`.
+:::
+
+## Explain it in your own words
+
+**17.** When do we use `extract` and when `to_char`? We explain it with the example of the month.
+
+:::{dropdown} Answer
+`extract` gives a number: we compare it, add it up and sort by it correctly, 2 before 10. `to_char` gives text for reading: `Feb`, `02`. Sorting by it is dangerous: `Apr` will come before `Jan`.
+:::
+
+**18.** Why did `Lena / ` disappear completely in the rows without a locality, and why does `coalesce` not change the table?
+
+:::{dropdown} Answer
+Gluing text to an unknown value gives something unknown: `'Lena / ' || NULL` gives `NULL`. `coalesce` puts the label only into the answer of the note; the table still holds `NULL`, and that is right: the table keeps the truth, and the report shows it clearly.
+:::
+
 ## What we understood
 
 The server can calculate right in the note, for each row, and return the result as new columns that the table does not have. `extract` takes the year or month out of a date as a number we can count with. `to_char` writes a date as text by a pattern (`YYYY`, `MM`, `Mon`); it is the partner of `to_date`. `CASE WHEN … THEN … ELSE … END` labels rows by our rule; the conditions are checked from top to bottom, and without `ELSE` the rows that fit no condition get `NULL`. `initcap`, `length`, `lower` and `upper` work with text, and `||` joins texts. If `NULL` takes part in a calculation, the whole result becomes unknown. `coalesce` puts our label in place of `NULL` without touching the table. `lower(…) LIKE` searches without regard to case in any database.
@@ -296,19 +502,19 @@ PostgreSQL has two ways of joining texts, and they behave differently with `NULL
 
 ## Three questions
 
-**1. What is the difference between `extract(month FROM incident_date)` and `to_char(incident_date, 'MM')`?**
+**19. What is the difference between `extract(month FROM incident_date)` and `to_char(incident_date, 'MM')`?**
 
 :::{dropdown} Answer
 `extract` returns a number (2 for February), which we can count with and sort correctly. `to_char` returns text by a pattern (`02` for February, with a leading zero); it is handy for display, but it is compared letter by letter.
 :::
 
-**2. Why did `municipality || ' / ' || locality` give `NULL` in the rows without a locality, although `municipality` is known?**
+**20. Why did `municipality || ' / ' || locality` give `NULL` in the rows without a locality, although `municipality` is known?**
 
 :::{dropdown} Answer
 If even one part of a calculation is unknown, the whole result is unknown. Having joined a known text to an unknown one, the server cannot know what came out, and answers `NULL`.
 :::
 
-**3. What will the `season` column show if we remove the line `ELSE 'Apr-Oct'` from our `CASE`?**
+**21. What will the `season` column show if we remove the line `ELSE 'Apr-Oct'` from our `CASE`?**
 
 :::{dropdown} Answer
 For the 11 rows with months from November to March, still `Nov-Mar`. For the two rows from October and June, no condition fits, and without `ELSE` the server puts `NULL`.
@@ -316,10 +522,9 @@ For the 11 rows with months from November to March, still `Nov-Mar`. For the two
 
 ## Exercise
 
-We label the Pajares rows not by months but by incident type. We ask the server to add a column `group_name`: `'line'` for `Caída de tendido eléctrico o poste` and `Árbol o rama sobre tendido eléctrico`, `'no power'` for `Falta de suministro eléctrico`, and `'other'` for all the rest. How many Pajares rows get each label?
+**22.** We label the Pajares rows not by months but by incident type. We ask the server to add a column `group_name`: `'line'` for `Caída de tendido eléctrico o poste` and `Árbol o rama sobre tendido eléctrico`, `'no power'` for `Falta de suministro eléctrico`, and `'other'` for all the rest. How many Pajares rows get each label?
 
 :::{dropdown} Answer
-
 The note:
 
 ```sql

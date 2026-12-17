@@ -6,6 +6,29 @@ Until now we have been preparing the place: the server, the client and our own d
 
 The idea of the lesson: loading a file is not enough; we have to prove that it loaded in full. Our data sheet records two check numbers: **32,847 rows** and **35,461 incidents** (the sum of the `Número de incidencias` column). Once the file is in the database, we ask the database itself how many rows it has and what the sum comes to. If both numbers match, the load lost nothing. If they do not, we find out at once, not a month later when the conclusions have already been drawn. It is like a traverse misclosure in surveying: until it closes, the survey is not handed in.
 
+
+## Warm-up
+
+We answer ourselves, without hints; the answers are at the end of the lesson.
+
+**1.** What answer should the note `SHOW server_encoding;` give in the database `pajares`, and why does it matter for the 112 data?
+
+:::{dropdown} Answer
+`UTF8`. The 112 data has many Spanish letters (`ó`, `ñ`, `á`), and only in the UTF8 encoding is each of them a single letter that the server's functions count and compare correctly.
+:::
+
+**2.** After `CREATE DATABASE`, DBeaver showed **Statistics**, not **Results**. Why?
+
+:::{dropdown} Answer
+`CREATE` asks nothing; it does something. There is no answer table, so DBeaver shows a report of the run: how many rows changed and how long it took.
+:::
+
+**3.** How does the server find the row it needs: by its number or by its values?
+
+:::{dropdown} Answer
+By the values in its columns. A database table has no row numbers, and the order of the rows means nothing.
+:::
+
 ## The file
 
 The file is in the book's repository on GitHub:
@@ -135,6 +158,8 @@ Why do we check two numbers and not one? The number of rows checks that all the 
 
 ## We look at the data
 
+**Prediction.** We know the table has 32,847 rows. How many of them will DBeaver show on the **Data** tab when we open it?
+
 We switch to the **`calls_112_raw`** tab and, in it, to the **Data** tab:
 
 ![Fig. 11. The table data: DBeaver showed the first 200 rows (1, 2); an empty localidad cell (3).](../../images/ch02/02-01-11-data-tab.png)
@@ -144,6 +169,113 @@ These are the rows of the table themselves. At the bottom it says `200 row(s) fe
 ## We save the sheet
 
 We save the check sheet (`⌘S`) and rename it, as in lesson 1.5: right-click the sheet tab → **Rename File**. The new name is `02_01_import_check.sql`: the study script of lesson 2.1, the check of the load. From now on we call it by this name.
+
+
+## Spot the error
+
+In all three stories the server reported no error. But the conclusion "the load arrived complete" was drawn too early. Let us find why.
+
+**4.** A colleague loaded the file leaving the delimiter `,` and checked the load like this. The answer was 32,847, as in the data sheet, and he decided everything was fine.
+
+```sql
+SELECT count(*) AS n_rows FROM calls_112_raw;
+```
+
+:::{dropdown} Answer
+With the delimiter `,` each line of the file went whole into one column. There are as many rows as lines in the file, so `count(*)` matched the data sheet. Only the second check, the sum of incidents, would have shown the error: there is nothing to add up. We always check two numbers.
+:::
+
+**5.** We wanted to check the sum of incidents and wrote the note below. It returned 32,847 and 32,847.
+
+```sql
+SELECT count(*) AS n_rows, count(numero_incidencias) AS n_incidents FROM calls_112_raw;
+```
+
+:::{dropdown} Answer
+`count(numero_incidencias)` does not add up; it counts the rows that have a value in that column. Every row has one, so again 32,847. The sum comes from `sum(numero_incidencias)`: 35,461.
+:::
+
+**6.** We loaded the file into `calls_112_raw` and, a week later, having forgotten, again into the same table. The check returned 65,694 rows and 70,922 incidents.
+
+:::{dropdown} Answer
+The file was loaded twice: 65,694 = 2 × 32,847 and 70,922 = 2 × 35,461. The import wizard adds rows to the ones already in the table. The comparison with the data sheet shows straight away that there are twice as many rows. The table is emptied and loaded once.
+:::
+
+## Practice
+
+**7.** How many columns does `calls_112_raw` have, and of which types?
+
+:::{dropdown} Answer
+Five: four text columns `varchar(50)` (`fecha`, `concejo`, `localidad`, `tipo_incidencia`) and a whole number, `numero_incidencias` (`integer`).
+:::
+
+**8.** What does the type `int4` on the **Properties** tab mean?
+
+:::{dropdown} Answer
+A whole number that takes 4 bytes. It is another name for the same type `integer`.
+:::
+
+**9.** How many rows does the coordinate system table `spatial_ref_sys` have? We write the note.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows FROM spatial_ref_sys;
+```
+
+8500 rows: one for each coordinate system.
+:::
+
+**10.** What does the number returned by this note mean, and what does it tell us?
+
+```sql
+SELECT sum(numero_incidencias) - count(*) AS extra FROM calls_112_raw;
+```
+
+:::{dropdown} Answer
+2614. If every row had exactly one incident, the sum would equal the number of rows and the answer would be 0. So some rows record more than one incident: 2614 more than there are rows in total.
+:::
+
+**11.** The column `localidad` has the type `varchar(50)`. What would happen during the load if the file had a name 60 characters long?
+
+:::{dropdown} Answer
+The load would stop with the error `value too long for type character varying(50)`: the value is longer than the type allows. That is why in the clean table we will use the type `text`, with no length limit.
+:::
+
+**12.** Why does the bottom of the **Data** tab say `200 row(s) fetched` when the table has 32,847 rows?
+
+:::{dropdown} Answer
+DBeaver fetches rows from the server in batches of 200, so as not to pull the whole table onto the screen at once. The other rows are in the database: we counted them.
+:::
+
+**13.** Which three things about the file do we tell DBeaver, and in which order?
+
+:::{dropdown} Answer
+The delimiter (semicolon), the encoding (UTF-8) and that the first line holds the column names. DBeaver guessed the encoding and the header itself; we changed the delimiter.
+:::
+
+**14.** We write a note that answers two questions in one row: how many rows `calls_112_raw` has and how many different incident types (`tipo_incidencia`) there are. A hint: if inside `count`, before the column, we put the word `DISTINCT`, the server counts only the different values.
+
+:::{dropdown} Answer
+```sql
+SELECT count(*) AS n_rows, count(DISTINCT tipo_incidencia) AS n_types FROM calls_112_raw;
+```
+
+32,847 rows and 5 incident types.
+:::
+
+## Explain it in your own words
+
+**15.** We explain to a colleague why a load without errors does not yet mean the file arrived complete. We use the comparison with a traverse misclosure.
+
+:::{dropdown} Answer
+A load without errors only says that DBeaver wrote something into the table. Like a traverse: it is run, but until the misclosure is within tolerance we cannot call it correct. The misclosure of a load is the difference from the data sheet in two numbers, rows and sum. When both match, the load is complete.
+:::
+
+**16.** What does the word `raw` in the table name mean, and why is the raw table not corrected?
+
+:::{dropdown} Answer
+`raw` means the data exactly as it arrived in the file. The raw table is not touched; it stays as the original. The clean table is built from it separately, and if the cleaning goes wrong we can always start again from the original.
+:::
 
 ## What we understood
 
@@ -177,19 +309,19 @@ Why does a Spanish file use a semicolon as its delimiter and not a comma, as the
 
 ## Three questions
 
-**1. Why do we take two numbers for the check, the number of rows and the sum, and not only the number of rows?**
+**17. Why do we take two numbers for the check, the number of rows and the sum, and not only the number of rows?**
 
 :::{dropdown} Answer
 The number of rows checks that all the rows arrived. The sum checks that the values inside the rows went into the right columns and were read correctly. With the wrong delimiter there would be just as many rows, but there would be nothing to sum.
 :::
 
-**2. Why does the table name contain the word `raw`?**
+**18. Why does the table name contain the word `raw`?**
 
 :::{dropdown} Answer
 It says that the table holds raw data, exactly as in the file, not yet checked or tidied up. We will build the clean table separately, and the raw one will stay as the original.
 :::
 
-**3. DBeaver shows `32,847` in the cell and `32847` in the Value panel. Which number is stored in the database?**
+**19. DBeaver shows `32,847` in the cell and `32847` in the Value panel. Which number is stored in the database?**
 
 :::{dropdown} Answer
 `32847`. The comma is only how the grid displays the number, to make large numbers easier to read.
@@ -197,10 +329,9 @@ It says that the table holds raw data, exactly as in the file, not yet checked o
 
 ## Exercise
 
-We count how many different municipalities there are in the table (`concejo` is what municipalities are called in Asturias). For this we put the word `DISTINCT` inside `count`, so that each different value is counted once: `count(DISTINCT concejo)`. Before running it, we look in the data sheet: how many municipalities does it record?
+**20.** We count how many different municipalities there are in the table (`concejo` is what municipalities are called in Asturias). For this we put the word `DISTINCT` inside `count`, so that each different value is counted once: `count(DISTINCT concejo)`. Before running it, we look in the data sheet: how many municipalities does it record?
 
 :::{dropdown} Answer
-
 ```sql
 SELECT count(DISTINCT concejo) AS n_concejos FROM calls_112_raw;
 ```

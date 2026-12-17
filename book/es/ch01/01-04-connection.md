@@ -244,7 +244,7 @@ En el Mac donde se han hecho las capturas del libro, la línea de `version()` di
 
 ## Errores posibles
 
-**Test Connection responde que la conexión ha sido rechazada (refused).** DBeaver ha llamado a la puerta 5432 y detrás no había nadie: el servidor no está en marcha. En Mac abrimos Postgres\.app y comprobamos que el servidor está en **Running**; si no, pulsamos **Start**. En Windows y Linux, el servidor funciona como un servicio, y lo más sencillo es reiniciar el ordenador. Después, otra vez **Test Connection**.
+**Test Connection responde que la conexión ha sido rechazada (refused).** DBeaver ha llamado a la puerta 5432 y detrás no había nadie: el servidor no está en marcha. En Mac abrimos Postgres\.app y comprobamos que el servidor está en **Running**; si no, pulsamos **Start**. En Windows abrimos la aplicación **Services**, buscamos el servicio `postgresql-x64-18` y pulsamos **Start**. En Linux arrancamos el servidor en Terminal con la orden `sudo systemctl start postgresql`. Si el servidor está en marcha lo muestra, en Windows y Linux, la orden `pg_isready`: si espera preguntas, responde `accepting connections`. Después, otra vez **Test Connection**.
 
 **En la ventana de Postgres\.app hemos pulsado Don't Allow.** Entonces DBeaver no podrá entrar sin contraseña. Como dice la propia ventana, el permiso se puede cambiar después en la configuración de Postgres\.app.
 

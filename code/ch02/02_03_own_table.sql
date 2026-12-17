@@ -1,6 +1,8 @@
 -- Lesson 2.3. Our own table
 -- Database: pajares, table calls_112_raw from lesson 2.1.
--- Run CREATE TABLE and INSERT ... SELECT once: a second INSERT adds every row again.
+-- The script can be run again: it drops the clean table and builds it anew from calls_112_raw.
+-- The raw table is never changed.
+DROP TABLE IF EXISTS calls_112;
 
 -- Dates stored as text are compared letter by letter.
 SELECT min(fecha) AS first_day, max(fecha) AS last_day FROM calls_112_raw;
