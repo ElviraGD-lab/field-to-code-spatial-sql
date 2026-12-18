@@ -4,36 +4,13 @@ title: "Lección 3.2. Calculamos en la consulta"
 
 Hasta ahora, el servidor nos devolvía los valores tal como están en la tabla, o contaba filas enteras. Hoy vamos a calcular directamente en la nota, fila a fila: sacar de una fecha el año y el mes, rotular las filas con una regla propia mediante `CASE`, trabajar con texto y poner una marca comprensible en lugar de `NULL`. Saldrán columnas nuevas que no existen en la tabla: el servidor las calcula solo para nuestra respuesta.
 
-Trabajamos con la tabla `calls_112` de la lección 2.3.
+## Lo que ya sabemos
 
+**Lo que ya tenemos.** Trabajamos con la tabla limpia `calls_112`: `incident_date` es una fecha de verdad; `municipality`, `locality` e `incident_type` son texto, e `incidents` es un número entero; donde no figura la localidad hay `NULL`. Sabemos seleccionar filas con cualquier condición: `=`, `AND`, `OR` (con paréntesis cuando va junto con `AND`), `IN (…)`, `BETWEEN … AND …`, `LIKE` e `ILIKE` con el patrón `%`, `IS NULL` e `IS NOT NULL`. Así encontramos las 13 filas en las que la localidad es Pajares. Sabemos ordenar filas, contarlas y sumar.
 
-## Calentamiento
+**Lo que aún no podemos hacer.** El servidor devuelve los valores tal como están en la tabla. Y a menudo necesitamos otra cosa: el año o el mes de una fecha, nuestro propio rótulo para una fila («invierno» o «verano»), un texto bien escrito o una marca en lugar de un valor vacío.
 
-Respondemos nosotros, sin pista; las respuestas están al final de la lección.
-
-**1.** ¿Cuál de las dos palabras ejecuta primero el servidor, `AND` u `OR`, y qué se deduce de ello?
-
-:::{dropdown} Respuesta
-`AND`: une con más fuerza, como la multiplicación en aritmética. Por eso, en una nota con `AND` y `OR`, siempre ponemos paréntesis.
-:::
-
-**2.** ¿Entran los extremos del intervalo en `BETWEEN '2018-10-27' AND '2018-10-29'`?
-
-:::{dropdown} Respuesta
-Sí, entran los dos: es lo mismo que `>= '2018-10-27' AND <= '2018-10-29'`.
-:::
-
-**3.** ¿Por qué la nota `WHERE locality = 'VILLANUEVA'` no responde a una pregunta sobre un solo pueblo?
-
-:::{dropdown} Respuesta
-Hay 14 `VILLANUEVA`, en 14 municipios distintos. El lugar lo da la pareja «municipio + localidad».
-:::
-
-**4.** ¿En qué se diferencian `count(*)` y `count(locality)`?
-
-:::{dropdown} Respuesta
-`count(*)` cuenta todas las filas; `count(locality)`, solo las filas en las que `locality` tiene valor, no `NULL`.
-:::
+**Lo que haremos hoy.** Aprenderemos a calcular directamente en la nota, fila a fila.
 
 ## Una hoja nueva
 
@@ -57,11 +34,11 @@ ORDER BY incident_date;
 Vamos palabra por palabra:
 
 - **`extract(year FROM incident_date)`**: «saca el año de la fecha». Entre paréntesis va primero **qué** sacar (`year`, el año; `month`, el mes, de 1 a 12), después la palabra `FROM` y **de dónde** [1].
-- Este `FROM` no tiene nada que ver con el `FROM calls_112` de más abajo. Igual que el `AND` de dentro de `BETWEEN` no es el «y» lógico. En SQL las palabras se repiten, y su sentido lo da el sitio que ocupan en la nota.
+- Este `FROM` no tiene nada que ver con el `FROM calls_112` de más abajo. Igual que el `AND` de dentro de `BETWEEN` no es el «y» lógico: en `BETWEEN 1 AND 5` solo une los dos extremos del intervalo. En SQL las palabras se repiten, y su sentido lo da el sitio que ocupan en la nota.
 - **`AS year`, `AS month`**: los nombres de las columnas nuevas de la respuesta.
 - **`WHERE locality = 'PAJARES'`**: en los datos el nombre está escrito exactamente así, en mayúsculas, de modo que ya no hace falta `LIKE`; basta con `=`.
 
-Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula** dos valores nuevos. Tomemos la primera fila: la fecha `2016-02-15`. De ella, `extract(year …)` dará 2016, y `extract(month …)`, 2. En la tabla no hay columnas así ni las habrá: el servidor las ha calculado solo para esta respuesta, como `n_rows` en la lección 3.1.
+Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula** dos valores nuevos. Tomemos la primera fila: la fecha `2016-02-15`. De ella, `extract(year …)` dará 2016, y `extract(month …)`, 2. En la tabla no hay columnas así ni las habrá: el servidor las ha calculado solo para esta respuesta, igual que el nombre `n_rows` que damos a un recuento con `AS` existe solo en la respuesta.
 
 | `incident_date` | `year` | `month` |
 |---|---|---|
@@ -74,7 +51,7 @@ Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula
 
 **13 filas**, todas las de Pajares. `year` y `month` llevan el icono `123`: `extract` devuelve un **número** [1], y por eso DBeaver ha alineado los valores a la derecha.
 
-El año aparece como `2,016`. Es la coma inglesa de los miles que ya conocemos de la lección 3.1: DBeaver la pone en cualquier número mayor que 999. En `23,314` no molestaba, pero un año con coma se lee de forma muy rara. Dentro de un paso veremos cómo evitarlo.
+El año aparece como `2,016`. Es la coma inglesa de los miles: DBeaver muestra los números según las normas inglesas, en las que la coma separa los miles, y la pone en cualquier número mayor que 999. En un recuento de filas, por ejemplo `23,314`, no molesta, pero un año con coma se lee de forma muy rara. Dentro de un paso veremos cómo evitarlo.
 
 Miremos ahora la columna `month`. La última fila, la decimotercera, no cabe en la pantalla, así que la damos aquí: 2026-03-03, marzo. Repartimos los meses:
 
@@ -122,7 +99,7 @@ De aquí sale una regla sencilla:
 | contar, comparar, sumar | `extract` | un número |
 | leer, mostrar en un informe | `to_char` | un texto |
 
-El texto tiene un precio. Los meses como texto se comparan como palabras, letra por letra: por orden alfabético, `Apr` va antes que `Jan`, y `Dec`, antes que `Feb`. Es el mismo problema que con las fechas guardadas como texto. Por eso ordenamos y contamos por el número o por la fecha, y el texto lo dejamos para la vista.
+El texto tiene un precio. Los meses como texto se comparan como palabras, letra por letra: por orden alfabético, `Apr` va antes que `Jan`, y `Dec`, antes que `Feb`. Es el mismo problema que con una fecha guardada como texto: para el servidor, `01/01/2014` va antes que `15/06/2012`, porque compara los primeros caracteres. Por eso ordenamos y contamos por el número o por la fecha, y el texto lo dejamos para la vista.
 
 ## Un rótulo propio: `CASE`
 
@@ -144,7 +121,7 @@ ORDER BY incident_date;
 `CASE` es una pequeña tabla de reglas dentro de la nota. Quien haya usado la función SI de Excel la reconocerá, solo que escrita con palabras:
 
 - **`CASE`** abre la elección.
-- **`WHEN condición THEN valor`**: «cuando la condición se cumpla, escribe este valor». La condición aquí es conocida: el mes `IN` una lista.
+- **`WHEN condición THEN valor`**: «cuando la condición se cumpla, escribe este valor». La condición aquí es conocida: el mes `IN` una lista, es decir, el mes es igual a uno de los números entre paréntesis.
 - **`ELSE valor`**: «en todos los demás casos, escribe esto».
 - **`END`** cierra la elección, y `AS season` le da nombre a la columna nueva.
 
@@ -208,7 +185,7 @@ Para una fila:
 
 **`||`** ha pegado los textos: `Lena / CAMPOMANES`. Pero en las filas 13 a 15, donde la localidad no está anotada, en `place` pone **`[NULL]`**: ha desaparecido todo el texto, aunque `Lena` sí está en esas filas.
 
-La lógica es la misma que en la comparación `NULL = NULL`. Le pedimos «pega a `Lena / ` un texto desconocido». Si pegamos algo desconocido, el resultado también es desconocido. El servidor no adivina ni se salta el hueco: responde honestamente `NULL`. Así se comportan casi todos los cálculos: **si al menos una parte es desconocida, todo el resultado es desconocido.**
+La lógica es la misma que en la comparación `NULL = NULL`: si los dos valores son desconocidos, el servidor no puede decir si son iguales, y responde «desconocido». Le pedimos «pega a `Lena / ` un texto desconocido». Si pegamos algo desconocido, el resultado también es desconocido. El servidor no adivina ni se salta el hueco: responde honestamente `NULL`. Así se comportan casi todos los cálculos: **si al menos una parte es desconocida, todo el resultado es desconocido.**
 
 Las filas con `NULL` han quedado al final. Hemos ordenado las filas por `locality`, y por defecto, al ordenar de forma ascendente, el valor desconocido va después de todos los conocidos [5].
 
@@ -287,186 +264,7 @@ Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pesta�
 
 ![Fig. 7. La hoja guardada con el nombre 03_02_expressions (1); el aviso de DBeaver sobre una columna de la tabla (2).](../../images/ch03/03-02-07-saved.png)
 
-En la captura se ha quedado el aviso de DBeaver que apareció al dejar el ratón sobre la columna `locality` en una de las respuestas. Sus dos primeras líneas ya las entendemos: la columna `locality`, el tipo `text`, la tabla `pajares.public.calls_112`. La tercera, `Read-only: No unique key. Row modification is not available.`, dice que las filas de esta tabla no se pueden corregir directamente en la cuadrícula de DBeaver: la tabla no tiene una **clave única**, una columna que distinga cada fila de todas las demás. Sin ella, DBeaver no sabe qué fila exactamente tiene que cambiar. Las claves las veremos en la lección 4.2.
-
-
-## Encuentra el error
-
-El servidor ha ejecutado todas las notas sin error. Buscamos por qué la respuesta no es la buena.
-
-**5.** Queríamos rotular las filas con tres o más incidencias como `'three or more'`. Pero ninguna fila tiene ese rótulo, ni siquiera la de 19 incidencias.
-
-```sql
-SELECT incidents,
-       CASE
-           WHEN incidents >= 1 THEN 'one or more'
-           WHEN incidents >= 3 THEN 'three or more'
-       END AS size
-FROM calls_112
-ORDER BY incidents DESC
-LIMIT 5;
-```
-
-:::{dropdown} Respuesta
-`CASE` comprueba las condiciones de arriba abajo y se detiene en la primera que se cumple. Para la fila de 19 incidencias, la primera condición, `>= 1`, ya se cumple, y el servidor no llega a la segunda. La condición más estrecha va primero:
-
-```sql
-CASE
-    WHEN incidents >= 3 THEN 'three or more'
-    WHEN incidents >= 1 THEN 'one or more'
-END
-```
-:::
-
-**6.** Queríamos la lista de los meses en el orden del calendario. La respuesta empieza por `Apr`, `Aug`, `Dec`.
-
-```sql
-SELECT DISTINCT to_char(incident_date, 'Mon') AS month_name
-FROM calls_112
-ORDER BY month_name;
-```
-
-:::{dropdown} Respuesta
-`to_char(…, 'Mon')` es un texto, y `ORDER BY` lo ordena alfabéticamente. Ordenamos por el número del mes y dejamos el nombre para mostrarlo:
-
-```sql
-SELECT DISTINCT extract(month FROM incident_date) AS month,
-       to_char(incident_date, 'Mon') AS month_name
-FROM calls_112
-ORDER BY month;
-```
-:::
-
-**7.** Queríamos encontrar Pajares sin distinguir mayúsculas, de una forma que sirva en cualquier base de datos. La respuesta es 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE lower(locality) LIKE '%PAJARES%';
-```
-
-:::{dropdown} Respuesta
-A la izquierda, `lower(locality)` siempre está en minúsculas, y el patrón está en mayúsculas. `pajares` nunca es igual a `PAJARES`. El patrón va en minúsculas: `'%pajares%'`, 13 filas.
-:::
-
-**8.** Queríamos contar las filas de los meses de noviembre a marzo. La respuesta es 0.
-
-```sql
-SELECT count(*)
-FROM calls_112
-WHERE extract(month FROM incident_date) BETWEEN 11 AND 3;
-```
-
-:::{dropdown} Respuesta
-`BETWEEN 11 AND 3` significa «no menor que 11 y no mayor que 3», y no hay números así. Un intervalo que cruza el fin de año no se puede escribir con números: hace falta una lista:
-
-```sql
-WHERE extract(month FROM incident_date) IN (11, 12, 1, 2, 3)
-```
-:::
-
-## Práctica
-
-**9.** ¿Cuántas filas de Lena caen en los meses de noviembre a marzo?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*)
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);
-```
-
-299 filas.
-:::
-
-**10.** ¿Cuántas filas hay en toda la tabla del año 2019? El año lo sacamos de la fecha.
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) FROM calls_112 WHERE extract(year FROM incident_date) = 2019;
-```
-
-3054 filas.
-:::
-
-**11.** ¿Cuántos caracteres tiene el nombre de localidad más largo de la tabla? (Pista: `max()` también funciona con un valor calculado.)
-
-:::{dropdown} Respuesta
-```sql
-SELECT max(length(locality)) FROM calls_112;
-```
-
-43 caracteres: `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`.
-:::
-
-**12.** ¿Qué devuelve `initcap('BARCENA (LA)')`?
-
-:::{dropdown} Respuesta
-`Barcena (La)`.
-:::
-
-**13.** ¿Qué devuelve `coalesce(NULL, NULL, 'x')`?
-
-:::{dropdown} Respuesta
-`x`: `coalesce` devuelve el primer valor, empezando por la izquierda, que no es `NULL`.
-:::
-
-**14.** Rotulamos cada fila según su número de incidencias: 1, `'single'`; 2 o 3, `'few'`; 4 o más, `'many'`. ¿Cuántas filas llevarán el rótulo `'many'`? Lo contamos con una nota aparte con `WHERE`.
-
-:::{dropdown} Respuesta
-```sql
-SELECT incidents,
-       CASE
-           WHEN incidents = 1 THEN 'single'
-           WHEN incidents <= 3 THEN 'few'
-           ELSE 'many'
-       END AS size
-FROM calls_112;
-
-SELECT count(*) FROM calls_112 WHERE incidents >= 4;
-```
-
-111 filas llevarán el rótulo `'many'`. Para comprobarlo: `'single'`, 30 768 filas; `'few'`, 1968; junto con `'many'`, las 32 847.
-:::
-
-**15.** ¿Cómo mostramos con `to_char` la fecha `2018-10-28` en la forma `28.10.2018`?
-
-:::{dropdown} Respuesta
-```sql
-SELECT to_char(DATE '2018-10-28', 'DD.MM.YYYY');
-```
-
-`DATE '2018-10-28'` es la forma de escribir una fecha directamente en una nota, sin tabla.
-:::
-
-**16.** ¿Cuántas filas y cuántos tipos de incidencia distintos encuentra `WHERE lower(incident_type) LIKE '%tendido%'`?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*), count(DISTINCT incident_type)
-FROM calls_112
-WHERE lower(incident_type) LIKE '%tendido%';
-```
-
-4888 filas y 2 tipos: los dos tipos de líneas eléctricas. Son las mismas filas que dan esos dos tipos si los enumeramos con `IN`.
-:::
-
-## Explícalo con tus palabras
-
-**17.** ¿Cuándo usamos `extract` y cuándo `to_char`? Lo explicamos con el ejemplo del mes.
-
-:::{dropdown} Respuesta
-`extract` da un número: se compara, se suma y se ordena bien, el 2 va antes que el 10. `to_char` da un texto para leer: `Feb`, `02`. Ordenar por él es peligroso: `Apr` irá antes que `Jan`.
-:::
-
-**18.** ¿Por qué `Lena / ` ha desaparecido entero en las filas sin localidad, y por qué `coalesce` no cambia la tabla?
-
-:::{dropdown} Respuesta
-Pegar un texto a un valor desconocido da algo desconocido: `'Lena / ' || NULL` da `NULL`. `coalesce` pone el rótulo solo en la respuesta de la nota; en la tabla sigue habiendo `NULL`, y así debe ser: la tabla guarda la verdad, y el informe la muestra de forma clara.
-:::
-
-## Lo que hemos entendido
-
-El servidor sabe calcular directamente en la nota, fila a fila, y devolver el resultado en columnas nuevas que no existen en la tabla. `extract` saca de una fecha el año o el mes como número, con el que se puede calcular. `to_char` escribe una fecha como texto según un patrón (`YYYY`, `MM`, `Mon`); es la pareja de `to_date`. `CASE WHEN … THEN … ELSE … END` rotula las filas con nuestra regla; las condiciones se comprueban de arriba abajo, y sin `ELSE` las filas que no cumplen ninguna reciben `NULL`. `initcap`, `length`, `lower` y `upper` trabajan con texto, y `||` pega textos. Si en un cálculo interviene `NULL`, todo el resultado pasa a ser desconocido. `coalesce` pone nuestra marca en lugar de `NULL` sin tocar la tabla. `lower(…) LIKE` busca sin distinguir mayúsculas y minúsculas en cualquier base de datos.
+En la captura se ha quedado el aviso de DBeaver que apareció al dejar el ratón sobre la columna `locality` en una de las respuestas. Sus dos primeras líneas ya las entendemos: la columna `locality`, el tipo `text`, la tabla `pajares.public.calls_112`. La tercera, `Read-only: No unique key. Row modification is not available.`, dice que las filas de esta tabla no se pueden corregir directamente en la cuadrícula de DBeaver: la tabla no tiene una **clave única**, una columna que distinga cada fila de todas las demás. Sin ella, DBeaver no sabe qué fila exactamente tiene que cambiar. Las claves las veremos cuando hablemos de cómo se organiza una base de datos.
 
 ## Trucos de programador
 
@@ -500,48 +298,127 @@ PostgreSQL tiene dos formas de pegar textos, y con `NULL` se comportan de forma 
 
 **`place` está vacío en algunas filas.** En una de las partes que se pegan hay `NULL`. Envolvemos esa parte en `coalesce`.
 
+**El rótulo de los valores más grandes no aparece en ninguna fila.** En `CASE`, la condición amplia va antes que la estrecha, por ejemplo `WHEN incidents >= 1` antes que `WHEN incidents >= 3`. `CASE` comprueba las condiciones de arriba abajo y se detiene en la primera que se cumple, así que el servidor no llega a la condición estrecha. La condición más estrecha la ponemos primero.
+
+**`BETWEEN 11 AND 3` para los meses de noviembre a marzo devuelve 0.** Significa «no menor que 11 y no mayor que 3», y no hay números así. Un intervalo que cruza el fin de año no se puede escribir con números; hace falta una lista: `extract(month FROM incident_date) IN (11, 12, 1, 2, 3)`.
+
+## Lo que hemos entendido
+
+El servidor sabe calcular directamente en la nota, fila a fila, y devolver el resultado en columnas nuevas que no existen en la tabla. `extract` saca de una fecha el año o el mes como número, con el que se puede calcular. `to_char` escribe una fecha como texto según un patrón (`YYYY`, `MM`, `Mon`); es la pareja de `to_date`. `CASE WHEN … THEN … ELSE … END` rotula las filas con nuestra regla; las condiciones se comprueban de arriba abajo, y sin `ELSE` las filas que no cumplen ninguna reciben `NULL`. `initcap`, `length`, `lower` y `upper` trabajan con texto, y `||` pega textos. Si en un cálculo interviene `NULL`, todo el resultado pasa a ser desconocido. `coalesce` pone nuestra marca en lugar de `NULL` sin tocar la tabla. `lower(…) LIKE` busca sin distinguir mayúsculas y minúsculas en cualquier base de datos. Estos cálculos funcionan en una nota sobre cualquier tabla: solo cambian las columnas y las reglas de los rótulos.
+
 ## Tres preguntas
 
-**19. ¿En qué se diferencian `extract(month FROM incident_date)` y `to_char(incident_date, 'MM')`?**
+**1. ¿En qué se diferencian `extract(month FROM incident_date)` y `to_char(incident_date, 'MM')`?**
 
 :::{dropdown} Respuesta
+
 `extract` devuelve un número (para febrero, 2), con el que se puede calcular y ordenar correctamente. `to_char` devuelve un texto según un patrón (para febrero, `02`, con un cero delante); es cómodo para mostrar, pero se compara letra por letra.
 :::
 
-**20. ¿Por qué en las filas sin localidad `municipality || ' / ' || locality` ha dado `NULL`, si `municipality` es conocido?**
+**2. ¿Por qué en las filas sin localidad `municipality || ' / ' || locality` ha dado `NULL`, si `municipality` es conocido?**
 
 :::{dropdown} Respuesta
+
 Si al menos una parte del cálculo es desconocida, todo el resultado es desconocido. Al pegar un texto conocido con uno desconocido, el servidor no puede saber qué ha salido, y responde `NULL`.
 :::
 
-**21. ¿Qué habrá en la columna `season` si quitamos de nuestro `CASE` la línea `ELSE 'Apr-Oct'`?**
+**3. ¿Qué habrá en la columna `season` si quitamos de nuestro `CASE` la línea `ELSE 'Apr-Oct'`?**
 
 :::{dropdown} Respuesta
+
 En las 11 filas de los meses de noviembre a marzo seguirá poniendo `Nov-Mar`. En las dos filas de octubre y de junio no se cumplirá ninguna condición, y sin `ELSE` el servidor pondrá `NULL`.
 :::
 
-## Ejercicio
+## Calentamiento
 
-**22.** Rotulemos las filas de Pajares no por meses, sino por tipo de incidencia. Que el servidor añada la columna `group_name`: para `Caída de tendido eléctrico o poste` y `Árbol o rama sobre tendido eléctrico`, `'line'`; para `Falta de suministro eléctrico`, `'no power'`, y para todas las demás, `'other'`. ¿Cuántas filas de Pajares recibirá cada rótulo?
+Los cinco primeros ejercicios recorren los pasos de la lección en orden con otro lugar: Campumanes (en los datos, `CAMPOMANES`), en el municipio de Lena.
+
+**4. Mostramos para cada fila de Campumanes la fecha, el año y el mes como números. ¿Cuántas filas hay y cuál es la primera fecha si las ordenamos por fecha?**
 
 :::{dropdown} Respuesta
-La nota:
 
 ```sql
 SELECT incident_date,
-       incident_type,
-       CASE
-           WHEN incident_type IN ('Caída de tendido eléctrico o poste',
-                                  'Árbol o rama sobre tendido eléctrico') THEN 'line'
-           WHEN incident_type = 'Falta de suministro eléctrico' THEN 'no power'
-           ELSE 'other'
-       END AS group_name
+       extract(year FROM incident_date) AS year,
+       extract(month FROM incident_date) AS month
 FROM calls_112
-WHERE locality = 'PAJARES'
+WHERE locality = 'CAMPOMANES'
 ORDER BY incident_date;
 ```
 
-La respuesta son 13 filas: `line` en una fila (2025-11-05, `Caída de tendido eléctrico o poste`), `no power` en tres (2019-11-03, 2021-01-04, 2023-03-13) y `other` en las nueve restantes. Son las mismas filas que vimos en la lección 3.1; ahora los rótulos los pone el servidor, no nosotros.
+32 filas; la primera es del 2013-10-03: año 2013, mes 10.
+:::
+
+**5. Añadimos un rótulo de año y mes como texto, de la forma `2013-10`. ¿Cómo se escribe?**
+
+:::{dropdown} Respuesta
+
+`to_char(incident_date, 'YYYY-MM') AS year_month`. Para la primera fila sale `2013-10`. Es texto: va bien para rotular, pero para ordenar y contar es mejor usar la fecha o los números.
+:::
+
+**6. Rotulamos cada fila de Campumanes como `Nov-Mar` o `Apr-Oct`. ¿Cuántas filas reciben `Nov-Mar`?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT incident_date,
+       CASE
+           WHEN extract(month FROM incident_date) IN (11, 12, 1, 2, 3) THEN 'Nov-Mar'
+           ELSE 'Apr-Oct'
+       END AS season
+FROM calls_112
+WHERE locality = 'CAMPOMANES';
+```
+
+Los rótulos `Nov-Mar` se pueden contar con la misma condición en `WHERE`: `SELECT count(*) FROM calls_112 WHERE locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);`: 16 filas, justo la mitad.
+:::
+
+**7. Para Lena el 12 de noviembre de 2025 hacemos un rótulo del lugar, «municipio / localidad», y en lugar de la localidad vacía escribimos `(not recorded)`. ¿Cuántas filas reciben esta marca?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT municipality || ' / ' || coalesce(locality, '(not recorded)') AS place,
+       incident_type, incidents
+FROM calls_112
+WHERE municipality = 'Lena' AND incident_date = '2025-11-12';
+```
+
+7 filas, y dos de ellas, `Lena / (not recorded)`. Sin `coalesce`, en esas dos filas todo el rótulo sería `NULL`: si una parte es desconocida, todo el resultado es desconocido.
+:::
+
+**8. Buscamos las filas de Campumanes de una forma que funcione en cualquier base de datos SQL, sin `ILIKE`. ¿Cuántas hay?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT count(*) FROM calls_112 WHERE lower(locality) = 'campomanes';
+```
+
+32, las mismas que en el ejercicio 4. Primero pasamos el texto a minúsculas y luego lo comparamos con un patrón escrito también en minúsculas.
+
+Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
+:::
+
+**9. En una condición hay `AND` y `OR`. ¿Qué aplica primero el servidor y cómo se cambia?**
+
+:::{dropdown} Respuesta
+
+`AND` une con más fuerza y se aplica primero, como la multiplicación antes que la suma. Para que se aplique primero `OR`, lo ponemos entre paréntesis: `(municipality = 'Mieres' OR municipality = 'Aller') AND …`.
+:::
+
+**10. ¿En qué se diferencian `locality LIKE '%PAJARES%'` y `locality LIKE 'PAJARES_'`?**
+
+:::{dropdown} Respuesta
+
+`%` es cualquier carácter en cualquier cantidad, incluso ninguno: el primer patrón encontrará todos los nombres en los que aparece la palabra PAJARES. `_` es exactamente un carácter cualquiera: el segundo encontrará solo los nombres formados por la palabra PAJARES y un carácter más detrás.
+:::
+
+**11. ¿Entran los extremos en el intervalo `BETWEEN '2018-10-27' AND '2018-10-29'`?**
+
+:::{dropdown} Respuesta
+
+Entran los dos: el 27 y el 29 de octubre. `BETWEEN a AND b` significa «no menor que `a` y no mayor que `b`».
 :::
 
 ## Fuentes

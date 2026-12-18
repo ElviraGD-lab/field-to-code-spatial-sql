@@ -2,16 +2,22 @@
 title: "Lesson 1.4. The connection and the first note"
 ---
 
-In lesson 1.2 we installed the PostgreSQL server: it runs in the background and waits for questions at door 5432. In lesson 1.3 we took apart the window of DBeaver, our client. So far the two know nothing about each other. Today we introduce them: we create a connection to the server in DBeaver, look inside the server and send it our first notes in SQL.
-
 The idea of the lesson: a connection is an address. Once DBeaver knows where the server is, which door to knock on, which database to go to and in whose name, it can pass on our notes and bring back the answers. And the server always answers a question in the same form: a table.
+
+## What we already know
+
+**What we already have.** The PostgreSQL server is running on our computer: it waits in the background for questions at door 5432, the port. We also have the DBeaver client installed, and we know its window: the toolbar at the top, the **Connections** list and the **Files** project folders on the left, and the work area in the middle. The connection buttons are still pale: there is no connection.
+
+**What we cannot do yet.** The server and the client know nothing about each other, so there is nowhere to send a note.
+
+**What we do today.** We introduce them: we create a connection to the server in DBeaver, look inside the server and send it our first notes in SQL.
 
 ## What a connection is
 
-We recall lesson 1.1: the server is the archivist, and the client is the window through which we hand in our notes. For the window to work, DBeaver must know four things:
+The server is the archivist, and the client is the window through which we hand in our notes. For the window to work, DBeaver must know four things:
 
 - **Host**: which computer the server runs on. Our server is on this same computer, and such a computer is always called `localhost`, meaning "here".
-- **Port**: which door to knock on. For PostgreSQL it is `5432` (lesson 1.2).
+- **Port**: which door to knock on. For PostgreSQL it is usually `5432`.
 - **Database**: which database to go to. One server can hold any number of databases. We do not have our own yet, so we go to `postgres`. It is the default database, and it exists on every server from the very start.
 - **Username**: in whose name we enter. The main user of the server is also called `postgres`.
 
@@ -19,7 +25,7 @@ A connection is simply this address and name saved in DBeaver. We create it once
 
 ## We create a connection
 
-**1. Open the wizard.** On the toolbar we click the first button, the plug with a plus: **New Database Connection** (lesson 1.3). The **Connect to a database** window opens.
+**1. Open the wizard.** On the toolbar we click the first button, the plug with a plus: **New Database Connection**. The **Connect to a database** window opens.
 
 ![Fig. 1. Select your database: search box (1), PostgreSQL (2), Next button (3).](../../images/ch01/01-04-01-select-database.png)
 
@@ -39,7 +45,7 @@ We check it against the figure:
 
 1. **Host:** `localhost`, **Port:** `5432`.
 2. **Database:** `postgres`. We leave the **Show all databases** box alone.
-3. **Username:** `postgres`. **Password:** on a Mac we leave it empty, because Postgres\.app lets programs on the same computer in without a password (lesson 1.2). On Windows and Linux we type the password we gave the user `postgres` during installation. We leave **Save password** ticked so that DBeaver does not ask for the password every time.
+3. **Username:** `postgres`. **Password:** on a Mac we leave it empty, because Postgres\.app lets programs on the same computer in without a password. On Windows and Linux we type the password we gave the user `postgres` during installation. We leave **Save password** ticked so that DBeaver does not ask for the password every time.
 4. **Connection name:** `PostgreSQL@localhost`. This is the name of the connection in the list. We could change it, but we leave it as it is.
 
 The **URL** line at the top is pale: DBeaver builds it by itself from these fields. `jdbc:postgresql://localhost:5432/postgres` is the same address in one line: the JDBC interpreter, the PostgreSQL server, the computer `localhost`, door `5432`, database `postgres`.
@@ -56,7 +62,7 @@ Then, on a Mac, Postgres\.app asks us for permission:
 
 ![Fig. 5. Postgres\.app: "DBeaver.app" wants to connect without a password. We click OK (1).](../../images/ch01/01-04-05-postgres-permission.png)
 
-We talked about this in lesson 1.2: without a password, Postgres\.app lets in only the programs we have allowed. We click **OK**.
+This is how Postgres\.app protects the server: without a password, it lets in only the programs we have allowed. We click **OK**.
 
 If all is well, DBeaver shows the **Connection test** window:
 
@@ -76,13 +82,13 @@ We click the **>** arrow to the left of `PostgreSQL@localhost`. DBeaver connects
 
 ![Fig. 8. The connection tree: the postgres database (1), the public schema (2), the Tables folder (3).](../../images/ch01/01-04-08-tree.png)
 
-This is the path from figure 1 of lesson 1.1, only now we have walked along it ourselves: **server** `PostgreSQL@localhost` → **database** `postgres` → **schema** `public` → **tables**.
+This is how the server stores data: the server holds databases, a database holds schemas, and a schema holds tables. Now we have walked along this path ourselves: **server** `PostgreSQL@localhost` → **database** `postgres` → **schema** `public` → **tables**.
 
 - **Databases** are the databases on this server. Only one is visible, `postgres`, because we did not tick **Show all databases**: DBeaver shows only the database we named in the connection.
 - **Schemas** are the schemas. A schema is like a department in an archive: one database can be divided into several schemas, and tables live in schemas. Every new database has the `public` schema. If we do not name a schema, everything is created in it.
 - `postgres` and `public` are in bold. This means our notes will go exactly here for now. We will see this on the toolbar too.
-- Inside `public` there are folders for the kinds of things a database stores. The main one is **Tables**. It has no **>** arrow, which means it is empty: the default database has no tables. Our tables will appear in our own database. **Views** are saved questions; we come to them in lesson 5.3. **Indexes** are tables of contents that speed up searches. **Functions** are functions, ready-made actions. We do not need the other folders yet.
-- Below `public` there are more folders of the database, among them **Extensions**, the extensions switched on in this database. PostGIS will arrive here in lesson 1.5.
+- Inside `public` there are folders for the kinds of things a database stores. The main one is **Tables**. It has no **>** arrow, which means it is empty: the default database has no tables. Our tables will appear in our own database. **Views** are saved questions; we will come to them later. **Indexes** are tables of contents that speed up searches. **Functions** are functions, ready-made actions. We do not need the other folders yet.
+- Below `public` there are more folders of the database, among them **Extensions**, the extensions switched on in this database. PostGIS will arrive here when we switch it on in our own database.
 
 None of the folders in `public` has an arrow: the schema is empty. This is the honest picture of a new server.
 
@@ -224,10 +230,6 @@ Where is our sheet? In the **Files** panel we open the **Scripts** folder:
 
 This is the file `Script.sql`. It holds our three notes as plain text: such a file can be opened in any text editor. Its **DataSource** column shows `PostgreSQL@localhost`: the sheet remembers which server its notes are addressed to, and next time it goes straight there.
 
-## What we understood
-
-A connection is the saved address of a server: the computer (Host), the door (Port), the database (Database) and the name (Username). DBeaver talks to the server through a JDBC driver, an interpreter it downloads on the first connection. The connection tree shows the path server → database → schema → tables. We write notes on a sheet in the SQL editor. `⌘↩` runs one note, the one where the cursor is. The answer to `SELECT` always comes as a table. `AS` gives a column a name, and `version()` is a function that tells us about the server. If a note is broken, the server runs nothing and answers with a message giving the code, the text and the place of the error. The sheet is saved in the **Scripts** folder as an ordinary `.sql` file.
-
 ## Programmer's tricks
 
 Before every run we guess the answer: how many rows will come, which columns, which numbers. It takes a second and catches errors better than any check.
@@ -254,6 +256,10 @@ On the Mac where the book's screenshots were made, the `version()` line says `aa
 
 **A Save as file window opened when saving.** This window saves a copy of the sheet in another place, and we do not need a copy. We click **Cancel**. If the white dot on the tab is still there, we choose **File → Save** from the menu.
 
+## What we understood
+
+A connection is the saved address of a server: the computer (Host), the door (Port), the database (Database) and the name (Username). DBeaver talks to the server through a JDBC driver, an interpreter it downloads on the first connection. The connection tree shows the path server → database → schema → tables. We write notes on a sheet in the SQL editor. `⌘↩` runs one note, the one where the cursor is. The answer to `SELECT` always comes as a table. `AS` gives a column a name, and `version()` is a function that tells us about the server. If a note is broken, the server runs nothing and answers with a message giving the code, the text and the place of the error. The sheet is saved in the **Scripts** folder as an ordinary `.sql` file. Any client connects to any PostgreSQL server in the same way: it needs the same four things – the computer, the port, the database and the name.
+
 ## Three questions
 
 **1. Which four pieces of information does DBeaver need to find the server and get in?**
@@ -274,17 +280,29 @@ Only the second note, the one where the cursor is. We can check it by the green 
 We did not name the result, so PostgreSQL put in a placeholder name. The word `AS` gives a name: `SELECT 1 + 1 AS answer;`.
 :::
 
-## Exercise
+## Warm-up
 
-How many hours are there in a week? We ask the server with one note and name the column `hours_per_week`. Before running it, we guess the answer and the number of rows.
+Three tasks on what we already know and will need in all our future work.
+
+**4. We have closed the Postgres\.app window. Is the server still running, and can we ask it a question now?**
 
 :::{dropdown} Answer
 
-```sql
-SELECT 7 * 24 AS hours_per_week;
-```
+Yes. The Postgres\.app window is only a control panel. The server keeps running in the background until we stop it with the **Stop** button.
+:::
 
-The `*` sign in SQL means multiplication. The server returns a table of one row and one column, `hours_per_week`, with the value 168, and the summary line says `1 row(s) fetched`.
+**5. The DBeaver window no longer looks as usual: panels have disappeared or stretched. How do we return it to how it first looked?**
+
+:::{dropdown} Answer
+
+Through the menu **Window → Reset Perspective**. A single panel we closed can be brought back from the same **Window** menu by clicking its name.
+:::
+
+**6. Why does the server find a row by its values and not by a number, as in Excel?**
+
+:::{dropdown} Answer
+
+A table in a database has no row numbers, and the order of the rows means nothing. A row is pointed to by its values: in the table of 112 calls, by the date, the municipality, the locality and the incident type together.
 :::
 
 ## Sources

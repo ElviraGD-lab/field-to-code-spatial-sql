@@ -4,33 +4,13 @@ title: "Lección 3.4. Una tabla ajena en la base de datos"
 
 Los servicios de estadística, los ministerios y las empresas publican tablas para que las lean personas. En esas tablas los miles van separados con un punto, entre las filas hay totales, y el código y el nombre están escritos en la misma celda. Hoy cargamos una tabla así, la población de los municipios de Asturias del INE (Instituto Nacional de Estadística), buscamos en ella todo lo que nos impida calcular y construimos a partir de ella una tabla limpia. Este es el camino que se sigue con cualquier tabla ajena, de cualquier fuente y en cualquier base de datos.
 
-## Calentamiento
+## Lo que ya sabemos
 
-Respondemos nosotros, sin pista; las respuestas están al final de la lección.
+**Lo que ya tenemos.** En la base de datos `pajares` hay dos tablas de llamadas al 112: la tabla en bruto `calls_112_raw`, copia exacta del archivo, y la tabla limpia `calls_112`, en la que cada columna tiene su tipo y sus reglas. Sabemos cargar un archivo con el asistente **Import Data** y comprobar la carga con la ficha de los datos, construir una tabla limpia con `CREATE TABLE` e `INSERT … SELECT`, convertir un texto en una fecha (`to_date`) y una cadena vacía en `NULL` (`NULLIF`), seleccionar filas, calcular en la nota y sacar resúmenes por grupos (`GROUP BY`, `HAVING`).
 
-**1.** ¿En qué se diferencia `HAVING` de `WHERE`?
+**Lo que aún no podemos hacer.** Comparar los lugares entre sí de forma justa: el número de llamadas no dice por sí solo si es mucho o poco para un lugar de ese tamaño. Para eso hace falta la población de los municipios, y no está en la base de datos; tampoco hay ficha de los datos para la tabla que publica el servicio de estadística.
 
-:::{dropdown} Respuesta
-`WHERE` selecciona filas sueltas antes de agrupar; `HAVING`, montones después de agrupar, según sus resúmenes.
-:::
-
-**2.** ¿Por qué `7 / 2` da 3, y `7.0 / 2` da `3.5`?
-
-:::{dropdown} Respuesta
-`7` y `2` son enteros, y el servidor hace una división entera y tira el resto. Si uno de los números tiene decimales, la división también los tiene.
-:::
-
-**3.** ¿En qué se diferencia `NULL` de un texto vacío `''`?
-
-:::{dropdown} Respuesta
-`NULL`: no hay valor, es desconocido. `''`: hay valor, es un texto de cero caracteres.
-:::
-
-**4.** ¿Por qué `count(DISTINCT locality)` cuenta nombres y no lugares?
-
-:::{dropdown} Respuesta
-Los nombres se repiten en distintos municipios, y un lugar lo da la pareja «municipio + localidad».
-:::
+**Lo que haremos hoy.** Meteremos en la base de datos una tabla ajena, hecha para personas, encontraremos nosotros mismos sus trampas y construiremos a partir de ella una tabla limpia de la que podamos fiarnos.
 
 ## Lo que ya hicimos y qué cambia hoy
 
@@ -559,183 +539,6 @@ Cada paso de esta lección se repite con cualquier tabla ajena:
 
 En otras tablas, las trampas son otras. En una exportación de un banco, la fecha puede estar escrita como texto en su propio orden. En un informe de un ministerio aparecen filas «Total de la región». En una tabla de estadística, en lugar de un número puede haber un signo de «no hay datos». La forma de buscarlas es la misma: primero texto, después revisión con resúmenes, después conversión y después comprobación.
 
-## Encuentra el error
-
-El servidor lo ha ejecutado todo sin un solo error. Buscamos por qué la respuesta no es la buena.
-
-**5.** Queríamos la población de Allande en 2026. La respuesta es `1.476`.
-
-```sql
-SELECT CAST('1.476' AS numeric) AS people;
-```
-
-:::{dropdown} Respuesta
-El punto de `1.476` es el separador de miles, pero el servidor lee el punto como parte decimal: una unidad y 476 milésimas. Primero quitamos el punto y después lo convertimos en número: `CAST(replace('1.476', '.', '') AS integer)`, 1476.
-:::
-
-**6.** Queríamos la población de toda Asturias en 2026 a partir de la tabla en bruto. La respuesta es 2 042 824, el doble del total del INE.
-
-```sql
-SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
-FROM population_raw
-WHERE periodo = '2026' AND sexo = 'Total';
-```
-
-:::{dropdown} Respuesta
-En la suma ha entrado la fila de total de la provincia, `33 Asturias`: se han sumado los municipios y, además, su propio total. La quitamos:
-
-```sql
-SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
-FROM population_raw
-WHERE periodo = '2026' AND sexo = 'Total' AND municipio <> '33 Asturias';
-```
-
-1 021 412, exactamente el total del INE.
-:::
-
-**7.** Un compañero ha cargado el archivo así. `COPY` ha dicho 7348 filas, y se ha alegrado de no haber perdido ninguna.
-
-```sql
-COPY population_raw
-FROM '/Users/<name>/projects/spatial-sql-lessons/data/ine_population_asturias.csv'
-WITH (FORMAT csv, DELIMITER ';');
-```
-
-:::{dropdown} Respuesta
-Falta `HEADER true`, y la línea de cabecera `Municipios;Sexo;Periodo;Total` ha entrado en la tabla como una fila más de datos. Por eso 7348, y no 7347. Todas las columnas son de texto, así que el servidor no ha protestado. La tabla se vacía y se carga de nuevo con `HEADER true`.
-:::
-
-**8.** Pregunta: «¿hay población del año 1997 en la tabla?». La respuesta es 78 filas, y hemos decidido que la hay para todos los municipios.
-
-```sql
-SELECT count(*) FROM population WHERE year = 1997;
-```
-
-:::{dropdown} Respuesta
-Hay 78 filas, pero en 1997 el número de habitantes está vacío en todos los municipios: el INE no publica datos de ese año. `count(*)` cuenta filas, y `count(population)`, filas con número:
-
-```sql
-SELECT count(*) AS n_rows, count(population) AS with_number
-FROM population
-WHERE year = 1997;
-```
-
-78 filas y 0 con número.
-:::
-
-## Práctica
-
-Hacemos las preguntas a la tabla limpia `population`.
-
-**9.** ¿Qué tres municipios eran los más grandes en 2026 y cuántos habitantes tenían?
-
-:::{dropdown} Respuesta
-```sql
-SELECT municipality, population
-FROM population
-WHERE year = 2026
-ORDER BY population DESC
-LIMIT 3;
-```
-
-Gijón, 272 039; Oviedo, 225 774; Avilés, 76 111.
-:::
-
-**10.** ¿Qué municipio era el más pequeño en 2026?
-
-:::{dropdown} Respuesta
-```sql
-SELECT municipality, population
-FROM population
-WHERE year = 2026
-ORDER BY population
-LIMIT 1;
-```
-
-Pesoz, con 133 habitantes.
-:::
-
-**11.** ¿Cuántos municipios tenían menos de 1000 habitantes en 2026?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) FROM population WHERE year = 2026 AND population < 1000;
-```
-
-18 municipios.
-:::
-
-**12.** ¿Cuántos habitantes tenía Lena en 2016 y en 2026?
-
-:::{dropdown} Respuesta
-```sql
-SELECT year, population
-FROM population
-WHERE municipality = 'Lena' AND year IN (2016, 2026)
-ORDER BY year;
-```
-
-2016, 11 430; 2026, 10 560.
-:::
-
-**13.** ¿Cuántos habitantes tenía toda Asturias en 1996 y en 2026? Calculamos la suma de los municipios.
-
-:::{dropdown} Respuesta
-```sql
-SELECT year, sum(population) AS people
-FROM population
-WHERE year IN (1996, 2026)
-GROUP BY year
-ORDER BY year;
-```
-
-1996, 1 087 885; 2026, 1 021 412.
-:::
-
-**14.** ¿De qué años hay datos en la tabla y cuántos años son?
-
-:::{dropdown} Respuesta
-```sql
-SELECT min(year), max(year), count(DISTINCT year) FROM population;
-```
-
-De 1996 a 2026, 31 años (1997 está en la tabla, pero sin números).
-:::
-
-**15.** ¿Cuántas filas tiene la tabla limpia y cuántas tienen número de habitantes?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
-```
-
-2418 filas, 2340 con número: las 78 filas de 1997 están vacías.
-:::
-
-**16.** ¿Qué devuelve `substr('33033 Lena', 7)` y por qué no 6?
-
-:::{dropdown} Respuesta
-`Lena`. `substr(texto, 7)` toma el texto a partir del séptimo carácter: el código ocupa cinco caracteres, el sexto es un espacio y el nombre empieza en el séptimo.
-:::
-
-## Explícalo con tus palabras
-
-**17.** ¿Por qué la tabla en bruto de un archivo ajeno solo tiene columnas de texto?
-
-:::{dropdown} Respuesta
-Mientras no hemos examinado el archivo, no sabemos qué hay en él de verdad. El texto acepta cualquier valor: el punto de los miles, una celda vacía, una fila de total. Si declaramos un número desde el principio, la carga se detendrá en el primer valor raro. Los tipos se eligen después, cuando conocemos los datos.
-:::
-
-**18.** ¿Cómo comprobamos la tabla limpia si no hay ficha de los datos?
-
-:::{dropdown} Respuesta
-Buscamos un número de control en la propia fuente. En la tabla del INE es la fila de total de la provincia: la suma de los municipios de la tabla limpia tiene que coincidir con ella, año por año. También comprobamos el número de filas: 78 municipios × 31 años = 2418.
-:::
-
-## Lo que hemos entendido
-
-Una tabla publicada está hecha para personas, y antes de hacerle preguntas hay que convertirla en una tabla para una base de datos. Primero cargamos el archivo tal cual en una tabla en bruto con columnas de texto: así no se adivina ni se pierde nada. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` le pide al servidor que lea él el archivo. La ruta se escribe desde el punto de vista del servidor, y el permiso lo tiene el superusuario. Una tabla desconocida la revisamos con resúmenes y buscamos las trampas: filas de totales, desgloses de los mismos datos, cadenas vacías en lugar de `NULL`, números con un formato ajeno, dos valores en una celda. `NULLIF` convierte la cadena vacía en `NULL`. El tipo se cambia con `CAST(valor AS tipo)`, y en PostgreSQL también con `valor::tipo`. `CAST('1.476' AS numeric)` da `1.476` sin error, así que los puntos de miles se quitan primero con `replace`. El texto se corta con `split_part` (un trozo según un separador) y `substr` (una parte desde el carácter indicado). La tabla limpia con las reglas `NOT NULL` y `CHECK` la construimos con `INSERT INTO … SELECT` y la comprobamos con el total que da la propia fuente. El icono `A-Z` o `123` de la cabecera de una columna de DBeaver dice enseguida si tenemos delante un texto o un número.
-
 ## Trucos de programador
 
 El archivo original y la tabla en bruto no se tocan nunca. Si en la tabla limpia aparece un error, la vaciamos y la construimos de nuevo a partir de la tabla en bruto, no la parcheamos a mano. En las empresas, esta tabla intermedia se suele llamar *staging table*. Vale la pena conocer esta expresión: aparece en las ofertas de trabajo y en las entrevistas.
@@ -774,43 +577,138 @@ El formato CSV parece sencillo y único, pero no tiene una norma estricta. En 20
 
 **La suma de un año no coincide con el total de la provincia.** O en la suma ha entrado la fila `33 Asturias`, o se ha perdido una parte de las filas. Comprobamos `count(DISTINCT ine_code)` de ese año: tiene que dar 78.
 
+**`COPY` informa de una fila más de las que hay de datos en el archivo.** En la nota falta `HEADER true`, y la línea con los nombres de las columnas ha entrado en la tabla como una fila de datos más: 7348 en lugar de 7347. Añadimos `HEADER true` y volvemos a cargar en una tabla vacía.
+
+## Lo que hemos entendido
+
+Una tabla publicada está hecha para personas, y antes de hacerle preguntas hay que convertirla en una tabla para una base de datos. Primero cargamos el archivo tal cual en una tabla en bruto con columnas de texto: así no se adivina ni se pierde nada. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` le pide al servidor que lea él el archivo. La ruta se escribe desde el punto de vista del servidor, y el permiso lo tiene el superusuario. Una tabla desconocida la revisamos con resúmenes y buscamos las trampas: filas de totales, desgloses de los mismos datos, cadenas vacías en lugar de `NULL`, números con un formato ajeno, dos valores en una celda. `NULLIF` convierte la cadena vacía en `NULL`. El tipo se cambia con `CAST(valor AS tipo)`, y en PostgreSQL también con `valor::tipo`. `CAST('1.476' AS numeric)` da `1.476` sin error, así que los puntos de miles se quitan primero con `replace`. El texto se corta con `split_part` (un trozo según un separador) y `substr` (una parte desde el carácter indicado). La tabla limpia con las reglas `NOT NULL` y `CHECK` la construimos con `INSERT INTO … SELECT` y la comprobamos con el total que da la propia fuente. El icono `A-Z` o `123` de la cabecera de una columna de DBeaver dice enseguida si tenemos delante un texto o un número. Este camino (el archivo tal cual, la revisión, las trampas, la tabla limpia y la comprobación con el total de la fuente) sirve para cualquier tabla ajena en cualquier base de datos.
+
 ## Tres preguntas
 
-**19. ¿Por qué la tabla en bruto tiene solo columnas de texto?**
+**1. ¿Por qué la tabla en bruto tiene solo columnas de texto?**
 
 :::{dropdown} Respuesta
+
 Para cargar el archivo tal cual, sin adivinar nada. El texto acepta cualquier valor y no cambia nada. Con un tipo entero, la carga se habría parado en el primer `1.476`, y con uno decimal lo habría convertido sin decir nada en uno coma cuatrocientos setenta y seis.
 :::
 
-**20. ¿Por qué es peligrosa la fila `33 Asturias` y cómo la hemos usado?**
+**2. ¿Por qué es peligrosa la fila `33 Asturias` y cómo la hemos usado?**
 
 :::{dropdown} Respuesta
+
 Es el total de toda la provincia, colocado entre los municipios. Si sumamos todas las filas, la población de Asturias se contará dos veces. No la hemos pasado a la tabla limpia, sino que la hemos usado como número de control: la suma de los 78 municipios de 2026 ha coincidido con ella.
 :::
 
-**21. ¿Por qué el nombre del municipio lo cortamos con `substr(municipio, 7)` y no con `split_part(municipio, ' ', 2)`?**
+**3. ¿Por qué el nombre del municipio lo cortamos con `substr(municipio, 7)` y no con `split_part(municipio, ' ', 2)`?**
 
 :::{dropdown} Respuesta
+
 En los nombres hay espacios, por ejemplo en `Belmonte de Miranda`. `split_part(…, ' ', 2)` devolvería solo `Belmonte`, mientras que `substr` desde el séptimo carácter lo toma todo hasta el final del texto.
 :::
 
-## Ejercicio
+## Calentamiento
 
-**22.** En la tabla en bruto, cada municipio y año tiene tres filas: `Hombres`, `Mujeres` y `Total`. Comprueba con Lena en 2026 que los hombres y las mujeres juntos dan `Total`. Escribe una nota que muestre los tres números ya como números enteros.
+Los cinco primeros ejercicios recorren los pasos de la lección en orden con otro desglose de la misma tabla: solo las mujeres, `Mujeres`. La tabla en bruto `population_raw` ya está cargada, así que empezamos por la revisión.
+
+**4. ¿Cuántas filas tiene el desglose `Mujeres` en la tabla en bruto, y cuántas de ellas son municipios, sin la fila de la provincia?**
 
 :::{dropdown} Respuesta
-La nota:
 
 ```sql
-SELECT sexo,
-       CAST(replace(total, '.', '') AS integer) AS people
-FROM population_raw
-WHERE municipio = '33033 Lena'
-  AND periodo = '2026'
-ORDER BY sexo;
+SELECT count(*) FROM population_raw WHERE sexo = 'Mujeres';
+SELECT count(*) FROM population_raw
+WHERE sexo = 'Mujeres' AND length(split_part(municipio, ' ', 1)) = 5;
 ```
 
-El servidor responderá: `Hombres` 5096, `Mujeres` 5464, `Total` 10 560. Para sumar los dos números nos ayuda el servidor como calculadora, con una nota sin `FROM`: `SELECT 5096 + 5464;` dará 10560. Las partes juntas dan el todo: los desgloses cuadran con el total.
+2449 filas, de las que 2418 son municipios: 78 × 31 años. Las otras 31 filas son `33 Asturias`, el total de la provincia de cada año; su código tiene dos caracteres.
+:::
+
+**5. ¿Hay valores vacíos en `Mujeres`? ¿De qué año?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT periodo, count(*) FROM population_raw
+WHERE sexo = 'Mujeres' AND total = ''
+GROUP BY periodo;
+```
+
+79 filas, todas de 1997: los 78 municipios y la provincia. En la tabla en bruto, el hueco es una cadena vacía, `''`; el INE no tiene cifras de ese año.
+:::
+
+**6. Convertimos el número de mujeres de Lena en 2026 de texto en número entero.**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT total, CAST(replace(total, '.', '') AS integer) AS women
+FROM population_raw
+WHERE municipio = '33033 Lena' AND sexo = 'Mujeres' AND periodo = '2026';
+```
+
+El texto `5.464` se convierte en el número 5464. Aquí el punto separa los miles, así que primero lo quitamos con `replace` y después lo pasamos a entero con `CAST`.
+:::
+
+**7. Construimos la tabla limpia `population_women` y pasamos a ella las mujeres por municipio. ¿Cuántas filas se pasarán?**
+
+:::{dropdown} Respuesta
+
+```sql
+CREATE TABLE population_women (
+    ine_code     text    NOT NULL,
+    municipality text    NOT NULL,
+    year         integer NOT NULL,
+    women        integer CHECK (women >= 0)
+);
+
+INSERT INTO population_women (ine_code, municipality, year, women)
+SELECT split_part(municipio, ' ', 1),
+       substr(municipio, 7),
+       CAST(periodo AS integer),
+       CAST(replace(NULLIF(total, ''), '.', '') AS integer)
+FROM population_raw
+WHERE sexo = 'Mujeres'
+  AND length(split_part(municipio, ' ', 1)) = 5;
+```
+
+`Updated Rows 2418`. De la nota de la lección solo se diferencian el nombre de la tabla, el nombre de la última columna y la condición `sexo = 'Mujeres'`.
+:::
+
+**8. Comprobamos con la fuente: la suma de mujeres de los municipios en 2026 y el total de la provincia.**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT sum(women) FROM population_women WHERE year = 2026;
+
+SELECT total FROM population_raw
+WHERE municipio = '33 Asturias' AND sexo = 'Mujeres' AND periodo = '2026';
+```
+
+533 591 y `533.591`: la suma de las partes coincide con el total que da la propia fuente. La tabla `population_women` no la volveremos a necesitar; se puede dejar.
+
+Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
+:::
+
+**9. ¿En qué se diferencia `HAVING` de `WHERE`?**
+
+:::{dropdown} Respuesta
+
+`WHERE` selecciona filas sueltas antes del reparto en montones; `HAVING`, montones después del reparto, según sus resúmenes. Por eso una condición sobre un resumen, por ejemplo `sum(incidents) >= 10`, solo se escribe en `HAVING`.
+:::
+
+**10. ¿Por qué `7 / 2` da 3, y cómo obtenemos `3.5`?**
+
+:::{dropdown} Respuesta
+
+Los dos números son enteros, y el servidor hace una división entera y tira la parte decimal. Para que la división sea exacta, hacemos decimal uno de los números: `7 * 1.0 / 2` o `7.0 / 2`.
+:::
+
+**11. ¿Qué cuenta `count(DISTINCT municipality)`?**
+
+:::{dropdown} Respuesta
+
+El número de valores distintos de la columna: cuántos municipios distintos aparecen entre las filas. En la tabla de llamadas, 78.
 :::
 
 ## Fuentes

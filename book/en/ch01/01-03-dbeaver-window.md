@@ -2,9 +2,15 @@
 title: "Lesson 1.3. How the DBeaver window works"
 ---
 
-In lesson 1.2 we installed the PostgreSQL server. It runs in the background and waits for questions at door 5432, but it has no window. In lesson 1.1 we learnt that we talk to the server through a client, a window where we write notes and read answers. Our client is DBeaver.
+We will work in DBeaver for the whole book, so today we take our time and look at how it is built. The idea of the lesson: the DBeaver window only looks cluttered with buttons. In fact it is made of a few parts, and each part has its own job. Once we know what is where and why, the program stops being frightening. We will make the connection to the server and write the first note right after this, once the window feels familiar.
 
-We will work in DBeaver for the whole book, so today we take our time and look at how it is built. The idea of the lesson: the DBeaver window only looks cluttered with buttons. In fact it is made of a few parts, and each part has its own job. Once we know what is where and why, the program stops being frightening. We will make the connection to the server and write the first note in the next lesson, 1.4.
+## What we already know
+
+**What we already have.** The PostgreSQL server is installed on our computer, together with the PostGIS files. It runs in the background and waits for questions at door number 5432, the port. The server has no window: we talk to it through a client, the window where we write notes in SQL and read the answers. The answer always comes as a table.
+
+**What we cannot do yet.** Talk to the server: we do not have a client yet.
+
+**What we do today.** We install the client, DBeaver, and take a calm look at its window: which parts it is made of and what each one is for.
 
 ## What DBeaver is
 
@@ -28,7 +34,7 @@ We take **DBeaver Community**, version 26.3.0 [1]. All the screenshots in the bo
 - **Windows**: the EXE installer.
 - **Linux**: the DEB package (Ubuntu, Debian) or the RPM package (Fedora).
 
-**3. Install.** On a Mac we open the downloaded file and drag DBeaver into the Applications folder, just as we did with Postgres\.app in lesson 1.2. On Windows and Linux we install it like any other program.
+**3. Install.** On a Mac we open the downloaded file and drag DBeaver into the Applications folder – that is how any program is installed on a Mac. On Windows and Linux we install it like any other program.
 
 **4. First start.** On the very first start DBeaver may open the **Configure DBeaver** setup wizard: a few pages with a **Next** button. On the language page we leave **English**, so that the names on the screen match the book. On the last page we untick the sample database and the Tip of the day. We do not need the sample database, because we will have our own. We leave everything else as it is. If the wizard does not appear, that is fine: DBeaver goes straight to the main window.
 
@@ -44,12 +50,12 @@ If we have worked in QGIS, the layout will feel familiar. QGIS has the Browser a
 
 **2. Toolbar.** A row of buttons for the most common jobs. From left to right:
 
-- **Plug with a plus: New Database Connection** creates a connection to a server. We start lesson 1.4 with it.
+- **Plug with a plus: New Database Connection** creates a connection to a server. We start with it when we connect DBeaver to the server.
 - **Three pale plugs** are the connection buttons: connect to the server, reconnect, disconnect. They are pale because there is nothing to connect to yet.
 - **SQL ▾** opens the editor for notes. It will work once there is a connection.
 - **Speedometer: Dashboard** is a panel with live charts of the load on the server. Without a connection it has nothing to show (more on this below).
 - **Blocks: Database Tasks** is the list of tasks DBeaver can run by itself (exporting, a copy of the database).
-- **Padlock**: pale, because it also belongs to working with a connection. We come back to it in lesson 1.4.
+- **Padlock**: pale, because it also belongs to working with a connection. We come back to it when we connect DBeaver to the server.
 - **Magnifying glass ▾**: search.
 
 The set of buttons is not fixed. When we open the note editor, new buttons for it appear on the toolbar.
@@ -62,7 +68,7 @@ The set of buttons is not fixed. When we open the note editor, new buttons for i
 
 - **Scripts** is where DBeaver puts the files with our notes. This is the main folder for us.
 - **Bookmarks** are bookmarks to useful places in the database.
-- **Diagrams** are drawings of tables and the links between them. We will need them in chapter 4, when there are several tables.
+- **Diagrams** are drawings of tables and the links between them. We will need them later, when there are several tables.
 - **Dashboards** are saved chart panels. We will not need them in the book.
 
 The **DataSource** column will show which connection a file belongs to.
@@ -125,10 +131,6 @@ What we did: we told DBeaver that SQL words are written in capitals. When DBeave
 
 What we did: DBeaver no longer pops up a list of suggestions by itself while we type. For a beginner such suggestions get in the way: they appear in the middle of a word, and a stray Enter inserts the wrong thing into the text. When we need a suggestion, we call it ourselves with **Control + Space**.
 
-## What we understood
-
-DBeaver is a client: it stores only connections and our notes, and the data live on the server. The DBeaver window is made of parts. At the top is the **Toolbar**. On the left are **Connections** (the list of connections, with the **Projects** tab next to it) and **Files** (the project folders, the main one being **Scripts**). In the middle is the work area, where the note editor will open. At the bottom is the status bar. The connection buttons are pale while there is no connection. Extra panels are closed with their cross, needed ones come back through the **Window** menu, and **Window → Reset Perspective** returns the window to how it first looked.
-
 ## Programmer's tricks
 
 If the window starts looking unfamiliar, with a panel gone or stretched, there is no need to hunt for it by eye. The **Window** menu knows all the panels and will bring any of them back, and **Window → Reset Perspective** returns the whole window to how it first looked.
@@ -146,6 +148,10 @@ DBeaver started in 2010 as the personal project of one programmer, who later bec
 **We closed the Connections panel.** The list of connections has disappeared. We bring it back through the menu **Window → Connections**.
 
 **We clicked a button and a window appeared with the error "no database connection selected".** This is not a fault: the button needs a connection, and there is none yet. We click **OK** and carry on.
+
+## What we understood
+
+DBeaver is a client: it stores only connections and our notes, and the data live on the server. The DBeaver window is made of parts. At the top is the **Toolbar**. On the left are **Connections** (the list of connections, with the **Projects** tab next to it) and **Files** (the project folders, the main one being **Scripts**). In the middle is the work area, where the note editor will open. At the bottom is the status bar. The connection buttons are pale while there is no connection. Extra panels are closed with their cross, needed ones come back through the **Window** menu, and **Window → Reset Perspective** returns the window to how it first looked. The windows of other database clients are built the same way: a list of connections, a note editor and the answer as a table.
 
 ## Three questions
 
@@ -167,12 +173,38 @@ They need a connection: connect, reconnect, disconnect, make the connection read
 In the General project, in the Scripts folder. We can see it in the Files panel.
 :::
 
-## Exercise
+## Warm-up
 
-We maximise the **Connections** panel to the whole window, and then put everything back as it was.
+Three tasks on what we already know and will need in all our future work.
+
+**4. At which door – which port – does the PostgreSQL server wait for questions, and why does the client need to know this number?**
 
 :::{dropdown} Answer
-On the right of the **Connections** panel title we click **□**. The panel fills the whole window, and the other parts are hidden. We click the same button again, and the window returns to how it was. We do this when we need to look at a long list or a large server answer, and then go back to normal work.
+
+Usually 5432. A computer has many programs waiting for visitors, and each has its own numbered door. The port tells the client which door to knock on.
+:::
+
+**5. How do we know the server is running, on a Mac and on Linux?**
+
+:::{dropdown} Answer
+
+On a Mac, the Postgres\.app window shows **Running** next to the server. On Linux, the command `pg_lsclusters` in Terminal shows the server's line with its version, port and the state `online`.
+:::
+
+**6. We write a note that returns the number of "Caída de árbol" incidents in Campumanes on 28 October 2018.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Caída de árbol';
+```
+
+The server returns a table with one row and one column: 2. All four conditions are needed: the date, the municipality, the locality and the type together point to one row.
 :::
 
 ## Sources

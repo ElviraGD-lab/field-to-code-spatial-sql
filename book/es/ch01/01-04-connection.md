@@ -2,16 +2,22 @@
 title: "Lección 1.4. La conexión y la primera nota"
 ---
 
-En la lección 1.2 instalamos el servidor PostgreSQL: funciona en segundo plano y espera preguntas en la puerta 5432. En la lección 1.3 vimos la ventana de DBeaver, nuestro cliente. De momento, no saben nada el uno del otro. Hoy los presentamos: creamos en DBeaver una conexión con el servidor, miramos dentro del servidor y le enviamos las primeras notas en SQL.
-
 La idea de la lección: una conexión es una dirección. Cuando DBeaver sabe dónde está el servidor, a qué puerta llamar, a qué base de datos ir y en nombre de quién, puede llevar nuestras notas y traer las respuestas. Y a una pregunta el servidor responde siempre con la misma forma: una tabla.
+
+## Lo que ya sabemos
+
+**Lo que ya tenemos.** En el ordenador funciona el servidor PostgreSQL: espera preguntas en segundo plano en la puerta 5432, el puerto. También tenemos instalado el cliente DBeaver y conocemos su ventana: arriba, la barra de herramientas; a la izquierda, la lista de conexiones **Connections** y las carpetas del proyecto **Files**; en el centro, la zona de trabajo. Los botones de conexión todavía están apagados: no hay conexión.
+
+**Lo que aún no podemos hacer.** El servidor y el cliente no saben nada el uno del otro, así que no hay adónde enviar una nota.
+
+**Lo que haremos hoy.** Los presentaremos: crearemos en DBeaver una conexión con el servidor, echaremos un vistazo dentro del servidor y le enviaremos nuestras primeras notas en SQL.
 
 ## Qué es una conexión
 
-Recordemos la lección 1.1: el servidor es el archivero, y el cliente, la ventanilla por la que entregamos las notas. Para que la ventanilla funcione, DBeaver tiene que saber cuatro cosas:
+El servidor es el archivero, y el cliente, la ventanilla por la que entregamos las notas. Para que la ventanilla funcione, DBeaver tiene que saber cuatro cosas:
 
 - **Host**: en qué ordenador funciona el servidor. El nuestro está en este mismo ordenador, y ese ordenador se llama siempre `localhost`, «aquí».
-- **Port**: a qué puerta llamar. En PostgreSQL es la `5432` (lección 1.2).
+- **Port**: a qué puerta llamar. En PostgreSQL suele ser la `5432`.
 - **Database**: a qué base de datos ir. En un servidor puede haber tantas bases de datos como queramos. Todavía no tenemos una propia, así que vamos a `postgres`: es la base de datos por defecto, y existe en todos los servidores desde el principio.
 - **Username**: en nombre de quién entramos. El usuario principal del servidor también se llama `postgres`.
 
@@ -19,7 +25,7 @@ Una conexión es simplemente una dirección y un nombre guardados en DBeaver. La
 
 ## Creamos la conexión
 
-**1. Abrimos el asistente.** En la barra de herramientas pulsamos el primer botón, el enchufe con el signo más: **New Database Connection** (lección 1.3). Se abre la ventana **Connect to a database**.
+**1. Abrimos el asistente.** En la barra de herramientas pulsamos el primer botón, el enchufe con el signo más: **New Database Connection**. Se abre la ventana **Connect to a database**.
 
 ![Fig. 1. Select your database: campo de búsqueda (1), PostgreSQL (2), botón Next (3).](../../images/ch01/01-04-01-select-database.png)
 
@@ -39,7 +45,7 @@ Lo comprobamos con la figura:
 
 1. **Host:** `localhost`, **Port:** `5432`.
 2. **Database:** `postgres`. La casilla **Show all databases** no la tocamos.
-3. **Username:** `postgres`. **Password:** en Mac lo dejamos vacío: Postgres\.app deja entrar sin contraseña a los programas del mismo ordenador (lección 1.2). En Windows y Linux escribimos la contraseña que pusimos al usuario `postgres` al instalar. La casilla **Save password** la dejamos marcada, para que DBeaver no pida la contraseña cada vez.
+3. **Username:** `postgres`. **Password:** en Mac lo dejamos vacío: Postgres\.app deja entrar sin contraseña a los programas del mismo ordenador. En Windows y Linux escribimos la contraseña que pusimos al usuario `postgres` al instalar. La casilla **Save password** la dejamos marcada, para que DBeaver no pida la contraseña cada vez.
 4. **Connection name:** `PostgreSQL@localhost`. Es el nombre de la conexión en la lista; se puede cambiar, pero lo dejamos como está.
 
 La línea **URL** de arriba está apagada: DBeaver la monta él solo a partir de estos campos. `jdbc:postgresql://localhost:5432/postgres` es la misma dirección en una sola línea: el intérprete JDBC, el servidor PostgreSQL, el ordenador `localhost`, la puerta `5432` y la base de datos `postgres`.
@@ -56,7 +62,7 @@ Después, en Mac, Postgres\.app nos pedirá permiso:
 
 ![Fig. 5. Postgres\.app: «DBeaver.app» quiere conectarse sin contraseña. Pulsamos OK (1).](../../images/ch01/01-04-05-postgres-permission.png)
 
-Lo comentamos en la lección 1.2: sin contraseña, Postgres\.app solo deja entrar a los programas que hemos autorizado. Pulsamos **OK**.
+Es una protección de Postgres\.app: sin contraseña, solo deja entrar a los programas que hemos autorizado. Pulsamos **OK**.
 
 Si todo va bien, DBeaver muestra la ventana **Connection test**:
 
@@ -76,13 +82,13 @@ Pulsamos la flecha **>** a la izquierda de `PostgreSQL@localhost`. DBeaver se co
 
 ![Fig. 8. Árbol de la conexión: base de datos postgres (1), esquema public (2), carpeta Tables (3).](../../images/ch01/01-04-08-tree.png)
 
-Es el camino de la figura 1 de la lección 1.1, solo que ahora lo hemos recorrido con nuestras manos: **servidor** `PostgreSQL@localhost` → **base de datos** `postgres` → **esquema** `public` → **tablas**.
+Así guarda el servidor los datos: en el servidor hay bases de datos, en cada base de datos hay esquemas y en cada esquema hay tablas. Ahora hemos recorrido ese camino con nuestras manos: **servidor** `PostgreSQL@localhost` → **base de datos** `postgres` → **esquema** `public` → **tablas**.
 
 - **Databases**: las bases de datos de este servidor. Se ve una, `postgres`, porque no hemos marcado la casilla **Show all databases**: DBeaver muestra solo la base de datos que hemos nombrado en la conexión.
 - **Schemas**: los esquemas. Un esquema es como una sección de la sala de archivo: una base de datos puede dividirse en varios esquemas, y las tablas están dentro de los esquemas. El esquema `public` existe en todas las bases de datos nuevas. Si no nombramos el esquema, todo se crea en él.
 - `postgres` y `public` aparecen en negrita. Significa que las notas irán justo aquí. Lo veremos también en la barra de herramientas.
-- Dentro de `public` hay carpetas según el tipo de cosas que guarda la base de datos. La principal es **Tables**, las tablas. No tiene flecha **>**, así que está vacía: en la base de datos por defecto no hay tablas. Nuestras tablas aparecerán en nuestra base de datos. **Views** son preguntas guardadas; llegaremos a ellas en la lección 5.3. **Indexes** son índices que aceleran la búsqueda. **Functions** son funciones, acciones ya preparadas. Las demás carpetas no nos hacen falta por ahora.
-- Debajo de `public` hay más carpetas de la base de datos, entre ellas **Extensions**: las extensiones activadas en esta base de datos. Aquí llegará PostGIS en la lección 1.5.
+- Dentro de `public` hay carpetas según el tipo de cosas que guarda la base de datos. La principal es **Tables**, las tablas. No tiene flecha **>**, así que está vacía: en la base de datos por defecto no hay tablas. Nuestras tablas aparecerán en nuestra base de datos. **Views** son preguntas guardadas; llegaremos a ellas más adelante. **Indexes** son índices que aceleran la búsqueda. **Functions** son funciones, acciones ya preparadas. Las demás carpetas no nos hacen falta por ahora.
+- Debajo de `public` hay más carpetas de la base de datos, entre ellas **Extensions**: las extensiones activadas en esta base de datos. Aquí llegará PostGIS cuando lo activemos en nuestra propia base de datos.
 
 Ninguna carpeta de `public` tiene flecha: el esquema está vacío. Es la imagen honesta de un servidor nuevo.
 
@@ -224,10 +230,6 @@ Mientras la hoja no está guardada, su pestaña lleva un punto blanco. Abrimos e
 
 Es el archivo `Script.sql`. Tiene nuestras tres notas, como texto normal: un archivo así se puede abrir en cualquier editor de texto. En la columna **DataSource** pone `PostgreSQL@localhost`: la hoja recuerda a qué servidor van dirigidas sus notas, y la próxima vez irá directamente a él.
 
-## Lo que hemos entendido
-
-Una conexión es la dirección guardada de un servidor: el ordenador (Host), la puerta (Port), la base de datos (Database) y el nombre (Username). DBeaver habla con el servidor a través del driver, un intérprete JDBC que descarga en la primera conexión. En el árbol de la conexión se ve el camino servidor → base de datos → esquema → tablas. Las notas se escriben en una hoja del editor SQL. `⌘↩` ejecuta una nota: la que tiene el cursor. La respuesta a `SELECT` llega siempre en forma de tabla. `AS` da nombre a una columna, y `version()` es una función que habla del servidor. Si una nota está estropeada, el servidor no ejecuta nada y responde con un mensaje que lleva el código, el texto y el sitio del error. La hoja se guarda en la carpeta **Scripts** como un archivo `.sql` normal.
-
 ## Trucos de programador
 
 Antes de cada ejecución, adivinamos la respuesta: cuántas filas llegarán, qué columnas, qué números. Lleva un segundo y atrapa los errores mejor que cualquier comprobación.
@@ -254,6 +256,10 @@ En el Mac donde se han hecho las capturas del libro, la línea de `version()` di
 
 **Al guardar se ha abierto la ventana Save as file.** Esta ventana guarda una copia de la hoja en otro sitio, y no necesitamos ninguna copia. Pulsamos **Cancel**. Si el punto blanco de la pestaña sigue ahí, elegimos en el menú **File → Save**.
 
+## Lo que hemos entendido
+
+Una conexión es la dirección guardada de un servidor: el ordenador (Host), la puerta (Port), la base de datos (Database) y el nombre (Username). DBeaver habla con el servidor a través del driver, un intérprete JDBC que descarga en la primera conexión. En el árbol de la conexión se ve el camino servidor → base de datos → esquema → tablas. Las notas se escriben en una hoja del editor SQL. `⌘↩` ejecuta una nota: la que tiene el cursor. La respuesta a `SELECT` llega siempre en forma de tabla. `AS` da nombre a una columna, y `version()` es una función que habla del servidor. Si una nota está estropeada, el servidor no ejecuta nada y responde con un mensaje que lleva el código, el texto y el sitio del error. La hoja se guarda en la carpeta **Scripts** como un archivo `.sql` normal. Así se conecta cualquier cliente con cualquier servidor PostgreSQL: hacen falta las mismas cuatro cosas, el ordenador, el puerto, la base de datos y el nombre.
+
 ## Tres preguntas
 
 **1. ¿Qué cuatro datos necesita DBeaver para encontrar el servidor y entrar?**
@@ -274,17 +280,29 @@ Solo la segunda nota, la que tiene el cursor. Se comprueba con el texto verde de
 No le dimos nombre al resultado, y PostgreSQL puso un nombre provisional. El nombre se lo da la palabra `AS`: `SELECT 1 + 1 AS answer;`.
 :::
 
-## Ejercicio
+## Calentamiento
 
-¿Cuántas horas tiene una semana? Se lo preguntamos al servidor con una sola nota y llamamos a la columna `hours_per_week`. Antes de ejecutarla, adivinamos la respuesta y el número de filas.
+Tres ejercicios sobre lo que ya sabemos y que nos servirá en cada trabajo futuro.
+
+**4. Hemos cerrado la ventana de Postgres\.app. ¿Sigue funcionando el servidor? ¿Podemos hacerle una pregunta ahora?**
 
 :::{dropdown} Respuesta
 
-```sql
-SELECT 7 * 24 AS hours_per_week;
-```
+Sí. La ventana de Postgres\.app es solo un panel de mandos. El servidor funciona en segundo plano mientras no lo paremos con el botón **Stop**.
+:::
 
-El signo `*` significa multiplicación en SQL. El servidor devolverá una tabla de una fila y una columna, `hours_per_week`, con el valor 168, y la línea de resumen dirá `1 row(s) fetched`.
+**5. La ventana de DBeaver ya no tiene el aspecto de siempre: han desaparecido paneles o se han estirado. ¿Cómo la devolvemos a su aspecto inicial?**
+
+:::{dropdown} Respuesta
+
+Con el menú **Window → Reset Perspective**. Un panel concreto que hayamos cerrado se recupera en el mismo menú **Window**, pulsando su nombre.
+:::
+
+**6. ¿Por qué el servidor encuentra una fila por sus valores y no por un número, como en Excel?**
+
+:::{dropdown} Respuesta
+
+En una tabla de la base de datos las filas no tienen número, y su orden no significa nada. Una fila se señala por sus valores: en la tabla de llamadas al 112, la fecha, el municipio, la localidad y el tipo de incidencia juntos.
 :::
 
 ## Fuentes

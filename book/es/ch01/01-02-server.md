@@ -2,9 +2,15 @@
 title: "Lección 1.2. Instalamos el servidor"
 ---
 
-En la lección 1.1 vimos que una base de datos es una sala de archivo con un archivero. El archivero es el servidor PostgreSQL: guarda los datos y responde a las notas escritas en SQL. Hasta ahora era solo una imagen. Hoy instalamos al archivero en nuestro ordenador.
-
 La lección tiene una sola idea: el servidor es un programa sin la ventana de siempre. Funciona en segundo plano y espera preguntas. Vamos a instalarlo, ponerlo en marcha y aprender a ver que de verdad funciona.
+
+## Lo que ya sabemos
+
+**Lo que ya tenemos.** Sabemos cómo funciona una base de datos. Es una sala de archivo con su archivero. El archivero es el servidor PostgreSQL: guarda los datos, cuida de ellos y responde a las preguntas. Las preguntas se le pasan en notas escritas en SQL, a través de un cliente: la ventanilla en la que escribimos la nota y leemos la respuesta. La respuesta llega siempre en forma de tabla, y el servidor encuentra la fila que buscamos por sus valores, no por un número.
+
+**Lo que aún no podemos hacer.** Hacer ni una sola pregunta de verdad: en nuestro ordenador no hay servidor, y no hay a quién entregar la nota.
+
+**Lo que haremos hoy.** Instalaremos al archivero en nuestro ordenador: pondremos el servidor PostgreSQL con PostGIS y aprenderemos a comprobar que funciona.
 
 ## Qué instalamos exactamente
 
@@ -13,7 +19,7 @@ Instalamos dos cosas, y es importante no confundirlas.
 - **PostgreSQL** es el propio servidor, nuestro archivero. Guarda los datos y responde a las preguntas.
 - **PostGIS** es un complemento del servidor. Estos complementos se llaman extensiones (en inglés, extension). PostGIS enseña a PostgreSQL a entender puntos, líneas y polígonos. Sin él, el servidor conoce números, texto y fechas, pero no sabe qué son las coordenadas de un apoyo o el contorno de un bosque.
 
-Una extensión se activa en dos pasos. Primero, sus archivos se instalan en el ordenador junto al servidor: es lo que hacemos hoy. Después se activa con un comando SQL en la base de datos donde hace falta; eso será en la lección 1.5, cuando tengamos nuestra propia base de datos. Es como un diccionario que hemos comprado y puesto en la estantería: ya está en casa, pero empezaremos a usarlo cuando lo abramos.
+Una extensión se activa en dos pasos. Primero, sus archivos se instalan en el ordenador junto al servidor: es lo que hacemos hoy. Después se activa con un comando SQL en la base de datos donde hace falta; eso lo haremos cuando tengamos nuestra propia base de datos. Es como un diccionario que hemos comprado y puesto en la estantería: ya está en casa, pero empezaremos a usarlo cuando lo abramos.
 
 Usamos **PostgreSQL 18 con PostGIS 3.6**. Todas las respuestas del servidor de este libro se han obtenido con esta versión. En noviembre de 2026 salió PostgreSQL 19, pero es muy nueva, y para aprender necesitamos la versión con la que todo está comprobado.
 
@@ -23,7 +29,7 @@ Hay una palabra nueva sin la que ya no podemos seguir.
 
 El servidor funciona en segundo plano y espera preguntas. Pero ¿cómo lo encuentra el cliente? En un ordenador funcionan muchos programas a la vez, y cada uno que espera visitas recibe su propia puerta con un número. Ese número se llama **puerto**. La puerta de PostgreSQL suele ser la número **5432**.
 
-En la lección 1.4, cuando conectemos DBeaver con el servidor, le diremos: el servidor está en este mismo ordenador, puerta 5432. Así encuentra el cliente al archivero.
+Cuando conectemos DBeaver con el servidor, le diremos: el servidor está en este mismo ordenador, puerta 5432. Así encuentra el cliente al archivero.
 
 De aquí sale una regla sencilla: en una puerta solo puede trabajar un servidor. Si en el ordenador ya hay otro PostgreSQL que ocupa la puerta 5432, el segundo no puede ponerse ahí. Lo vemos en «Errores posibles».
 
@@ -63,7 +69,7 @@ Leemos la ventana por partes.
 
 Postgres\.app no es el servidor ni un cliente. Es el interruptor y el cuadro de mandos: pone en marcha y para el servidor y muestra en qué estado está. Las preguntas se las haremos a través del cliente, DBeaver.
 
-En Mac no hace falta contraseña: Postgres\.app deja entrar sin contraseña a los programas del mismo ordenador. Pero cuando un programa nuevo se conecta al servidor por primera vez, Postgres\.app nos pide permiso. Lo veremos en la lección 1.4.
+En Mac no hace falta contraseña: Postgres\.app deja entrar sin contraseña a los programas del mismo ordenador. Pero cuando un programa nuevo se conecta al servidor por primera vez, Postgres\.app nos pide permiso. Lo veremos cuando conectemos DBeaver con el servidor.
 
 ## En Windows: el instalador de EDB
 
@@ -116,7 +122,7 @@ Ponemos una contraseña al usuario principal, `postgres`; DBeaver la necesitará
 sudo -u postgres psql -c '\password postgres'
 ```
 
-`sudo -u postgres` ejecuta el comando en nombre del usuario del sistema `postgres`. `psql` es el cliente de línea de comandos del que hablamos en la lección 1.1. `-c` ejecuta un solo comando y sale. `\password postgres` pone una contraseña al usuario `postgres`; el comando la pedirá dos veces. La apuntamos.
+`sudo -u postgres` ejecuta el comando en nombre del usuario del sistema `postgres`. `psql` es el cliente de línea de comandos: una ventanilla al servidor como DBeaver, pero sin ventanas; las notas se escriben como texto directamente en Terminal. `-c` ejecuta un solo comando y sale. `\password postgres` pone una contraseña al usuario `postgres`; el comando la pedirá dos veces. La apuntamos.
 
 El PostGIS de este repositorio puede ser más nuevo que la 3.6. Para nuestras lecciones no importa.
 
@@ -131,13 +137,7 @@ Ahora hacemos un experimento mental. Cerramos la ventana de Postgres\.app con la
 
 Después de reiniciar el Mac, conviene abrir Postgres\.app y echar un vistazo: si no pone Running, pulsamos **Start**.
 
-La prueba definitiva la tendremos en la lección 1.4, cuando el servidor responda a nuestra primera nota desde DBeaver.
-
-## Lo que hemos entendido
-
-El servidor PostgreSQL es un programa sin la ventana de siempre. Funciona en segundo plano, guarda los datos en su carpeta y espera preguntas en la puerta número 5432, el puerto. PostGIS es una extensión que enseña al servidor a entender la geometría; hoy hemos instalado sus archivos, y la activaremos en nuestra base de datos en la lección 1.5.
-
-En Mac, el servidor se maneja con Postgres\.app: Running significa que funciona, y Stop y Start son el interruptor. Cerrar la ventana no es parar el servidor.
+La prueba definitiva la tendremos cuando el servidor responda a nuestra primera nota desde DBeaver.
 
 ## Trucos de programador
 
@@ -161,8 +161,13 @@ Por eso Postgres\.app también nos recibe con un elefante.
 
 **En Linux sale `Unable to locate package postgresql-18`.** El sistema no ha encontrado el paquete: el repositorio oficial no se ha añadido. Repetimos los dos primeros comandos y volvemos a instalar el servidor.
 
-
 **En Linux DBeaver se conecta, pero ve el servidor antiguo.** En el ordenador hay dos PostgreSQL, y el nuevo se ha puesto en la puerta `5433`. Miramos el puerto con la orden `pg_lsclusters` y lo escribimos en la conexión.
+
+## Lo que hemos entendido
+
+El servidor PostgreSQL es un programa sin la ventana de siempre. Funciona en segundo plano, guarda los datos en su carpeta y espera preguntas en la puerta número 5432, el puerto. PostGIS es una extensión que enseña al servidor a entender la geometría; hoy hemos instalado sus archivos, y la activaremos cuando creemos nuestra propia base de datos.
+
+En Mac, el servidor se maneja con Postgres\.app: Running significa que funciona, y Stop y Start son el interruptor. Cerrar la ventana no es parar el servidor. Así se instala y se comprueba un servidor PostgreSQL en cualquier ordenador: solo cambian el programa de instalación y la forma de encenderlo.
 
 ## Tres preguntas
 
@@ -184,12 +189,29 @@ En el ordenador funcionan muchos programas, y cada uno que espera visitas escuch
 Sí. La ventana de Postgres\.app es solo el cuadro de mandos. El servidor sigue funcionando en segundo plano mientras no lo paremos con el botón Stop.
 :::
 
-## Ejercicio
+## Calentamiento
 
-Buscamos en nuestro ordenador qué versión tiene el servidor y en qué puerto espera preguntas. En Mac, en la ventana de Postgres\.app. En Windows, el puerto lo pusimos al instalar. En Linux, con el comando `pg_lsclusters` en Terminal.
+Tres ejercicios sobre lo que ya sabemos y que nos servirá en cada nota que escribamos.
+
+**4. ¿De qué tres partes consta una nota que encuentra un número en una tabla, y qué hace cada parte?**
 
 :::{dropdown} Respuesta
-En Mac, a la izquierda de la ventana de Postgres\.app pone `PostgreSQL 18` y `Port 5432 – v18`: versión 18, puerto 5432. En Windows, el puerto es el que dejamos en el instalador, `5432`. En Linux, `pg_lsclusters` muestra una línea con las columnas `Ver` y `Port`: para nuestro servidor dicen `18` y `5432`, y la columna `Status` dice `online`, es decir, que el servidor funciona.
+
+`SELECT` dice qué mostrar (qué columna), `FROM` de qué tabla y `WHERE` qué filas tomar (la condición). Por ejemplo: `SELECT incidents FROM calls_112 WHERE …`.
+:::
+
+**5. ¿Por qué en la nota se escribe `'Lena'` y no `'LENA'` ni `Lena`?**
+
+:::{dropdown} Respuesta
+
+El texto va entre comillas simples, y el servidor lo compara letra por letra. En los datos el municipio está escrito `Lena`, con la primera letra en mayúscula, así que `'LENA'` no encontrará nada. Y sin comillas, el servidor tomará la palabra por el nombre de una columna.
+:::
+
+**6. ¿Con qué se unen las condiciones si la fila tiene que cumplirlas todas a la vez?**
+
+:::{dropdown} Respuesta
+
+Con la palabra `AND`: `WHERE incident_date = '2018-10-28' AND municipality = 'Lena'`. La fila pasa solo si se cumplen todas las condiciones.
 :::
 
 ## Fuentes

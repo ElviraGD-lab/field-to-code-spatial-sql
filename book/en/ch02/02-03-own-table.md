@@ -4,34 +4,13 @@ title: "Lesson 2.3. Our own table"
 
 In the raw table `calls_112_raw` the date is just text, and the server compares it as text, letter by letter, not as time. So when we ask "which day is the first and which is the last", it answers wrongly, without any error. Today we build our own clean table, `calls_112`, where a date is a date, a number is a number and "empty" is a real `NULL`, and we move the data into it with a check.
 
+## What we already know
 
-## Warm-up
+**What we already have.** The database `pajares` holds the raw table `calls_112_raw`: the 112 calls about trees and power lines, exactly as in the file. 32,847 rows and 35,461 incidents, as in the data sheet. Five columns: `fecha`, `concejo`, `localidad` and `tipo_incidencia` are text of up to 50 characters (`varchar(50)`, chosen by the import wizard), and `numero_incidencias` is a whole number. We can ask the table questions: `SELECT … FROM … WHERE … ORDER BY … LIMIT`, conditions with `AND`, counting rows with `count(*)` and summing with `sum()`. We know that 9,533 rows have no locality recorded and that these cells hold an empty string `''`, not `NULL`, so `IS NULL` does not find them.
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
+**What we cannot do yet.** Trust the dates: for the database `fecha` is just text, and the dates are sorted by their first characters, not by time. And the empty localities are not stored as "there is no value" but as a text of zero letters.
 
-**1.** What does `SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;` return, and why?
-
-:::{dropdown} Answer
-0. The empty cells of `localidad` in the raw table are not `NULL` but an empty text `''`; the import wizard put it there instead of the mark "no value". They are found with the condition `localidad = ''`.
-:::
-
-**2.** In which order do the parts of a note go: `WHERE`, `LIMIT`, `SELECT`, `ORDER BY`, `FROM`?
-
-:::{dropdown} Answer
-`SELECT … FROM … WHERE … ORDER BY … LIMIT`.
-:::
-
-**3.** Why do we check two numbers after a load, and not one?
-
-:::{dropdown} Answer
-The number of rows checks that all rows arrived, and the sum, that the values went into the right columns and were read correctly. One number can match even when the load is wrong.
-:::
-
-**4.** What does `IF NOT EXISTS` do in the note `CREATE EXTENSION IF NOT EXISTS postgis;`?
-
-:::{dropdown} Answer
-It tells the server "switch it on if it is not on yet". When repeated, the command does not stop on an error; the server only reports that it skips it.
-:::
+**What we do today.** We build our own table, where every column has the right type and rules, and move the data into it with a check.
 
 ## Where text lies
 
@@ -107,9 +86,9 @@ We go through the columns:
 
 Three more things.
 
-**The names are English,** the same ones we saw in the note in lesson 1.1: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. The table is called `calls_112`, without `_raw`: this is our clean table. From now on in the book we work with it, and `calls_112_raw` stays as the original.
+**The names are English,** short and without spaces or special letters, so they are easy to write in notes: `incident_date`, `municipality`, `locality`, `incident_type`, `incidents`. The table is called `calls_112`, without `_raw`: this is our clean table. From now on in the book we work with it, and `calls_112_raw` stays as the original.
 
-**`NOT NULL` and `CHECK` are rules the server checks by itself** [2]. `NOT NULL` does not let an empty value in. `CHECK` does not let in a value for which the condition in brackets is false. If someone tries to put in a row without a date or with zero incidents, the server will refuse. A CSV file cannot do this, as we said in lesson 1.1.
+**`NOT NULL` and `CHECK` are rules the server checks by itself** [2]. `NOT NULL` does not let an empty value in. `CHECK` does not let in a value for which the condition in brackets is false. If someone tries to put in a row without a date or with zero incidents, the server will refuse. A CSV file cannot do this: we can write a word in a column of numbers, or 31 February in a date, and the file says nothing.
 
 **The `text` type is text of any length.** For the raw table the import wizard chose `varchar(50)`, and the longest value, 43 characters, fitted with only 7 to spare. `text` has no limit, and for names it is the usual choice in PostgreSQL.
 
@@ -145,7 +124,7 @@ What happens to the columns on the way:
 | `tipo_incidencia` | nothing | `incident_type` |
 | `numero_incidencias` | nothing | `incidents` |
 
-The new thing here is the function **`NULLIF(a, b)`**. If `a` equals `b`, it returns `NULL`; otherwise it returns `a` [4]. For `CAMPOMANES` it returns `CAMPOMANES`, and for an empty string `''` it returns `NULL`. This way the "text of zero letters" from lesson 2.2 becomes what it meant all along: "there is no value".
+The new thing here is the function **`NULLIF(a, b)`**. If `a` equals `b`, it returns `NULL`; otherwise it returns `a` [4]. For `CAMPOMANES` it returns `CAMPOMANES`, and for an empty string `''` it returns `NULL`. This way the empty string, the "text of zero letters" that the import wizard put into the empty cells, becomes what it meant all along: "there is no value".
 
 The server moves all the rows at once and checks our rules for each one. If even one row breaks a rule, it moves nothing. How many rows do we expect? As many as in the raw table: 32,847.
 
@@ -231,164 +210,6 @@ We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename
 
 ![Fig. 9. The sheet saved under the name 02_03_own_table (1).](../../images/ch02/02-03-09-saved.png)
 
-
-## Spot the error
-
-The server ran every note below without a single error. Let us find what is wrong with them.
-
-**5.** The copy worked: `Updated Rows 32847`. But the check gave `with_locality` 32,847, not 23,314.
-
-```sql
-INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
-SELECT to_date(fecha, 'DD/MM/YYYY'), concejo, localidad, tipo_incidencia, numero_incidencias
-FROM calls_112_raw;
-```
-
-:::{dropdown} Answer
-`NULLIF(localidad, '')` is missing: the empty text came across as empty text, and `count(locality)` counted it as a value. The right form is `NULLIF(localidad, '')` in place of `localidad`. The table is emptied before the copy is repeated, otherwise there would be twice as many rows.
-:::
-
-**6.** Question: "how many rows of the clean table have no locality?". The answer is 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE locality = '';
-```
-
-:::{dropdown} Answer
-The clean table no longer has empty texts: `NULLIF` turned them into `NULL`, and `NULL` is not equal even to an empty text. The right condition is `WHERE locality IS NULL`: 9,533 rows.
-:::
-
-**7.** The copy worked, and the check of rows, sum and dates matched. But the column `municipality` now holds `Caída de árbol` and `Árbol o rama sobre vía o vehículo`.
-
-```sql
-INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
-SELECT to_date(fecha, 'DD/MM/YYYY'), tipo_incidencia, NULLIF(localidad, ''), concejo, numero_incidencias
-FROM calls_112_raw;
-```
-
-:::{dropdown} Answer
-The columns of `SELECT` go into the columns of `INSERT` by position, not by meaning. The incident type and the municipality swapped places. Both columns are text and required, so the rules did not help, and a check with numbers does not see this error. We look at a few rows and count distinct values: `count(DISTINCT municipality)` must give 78, not 5.
-:::
-
-**8.** A colleague built the same table but wrote the rule of the column `incidents` like this. The server accepted a row with zero incidents without complaint.
-
-```sql
-incidents integer NOT NULL CHECK (incidents >= 0)
-```
-
-:::{dropdown} Answer
-`>=` means "greater than or equal to", so zero gets through. By the meaning of a row, a row only appears if there was at least one incident: the rule must be `CHECK (incidents > 0)`.
-:::
-
-## Practice
-
-Now we ask all the questions of the clean table `calls_112`.
-
-**9.** How many rows are there for 28 October 2018? We write the date the way the server understands it.
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112 WHERE incident_date = '2018-10-28';
-```
-
-227 rows, as many as in the raw table with `fecha = '28/10/2018'`.
-:::
-
-**10.** What are the first and the last day of calls in Lena?
-
-:::{dropdown} Answer
-```sql
-SELECT min(incident_date) AS first_day, max(incident_date) AS last_day
-FROM calls_112
-WHERE municipality = 'Lena';
-```
-
-2012-07-02 and 2026-11-08.
-:::
-
-**11.** How many rows of Lena have no locality recorded? We write the condition for the clean table.
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality IS NULL;
-```
-
-185 rows.
-:::
-
-**12.** What does this note return, and which icon will the heading of the answer column have?
-
-```sql
-SELECT to_date('03/11/2019', 'DD/MM/YYYY');
-```
-
-:::{dropdown} Answer
-The date 2019-11-03; the heading shows the clock icon: it is now the type `date`, not text.
-:::
-
-**13.** What does this note return in the columns `a` and `b`?
-
-```sql
-SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
-```
-
-:::{dropdown} Answer
-```sql
-SELECT NULLIF('Lena', 'Lena') AS a, NULLIF('Lena', '') AS b;
-```
-
-`a`: `[NULL]`, because the values are equal and `NULLIF` returned `NULL`. `b`: `Lena`, because the values differ and the first one comes back.
-:::
-
-**14.** Let us apply the same to other data. We design a table of sensor readings: which sensor, on which day and which reading, a whole number not below zero. All three values are required.
-
-:::{dropdown} Answer
-For example:
-
-```sql
-CREATE TABLE sensor_readings (
-    sensor_id    text    NOT NULL,
-    reading_date date    NOT NULL,
-    reading      integer NOT NULL CHECK (reading >= 0)
-);
-```
-:::
-
-**15.** Which error code will the server answer if we insert into `calls_112` a row with no municipality, `NULL` in its place?
-
-:::{dropdown} Answer
-`23502`, a `NOT NULL` violation. The row will not be inserted.
-:::
-
-**16.** How many rows does the table have for its very last day? First we find that day, then we count.
-
-:::{dropdown} Answer
-```sql
-SELECT max(incident_date) FROM calls_112;
-SELECT count(*) FROM calls_112 WHERE incident_date = '2026-11-19';
-```
-
-The last day is 2026-11-19, with 4 rows. Later we will learn to ask such questions in a single note.
-:::
-
-## Explain it in your own words
-
-**17.** Why does a date stored as text "lie" when compared, while a date of the type `date` does not?
-
-:::{dropdown} Answer
-Text is compared character by character from left to right, and in our form the day comes first: the server compares days and hardly ever reaches the year. The type `date` stores the time itself, and dates are compared as dates.
-:::
-
-**18.** Why write the rules `NOT NULL` and `CHECK` into the table itself, if we could simply check the data carefully before loading it?
-
-:::{dropdown} Answer
-People make mistakes, while the server checks the rule on every row, always and for every client: DBeaver, QGIS, a script. A wrong row simply does not get into the table, and a year from now we will not have to hunt for where a row with zero incidents came from.
-:::
-
-## What we understood
-
-The column type decides how the server understands values. A date written as text is compared letter by letter, and `min` and `max` give a wrong answer without any error. `to_date()` turns text into a date by a pattern. We design our own table with the `CREATE TABLE` command: a name, a type and rules for each column. `NOT NULL` forbids an empty value, `CHECK` forbids a value for which the condition is false, and the server checks these rules on every insert. `INSERT INTO … SELECT` moves data from one table to another and tidies it up on the way. `NULLIF` turns an empty string into `NULL`. `count(*)` counts all rows, `count(column)` only the rows with a value in that column. After a move comes a check, just as after a load.
-
 ## Programmer's tricks
 
 We do not edit the raw table; we build a clean one next to it. Then any cleaning step can be checked against the original, and if something goes wrong, the clean table can be built again.
@@ -415,46 +236,139 @@ We look once more at how DBeaver writes the date: `2012-06-15`. This is the inte
 
 **The new table does not show in the tree.** We select the **Tables** folder itself and press `F5`.
 
+**In the clean table, `WHERE locality = ''` returns 0.** That is how it should be: during the move, `NULLIF` turned the empty string into `NULL`. In the clean table we look for empty localities with `WHERE locality IS NULL`.
+
+**The check adds up, but the `municipality` column holds incident types.** In `INSERT … SELECT` the columns after `SELECT` are not in the same order as in the brackets after the table name. The server places the values in order – the first into the first column, the second into the second – and does not check the meaning. A check of the number of rows, the sum and the dates does not see this. We check the order of the columns and look at the first rows of the table.
+
+**The rule does not hold: a row with zero incidents got in.** The rule says `CHECK (incidents >= 0)`, but zero incidents in a row make no sense. We need `CHECK (incidents > 0)`.
+
+## What we understood
+
+The column type decides how the server understands values. A date written as text is compared letter by letter, and `min` and `max` give a wrong answer without any error. `to_date()` turns text into a date by a pattern. We design our own table with the `CREATE TABLE` command: a name, a type and rules for each column. `NOT NULL` forbids an empty value, `CHECK` forbids a value for which the condition is false, and the server checks these rules on every insert. `INSERT INTO … SELECT` moves data from one table to another and tidies it up on the way. `NULLIF` turns an empty string into `NULL`. `count(*)` counts all rows, `count(column)` only the rows with a value in that column. After a move comes a check, just as after a load. This is how a clean table is built from any raw table: we design the columns with types and rules, move the data with `INSERT … SELECT` and check the result against the source.
+
 ## Three questions
 
-**19. Why did `max(fecha)` in the raw table return 31/12/2025, although the data run to November 2026?**
+**1. Why did `max(fecha)` in the raw table return 31/12/2025, although the data run to November 2026?**
 
 :::{dropdown} Answer
+
 In the raw table `fecha` is text, and text is compared character by character from left to right. The day comes first in the date, and `31` is larger than `19`, so `31/12/2025` came out as "last". The comparison never reached the year.
 :::
 
-**20. Why does the `locality` column have no `NOT NULL` rule?**
+**2. Why does the `locality` column have no `NOT NULL` rule?**
 
 :::{dropdown} Answer
+
 Because 9,533 rows have no locality recorded. With a `NOT NULL` rule the server would refuse to move those rows, and the whole move would fail.
 :::
 
-**21. What is the difference between `count(*)` and `count(locality)`?**
+**3. What is the difference between `count(*)` and `count(locality)`?**
 
 :::{dropdown} Answer
+
 `count(*)` counts all rows. `count(locality)` counts only the rows where `locality` has a value, that is, is not `NULL`. In our table that is 32,847 and 23,314.
 :::
 
-## Exercise
+## Warm-up
 
-**22.** We check the second rule, `NOT NULL`. We try to insert a row without a date: in place of the date we write `NULL`, and we set incidents to 1 so as not to break `CHECK`. Before running it, we think: which rule will be broken, and which error code will the server answer with?
+The first five tasks go through the steps of the lesson in order on less data: only the rows of Lena. We build the practice table `calls_lena` the same way we built `calls_112`.
+
+**4. How many rows of Lena are in the raw table, and which first and last day do `min(fecha)` and `max(fecha)` give?**
 
 :::{dropdown} Answer
-The note:
 
 ```sql
-INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
-VALUES (NULL, 'Lena', NULL, 'Caída de árbol', 1);
+SELECT count(*), min(fecha), max(fecha) FROM calls_112_raw WHERE concejo = 'Lena';
 ```
 
-The server refuses:
+584 rows; the "first day" is 01/01/2019, and the "last" is 31/12/2022. Both are wrong: here the date is text, and the server compares it by its first characters.
+:::
 
-```text
-SQL Error [23502]: ERROR: null value in column "incident_date" of relation "calls_112" violates not-null constraint
-  Detail: Failing row contains (null, Lena, null, Caída de árbol, 1).
+**5. What are the real first and last days for Lena?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT min(to_date(fecha, 'DD/MM/YYYY')), max(to_date(fecha, 'DD/MM/YYYY'))
+FROM calls_112_raw
+WHERE concejo = 'Lena';
 ```
 
-This is code `23502`, a `NOT NULL` violation. The row was not inserted: the table still has 32,847 rows.
+2012-07-02 and 2026-11-08. `to_date` turns the text into a date by the pattern `DD/MM/YYYY`, and `min` and `max` now compare time.
+:::
+
+**6. We create the practice table `calls_lena`, built the same way as `calls_112`.**
+
+:::{dropdown} Answer
+
+```sql
+CREATE TABLE calls_lena (
+    incident_date date    NOT NULL,
+    municipality  text    NOT NULL,
+    locality      text,
+    incident_type text    NOT NULL,
+    incidents     integer NOT NULL CHECK (incidents > 0)
+);
+```
+
+DBeaver answers `Updated Rows 0`: the table has been created empty.
+:::
+
+**7. We move the rows of Lena into it. How many rows will be moved?**
+
+:::{dropdown} Answer
+
+```sql
+INSERT INTO calls_lena (incident_date, municipality, locality, incident_type, incidents)
+SELECT to_date(fecha, 'DD/MM/YYYY'), concejo, NULLIF(localidad, ''), tipo_incidencia, numero_incidencias
+FROM calls_112_raw
+WHERE concejo = 'Lena';
+```
+
+`Updated Rows 584` – all the rows of Lena. It differs from the note in the lesson only in the last line: `WHERE` picks the rows of Lena before the move.
+:::
+
+**8. We check the new table: rows, incidents, rows with a locality, first and last day.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) AS n_rows, sum(incidents) AS n_incidents, count(locality) AS with_locality,
+       min(incident_date) AS first_day, max(incident_date) AS last_day
+FROM calls_lena;
+```
+
+584 rows, 617 incidents, 399 rows with a locality, 2012-07-02 and 2026-11-08. The rows and the days match the answers to tasks 4 and 5, and the 584 − 399 = 185 rows without a locality now hold a real `NULL`. We will not need the table `calls_lena` again; we can leave it.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. How do we find the rows of the raw table that have no locality recorded, and why not with `IS NULL`?**
+
+:::{dropdown} Answer
+
+`SELECT count(*) FROM calls_112_raw WHERE localidad = '';` – 9,533 rows. The empty cells of the raw table hold an empty string `''`, which is a value, and `IS NULL` does not see it.
+:::
+
+**10. We show the five rows of Lena with the most incidents, so that the order of equal values does not depend on chance. How many incidents are in the first row?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT * FROM calls_112_raw
+WHERE concejo = 'Lena'
+ORDER BY numero_incidencias DESC, fecha
+LIMIT 5;
+```
+
+4 incidents. The parts of the note go in a strict order: `SELECT … FROM … WHERE … ORDER BY … LIMIT`; the second sort key fixes the order of equal rows.
+:::
+
+**11. Which three file-reading settings do we check against the data sheet in the Import Data wizard?**
+
+:::{dropdown} Answer
+
+**Encoding** (ours is `utf-8`), **Column delimiter** (in the 112 file it is `;`) and **Header position** (where the column names are; ours is `top`). DBeaver does not work them out by itself.
 :::
 
 ## Sources

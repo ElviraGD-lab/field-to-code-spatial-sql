@@ -2,7 +2,7 @@
 title: "Lesson 2.2. First questions"
 ---
 
-In lesson 2.1 the table of 112 calls came into the database in full. Now we learn to ask it questions. For this a `SELECT` note has several parts, and each has its own job:
+The table of 112 calls is already in our database in full. Now we learn to ask it questions. For this a `SELECT` note has several parts, and each has its own job:
 
 - `SELECT`: which columns to show;
 - `FROM`: from which table;
@@ -12,34 +12,15 @@ In lesson 2.1 the table of 112 calls came into the database in full. Now we lear
 
 We will add them one at a time. At the end of the lesson we ask the table about a real event, 28 October 2018 in Lena, and see where the table can give a wrong answer without a single error.
 
+## What we already know
 
-## Warm-up
+**What we already have.** The PostgreSQL server is running on our computer. It stores the data and answers questions itself; we never open the database files, but ask the server questions with notes in SQL. We write the notes in DBeaver: it sends them to the server and shows us the answer as a table. We have our own database `pajares`, in UTF8 encoding (in it every Spanish letter, `ó` or `ñ`, is one letter) and with PostGIS switched on.
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
+The database holds the table `calls_112_raw`: the 112 calls about trees and power lines, exactly as in the file. It has five columns: `fecha` (the date), `concejo` (the municipality), `localidad` (the locality), `tipo_incidencia` (the incident type) and `numero_incidencias` (the number of incidents). All the values are as they were in the file; the date, too, is just text for now. Two numbers that matched the data sheet proved that the file loaded in full: 32,847 rows and 35,461 incidents. For that we have already written one note: `SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;`.
 
-**1.** Which two control numbers proved that the 112 file was loaded complete?
+**What we cannot do yet.** We can count the whole table, but we cannot ask it about anything specific: show only the columns we need, take the rows of one day or one municipality, put them in order from largest to smallest, or find the rows where a value is missing.
 
-:::{dropdown} Answer
-32,847 rows and 35,461 incidents, the sum of the column `numero_incidencias`.
-:::
-
-**2.** What does `count(*)` count, and what does `sum(numero_incidencias)` work out?
-
-:::{dropdown} Answer
-`count(*)` counts rows; `sum(numero_incidencias)` adds up the values of the column over all rows.
-:::
-
-**3.** Which note do we run first in every new database, and which answer do we expect?
-
-:::{dropdown} Answer
-`SHOW server_encoding;`; we expect `UTF8`.
-:::
-
-**4.** Why did it take four conditions at once to point to one row of the 112 table?
-
-:::{dropdown} Answer
-The server finds a row by its values. On one day in one place there are several incident types, and a municipality has many localities, so only the date, the municipality, the locality and the type together point to one row.
-:::
+**What we do today.** We learn all of this. These parts appear in almost every note we will write from now on, in any database.
 
 ## A new sheet
 
@@ -51,7 +32,7 @@ In **Connections** we select the **pajares** connection, then **SQL ▾ → New 
 SELECT * FROM calls_112_raw LIMIT 5;
 ```
 
-`*` after `SELECT` means "all columns". `LIMIT 5` means "show only five rows". Without it DBeaver would start fetching the whole table in portions of 200 rows. How many columns will the answer have, and what will they be called? Five, with the names we gave them when loading. `⌘↩`:
+`*` after `SELECT` means "all columns". `LIMIT 5` means "show only five rows". Without it DBeaver would start fetching the whole table in portions of 200 rows: that is how many rows it takes from the server at a time, and the rest come to the screen in the next portions. How many columns will the answer have, and what will they be called? Five, with the names we gave them when loading. `⌘↩`:
 
 ![Fig. 1. The note (1); the Value panel (2) has taken space on the right, and the fifth column has gone past the edge; 5 rows arrived (3).](../../images/ch02/02-02-01-select-star.png)
 
@@ -73,7 +54,7 @@ There are now two notes on the sheet. Notes are separated by semicolons, and `�
 
 There are three columns, and they stand **in the order we listed them**. `numero_incidencias` is fifth in the table but third in the answer. The order of columns in the answer is set by `SELECT`, not by the table.
 
-The icons in the headers show the column type: `A-Z` for text, `123` for numbers. This is why the numbers are aligned to the right and the text to the left. `fecha` has `A-Z` too: for the database our date is still just text. We will fix this in lesson 2.3.
+The icons in the headers show the column type: `A-Z` for text, `123` for numbers. This is why the numbers are aligned to the right and the text to the left. `fecha` has `A-Z` too: for the database our date is still just text. We will fix this when we build our own clean table.
 
 At the bottom is the summary line: `5 row(s) fetched - 0.002s`.
 
@@ -83,21 +64,21 @@ We do not delete the old notes. The sheet becomes a notebook with all the questi
 
 So far we have been choosing columns. Now we choose rows. This is what `WHERE` is for: after it comes a condition, and the server keeps only the rows for which it is true.
 
-How many rows are there in the table for 28 October 2018, the day of the snowfall from the prologue?
+How many rows are there in the table for 28 October 2018, the day of the heavy snowfall in Asturias?
 
 ```sql
 SELECT count(*) FROM calls_112_raw WHERE fecha = '28/10/2018';
 ```
 
 - `WHERE fecha = '28/10/2018'` keeps only the rows where `fecha` equals `28/10/2018`.
-- The value is in **single quotes**: this is how text is written in SQL. Double quotes are for the names of tables and columns.
+- The value is in **single quotes**: this is how text is written in SQL. Double quotes mean something quite different: they are for the names of tables and columns when a name has capital letters, spaces or special signs, for example `"Número de incidencias"`. The server takes text in double quotes for the name of a column.
 - Text is compared character for character. `'28/10/2018'` will be found, but `'28/10/18'` or `'2018-10-28'` will not: the date is written in the file exactly this way.
 
 `count(*)` now counts not the whole table but only the rows that passed `WHERE`. First the filter, then the count.
 
 ![Fig. 3. Filtering by date (1) and the answer, 227 rows (2).](../../images/ch02/02-02-03-where-count.png)
 
-227 rows in one day. Is that a lot or a little? So far we can only count the rows of one day, and we cannot yet compare it with the others. In lesson 3.3, "Totals by group", we will see how to count the rows of every day at once and find the hardest days.
+227 rows in one day. Is that a lot or a little? So far we can only count the rows of one day, and we cannot yet compare it with the others. We will see how to count the rows of every day at once and find the hardest days when we learn to work out totals by group.
 
 The answer column is called `count`: we did not give it a name with `AS`, so the server named it after the function.
 
@@ -145,7 +126,7 @@ To make the answer independent of chance, we add a second sort key:
 SELECT * FROM calls_112_raw ORDER BY numero_incidencias DESC, fecha LIMIT 6;
 ```
 
-First the rows are put in order by the number of incidents, and when the number is equal, by the second column. The sixth row will now always be the one for 02/11/2023 from Gijón. We notice something odd: 21/12/2019 is earlier, yet it ended up behind. Our date is text, and text is sorted by its first characters, and `02` comes before `21`. We will come back to this in lesson 2.3.
+First the rows are put in order by the number of incidents, and when the number is equal, by the second column. The sixth row will now always be the one for 02/11/2023 from Gijón. We notice something odd: 21/12/2019 is earlier, yet it ended up behind. Our date is text, and text is sorted by its first characters, from left to right: `02` comes before `21`, and the year and the month stand at the end and hardly take part in the comparison. The server can put the dates in the right order only when the date becomes a real date; we will do that when we build our own clean table.
 
 ## No value: `NULL`
 
@@ -200,166 +181,13 @@ We compare two answers to what is, in meaning, the same question, "how many rows
 
 Both notes are correct SQL, and the server complained about neither. Only the one that takes into account **how the data went into the database** gave the right answer. This is the most dangerous kind of error: it is silent, and the number it produces looks plausible.
 
-In lesson 2.3, when we build the clean table, we will turn these empty strings into a real `NULL`.
+When we build our own clean table, we will turn these empty strings into a real `NULL`.
 
 ## We save the sheet
 
 We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `02_02_first_questions.sql`. This is the study script of lesson 2.2, and from now on we call it by this name.
 
 ![Fig. 9. The sheet saved under the name 02_02_first_questions (1).](../../images/ch02/02-02-09-saved.png)
-
-
-## Spot the error
-
-Each note ran without an error. But the answer does not answer the question we asked. Let us find why and fix it.
-
-**5.** Question: "do all rows have a locality?". The note returned 0, and we decided that they all do.
-
-```sql
-SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
-```
-
-:::{dropdown} Answer
-The empty cells hold not `NULL` but an empty text `''`. `IS NULL` does not see them. The right note is `WHERE localidad = ''`: 9,533 rows without a locality.
-:::
-
-**6.** Question: "the five rows with the most incidents". The answer has five rows, each with a single incident.
-
-```sql
-SELECT * FROM calls_112_raw ORDER BY numero_incidencias LIMIT 5;
-```
-
-:::{dropdown} Answer
-Without `DESC` the rows go in ascending order, and the smallest values come first. We add `DESC`: `ORDER BY numero_incidencias DESC`.
-:::
-
-**7.** Question: "the five earliest rows of the table". Today the answer starts with 15/06/2012 and looks right.
-
-```sql
-SELECT * FROM calls_112_raw LIMIT 5;
-```
-
-:::{dropdown} Answer
-Without `ORDER BY` the server promises no order; matching the file is a coincidence of a fresh load. We ask for the order explicitly:
-
-```sql
-SELECT * FROM calls_112_raw ORDER BY fecha LIMIT 5;
-```
-
-But even this does not yet give the earliest dates: see the next question.
-:::
-
-**8.** Question: "the three earliest dates". The answer is `01/01/2014` three times, although the data starts in 2012.
-
-```sql
-SELECT fecha FROM calls_112_raw ORDER BY fecha LIMIT 3;
-```
-
-:::{dropdown} Answer
-Our date is text, and text is sorted by its first characters: `01/01/2014` starts with `01` and comes before `15/06/2012`. Dates can only be sorted properly once the column has the type `date`, which we will do when we build the clean table.
-:::
-
-## Practice
-
-We write all the notes on the same sheet, under the notes of the lesson.
-
-**9.** How many rows and how many incidents does the table have for 3 November 2019?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
-FROM calls_112_raw
-WHERE fecha = '03/11/2019';
-```
-
-306 rows and 423 incidents.
-:::
-
-**10.** And how many of them are in Lena?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, sum(numero_incidencias) AS n_incidents
-FROM calls_112_raw
-WHERE fecha = '03/11/2019' AND concejo = 'Lena';
-```
-
-2 rows and 3 incidents.
-:::
-
-**11.** We show the five rows of Lena with the most incidents. So that the answer does not depend on chance, we add a second sort key. How many incidents are in the first row?
-
-:::{dropdown} Answer
-```sql
-SELECT * FROM calls_112_raw
-WHERE concejo = 'Lena'
-ORDER BY numero_incidencias DESC, fecha
-LIMIT 5;
-```
-
-The first row has 4 incidents. Lena has three such rows (04/02/2018, 05/02/2018 and 28/10/2018), followed by two rows with 3.
-:::
-
-**12.** How many rows of Lena have no locality recorded?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112_raw WHERE concejo = 'Lena' AND localidad = '';
-```
-
-185 rows.
-:::
-
-**13.** How many rows of the type "Caída de árbol" are there for 28/10/2018 in the whole table?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112_raw
-WHERE fecha = '28/10/2018' AND tipo_incidencia = 'Caída de árbol';
-```
-
-72 rows.
-:::
-
-**14.** What does the note `SELECT NULL = NULL;` return, and why?
-
-:::{dropdown} Answer
-`[NULL]`: comparing with something unknown gives something unknown. The server cannot say whether two values it does not know are equal. That is why emptiness has its own check, `IS NULL`.
-:::
-
-**15.** We put the parts of the note in the right order: `LIMIT 5`, `FROM calls_112_raw`, `ORDER BY fecha`, `WHERE concejo = 'Lena'`, `SELECT *`.
-
-:::{dropdown} Answer
-```sql
-SELECT * FROM calls_112_raw WHERE concejo = 'Lena' ORDER BY fecha LIMIT 5;
-```
-
-The order is strict: `SELECT … FROM … WHERE … ORDER BY … LIMIT`.
-:::
-
-**16.** Apart from the number of columns, how do the answers to `SELECT * FROM calls_112_raw LIMIT 5;` and `SELECT fecha, concejo FROM calls_112_raw LIMIT 5;` differ?
-
-:::{dropdown} Answer
-In nothing but the columns: the rows are the same if the server returns them in the same order. But without `ORDER BY` the order is not promised, and the five rows of the two answers can be different.
-:::
-
-## Explain it in your own words
-
-**17.** How is `NULL` different from an empty text `''`? We explain it with a sheet of paper.
-
-:::{dropdown} Answer
-`NULL`: there is no sheet at all; the value is unknown. `''`: there is a sheet, but it is blank; the value exists and is a text of zero letters. So `IS NULL` finds the first and `= ''` the second.
-:::
-
-**18.** Why can we not rely on the order of rows without `ORDER BY`, even when it looks right?
-
-:::{dropdown} Answer
-The server hands back rows in whatever order is easiest for it to read them. After a load this matches the file, but after some changes or on another server the order can differ. Only `ORDER BY` gives an order we can rely on.
-:::
-
-## What we understood
-
-A `SELECT` note is assembled from parts in a strict order: `SELECT` chooses the columns, `FROM` the table, `WHERE` picks the rows, `ORDER BY` puts them in order, and `LIMIT` cuts off the number we need. Text is written in single quotes and compared character for character. `AND` requires both conditions to be true. Without `ORDER BY` no order of rows is promised, and when values are equal the order is fixed with a second sort key. In our table a row is not a call but a group of identical incidents, so incidents are summed, not counted. `NULL` is the absence of a value, and we find it with `IS NULL`. The empty string `''` is a value, and we find it with `= ''`.
 
 ## Programmer's tricks
 
@@ -387,38 +215,126 @@ In PostgreSQL the empty string and `NULL` are different things, as the SQL stand
 
 **`WHERE localidad = NULL` returned 0 rows.** This is not how `NULL` is found: a comparison with something unknown is never true. We need `IS NULL`.
 
+**The smallest values come instead of the largest.** `ORDER BY` has no `DESC`, so the rows are in ascending order: that is how the server sorts by default. We add `DESC`.
+
+**The earliest dates are not the earliest.** In the raw table the date is text, and it is sorted by its first characters: `01/01/2014` comes before `15/06/2012`. As long as the date is stored as text, it cannot be put in order of time.
+
+## What we understood
+
+A `SELECT` note is assembled from parts in a strict order: `SELECT` chooses the columns, `FROM` the table, `WHERE` picks the rows, `ORDER BY` puts them in order, and `LIMIT` cuts off the number we need. Text is written in single quotes and compared character for character. `AND` requires both conditions to be true. Without `ORDER BY` no order of rows is promised, and when values are equal the order is fixed with a second sort key. In our table a row is not a call but a group of identical incidents, so incidents are summed, not counted. `NULL` is the absence of a value, and we find it with `IS NULL`. The empty string `''` is a value, and we find it with `= ''`. These five parts of a note work with any table in any database: only the names of the tables and columns and the values in the conditions change.
+
 ## Three questions
 
-**19. Why can we not rely on the order of rows in the answer without `ORDER BY`, even if today it matches the order of the file?**
+**1. Why can we not rely on the order of rows in the answer without `ORDER BY`, even if today it matches the order of the file?**
 
 :::{dropdown} Answer
+
 SQL promises no order of rows at all unless we ask for one explicitly. The server returns rows in whatever order is easiest for it to read, and after changes to the table this order can change.
 :::
 
-**20. The table has 15 rows for Lena on 28/10/2018. Can we say there were 15 incidents?**
+**2. The table has 15 rows for Lena on 28/10/2018. Can we say there were 15 incidents?**
 
 :::{dropdown} Answer
+
 No. A row is a group of identical incidents: day, municipality, locality and type. How many there were is recorded in `numero_incidencias`. The number of incidents is the sum of this column, not the count of rows.
 :::
 
-**21. Why did `WHERE localidad IS NULL` return 0, although the table has empty cells?**
+**3. Why did `WHERE localidad IS NULL` return 0, although the table has empty cells?**
 
 :::{dropdown} Answer
+
 The empty cells hold an empty string `''`, not `NULL`. An empty string is a value, and `IS NULL` does not find it. Such rows can be found with `WHERE localidad = ''`.
 :::
 
-## Exercise
+## Warm-up
 
-**22.** How many **incidents** (not rows) were there in Campumanes on 28 October 2018? Before running the note, we recall: which column records the number of incidents, and how is the locality called in the data?
+The first five tasks go through the steps of the lesson in order, only with another day and another municipality: 3 November 2019 and Siero. We write all the notes on the same sheet, below the notes of the lesson.
+
+**4. How many rows does the table have for 3 November 2019?**
 
 :::{dropdown} Answer
+
 ```sql
-SELECT sum(numero_incidencias) AS n_incidents
-FROM calls_112_raw
-WHERE fecha = '28/10/2018' AND concejo = 'Lena' AND localidad = 'CAMPOMANES';
+SELECT count(*) FROM calls_112_raw WHERE fecha = '03/11/2019';
 ```
 
-The server returns **5**: 1 "Caída de tendido eléctrico o poste", 2 "Caída de árbol" and 2 "Árbol o rama sobre vía o vehículo". There are three rows. `WHERE` can have as many conditions as we like, each added with `AND`. A note can be split over several lines: the server reads it up to the semicolon.
+306 rows. We write the date the way it is written in the file: `'03/11/2019'`, in single quotes.
+:::
+
+**5. How many of them are in Siero, and how many incidents were there?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*), sum(numero_incidencias)
+FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Siero';
+```
+
+13 rows and 17 incidents. There are more incidents than rows: one row can record several identical incidents, so incidents are added up with `sum`, and rows are counted with `count(*)`.
+:::
+
+**6. We show the three rows of Siero for that day with the most incidents. Where were there the most?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT * FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Siero'
+ORDER BY numero_incidencias DESC
+LIMIT 3;
+```
+
+The first row is LUGONES, with 3 "Caída de árbol" incidents. `DESC` puts the largest values first, and `LIMIT 3` cuts off three rows after they have been sorted.
+:::
+
+**7. In second and third place there are two rows with the same number of incidents, 2 each. What do we add to the note so that their order does not depend on chance?**
+
+:::{dropdown} Answer
+
+A second sort key: `ORDER BY numero_incidencias DESC, tipo_incidencia`. When the number of incidents is equal, the server puts the rows in order by incident type, and the order stays the same every time.
+:::
+
+**8. How many rows of Siero for that day have no locality recorded? We check with both tests, `IS NULL` and `= ''`.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad IS NULL;
+
+SELECT count(*) FROM calls_112_raw
+WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad = '';
+```
+
+`IS NULL` gives 0, and `= ''` gives 4. The right answer is 4: the empty cells hold an empty string, not `NULL`.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. Which note checks a loaded table against the data sheet, and what must it return for `calls_112_raw`?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;
+```
+
+32,847 rows and 35,461 incidents. The number of rows proves that all the rows arrived, and the sum proves that the values went into the right columns.
+:::
+
+**10. Which note checks the encoding of the database, and which answer do we need?**
+
+:::{dropdown} Answer
+
+`SHOW server_encoding;` – the answer `UTF8`. Only in this encoding does every letter like `ó` or `ñ` count as one letter.
+:::
+
+**11. How do we give an answer column our own name? What does `SELECT 1 + 1 AS result;` return?**
+
+:::{dropdown} Answer
+
+The name goes after the word `AS`. The server returns one row: the column is called `result`, and it holds the number 2.
 :::
 
 ## Sources
@@ -427,4 +343,4 @@ The server returns **5**: 1 "Caída de tendido eléctrico o poste", 2 "Caída de
 2. PostgreSQL 18 Documentation, 7.5. Sorting Rows (ORDER BY): without sorting, rows are returned in an unspecified order; `ASC` is the default – https://www.postgresql.org/docs/18/queries-order.html (checked 14.12.2026).
 3. PostgreSQL 18 Documentation, 9.2. Comparison Functions and Operators: `IS NULL`; a comparison with `NULL` gives `NULL`, that is, "unknown" – https://www.postgresql.org/docs/18/functions-comparison.html (checked 14.12.2026).
 4. Oracle Database SQL Language Reference, Nulls: Oracle stores a zero-length string as `NULL` – https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Nulls.html (checked 14.12.2026).
-5. The book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» All the numbers in the lesson were obtained with queries to the table `calls_112_raw` on 14.12.2026.
+5. The book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» All the numbers in the lesson were obtained with queries to the table `calls_112_raw` on 14.12.2026, and those in the warm-up on 18.12.2026.

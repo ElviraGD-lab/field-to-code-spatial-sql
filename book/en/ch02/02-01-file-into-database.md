@@ -2,32 +2,15 @@
 title: "Lesson 2.1. The file comes into the database"
 ---
 
-Until now we have been preparing the place: the server, the client and our own database `pajares` with PostGIS. Today real data come into the database for the first time: the table of 112 Asturias calls that we looked at in the browser in lesson 1.1.
+The idea of the lesson: loading a file is not enough; we have to prove that it loaded in full. Our data sheet records two check numbers: **32,847 rows** and **35,461 incidents** (the sum of the `Número de incidencias` column). Once the file is in the database, we ask the database itself how many rows it has and what the sum comes to. If both numbers match, the load lost nothing. If they do not, we find out at once, not a month later when the conclusions have already been drawn. It is like a traverse misclosure in surveying: until it is within tolerance, the survey is not handed in.
 
-The idea of the lesson: loading a file is not enough; we have to prove that it loaded in full. Our data sheet records two check numbers: **32,847 rows** and **35,461 incidents** (the sum of the `Número de incidencias` column). Once the file is in the database, we ask the database itself how many rows it has and what the sum comes to. If both numbers match, the load lost nothing. If they do not, we find out at once, not a month later when the conclusions have already been drawn. It is like a traverse misclosure in surveying: until it closes, the survey is not handed in.
+## What we already know
 
+**What we already have.** The place for the data is ready. The PostgreSQL server is running on our computer, DBeaver is connected to it, and we have our own database `pajares`, in UTF8 encoding and with PostGIS switched on. We can open a sheet for the database `pajares`, run one note (`⌘↩`) and the whole sheet (`⌥X`), and read the server's answer and its errors. We also have the file of 112 Asturias calls about trees and power lines, `sepa_112_trees_powerlines_2012_2026.csv`. We have looked at it in the browser: it is text, one line is one record, the values are separated by semicolons, and the first line holds the column names.
 
-## Warm-up
+**What we cannot do yet.** Ask the server about these data: the file lies separately; it is not in the database.
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
-
-**1.** What answer should the note `SHOW server_encoding;` give in the database `pajares`, and why does it matter for the 112 data?
-
-:::{dropdown} Answer
-`UTF8`. The 112 data has many Spanish letters (`ó`, `ñ`, `á`), and only in the UTF8 encoding is each of them a single letter that the server's functions count and compare correctly.
-:::
-
-**2.** After `CREATE DATABASE`, DBeaver showed **Statistics**, not **Results**. Why?
-
-:::{dropdown} Answer
-`CREATE` asks nothing; it does something. There is no answer table, so DBeaver shows a report of the run: how many rows changed and how long it took.
-:::
-
-**3.** How does the server find the row it needs: by its number or by its values?
-
-:::{dropdown} Answer
-By the values in its columns. A database table has no row numbers, and the order of the rows means nothing.
-:::
+**What we do today.** For the first time we bring real data into the database and prove that they arrived in full.
 
 ## The file
 
@@ -53,7 +36,7 @@ In **Connections** we expand **pajares → Databases → pajares → Schemas →
 
 ![Fig. 1. The Tables folder menu: Import Data (1).](../../images/ch02/02-01-01-tables-menu.png)
 
-This is the menu of actions on tables. Here we can create a table with a form (**Create New Table**), look at the diagram of links (**View Diagram**, which we will need in chapter 4), or refresh the tree (**Refresh**, `F5`). We need **Import Data**: load data from a file into a table. We opened the menu on the **Tables** folder of the `public` schema, so DBeaver already knows where to load.
+This is the menu of actions on tables. Here we can create a table with a form (**Create New Table**), look at the diagram of links (**View Diagram**, which we will need when there are several tables), or refresh the tree (**Refresh**, `F5`). We need **Import Data**: load data from a file into a table. We opened the menu on the **Tables** folder of the `public` schema, so DBeaver already knows where to load.
 
 The **Data Transfer** wizard opens: this is DBeaver's name for both loading into a database and exporting from it. On the left are the five pages of the wizard: **Import source** (where from), **Input file(s)** (which file), **Tables mapping** (into which table, and how the columns will map), **Data load settings** (how to load) and **Confirm** (a summary before the run).
 
@@ -87,7 +70,7 @@ We click **Next >**. On the **Tables mapping** page DBeaver offers to create a n
 
 ![Fig. 5. Tables mapping: the table name calls_112_raw (1), the column names (2).](../../images/ch02/02-01-05-mapping.png)
 
-**We give the table our own name.** We click the cell in the **Target** column and type `calls_112_raw`. The name has three parts: `calls` for the calls, `112` for the service, and `raw` for data exactly as they came in the file. The word `raw` in a name is a common engineering habit: it warns that this table has not yet been checked or tidied up. In lesson 2.3 we will build a clean table `calls_112` from it, and `calls_112_raw` will stay as it is, as the original. From now on until the end of the book we call this table `calls_112_raw`.
+**We give the table our own name.** We click the cell in the **Target** column and type `calls_112_raw`. The name has three parts: `calls` for the calls, `112` for the service, and `raw` for data exactly as they came in the file. The word `raw` in a name is a common engineering habit: it warns that this table has not yet been checked or tidied up. Later we will build a clean table `calls_112` from it, and `calls_112_raw` will stay as it is, as the original. From now on until the end of the book we call this table `calls_112_raw`.
 
 **We give the columns convenient names.** We expand the file line with the **>** arrow. Five columns are visible: on the left as in the file, on the right as they will be in the table. DBeaver turned three names into lower case by itself: `fecha`, `concejo`, `localidad`. It left two as in the file: `Tipo de incidencia` and `Número de incidencias`. These have spaces, a capital letter and `ú`. In SQL such a name can only be written in double quotes, and only letter for letter, which is awkward and easy to get wrong. We click them in the **Target** column and rename them:
 
@@ -102,9 +85,9 @@ The names stay Spanish: this is a raw table, where everything is as in the file,
 
 - Four columns are `varchar(50)`: text no longer than 50 characters.
 - `numero_incidencias` is `integer`: a whole number. DBeaver recognised it correctly.
-- `fecha` is text, not a date. We leave it that way: in lesson 2.3 we will see why a date stored as text "lies", and fix it.
+- `fecha` is text, not a date. We leave it that way: why a date stored as text "lies" is something we will see, and fix, when we build the clean table.
 
-DBeaver chose the length 50 after looking at the lines at the start of the file: how many it looks at is set by the import setting **Sample rows count** [3]. We checked the whole file: the longest value in it is in the `Localidad` column, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, 43 characters. It fits, so the load will go through, but there are only 7 characters to spare. PostgreSQL has the type `text` for text with no length limit. We will use it in lesson 2.3, when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
+DBeaver chose the length 50 after looking at the lines at the start of the file: how many it looks at is set by the import setting **Sample rows count** [3]. We checked the whole file: the longest value in it is in the `Localidad` column, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, 43 characters. It fits, so the load will go through, but there are only 7 characters to spare. PostgreSQL has the type `text` for text with no length limit. We will use it when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
 
 **We look at how DBeaver will read the data.** The **Preview data** button shows the first rows:
 
@@ -164,122 +147,11 @@ We switch to the **`calls_112_raw`** tab and, in it, to the **Data** tab:
 
 ![Fig. 11. The table data: DBeaver showed the first 200 rows (1, 2); an empty localidad cell (3).](../../images/ch02/02-01-11-data-tab.png)
 
-These are the rows of the table themselves. At the bottom it says `200 row(s) fetched` and `200+`: DBeaver fetched the first 200 rows from the server, not all 32,847. The **200** is a DBeaver setting: that is how many rows DBeaver fetches at a time. The other rows are in the database, and we have just counted them; they simply come to the screen in portions. Something else is visible too: many rows have an empty `localidad` cell. The 112 operator did not always record the locality. We will see how to find such rows in lesson 2.2.
+These are the rows of the table themselves. At the bottom it says `200 row(s) fetched` and `200+`: DBeaver fetched the first 200 rows from the server, not all 32,847. The **200** is a DBeaver setting: that is how many rows DBeaver fetches at a time. The other rows are in the database, and we have just counted them; they simply come to the screen in portions. Something else is visible too: many rows have an empty `localidad` cell. The 112 operator did not always record the locality. We will see how to find such rows when we start asking the table questions.
 
 ## We save the sheet
 
 We save the check sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File**. The new name is `02_01_import_check.sql`: the study script of lesson 2.1, the check of the load. From now on we call it by this name.
-
-
-## Spot the error
-
-In all three stories the server reported no error. But the conclusion "the load arrived complete" was drawn too early. Let us find why.
-
-**4.** A colleague loaded the file leaving the delimiter `,` and checked the load like this. The answer was 32,847, as in the data sheet, and he decided everything was fine.
-
-```sql
-SELECT count(*) AS n_rows FROM calls_112_raw;
-```
-
-:::{dropdown} Answer
-With the delimiter `,` each line of the file went whole into one column. There are as many rows as lines in the file, so `count(*)` matched the data sheet. Only the second check, the sum of incidents, would have shown the error: there is nothing to add up. We always check two numbers.
-:::
-
-**5.** We wanted to check the sum of incidents and wrote the note below. It returned 32,847 and 32,847.
-
-```sql
-SELECT count(*) AS n_rows, count(numero_incidencias) AS n_incidents FROM calls_112_raw;
-```
-
-:::{dropdown} Answer
-`count(numero_incidencias)` does not add up; it counts the rows that have a value in that column. Every row has one, so again 32,847. The sum comes from `sum(numero_incidencias)`: 35,461.
-:::
-
-**6.** We loaded the file into `calls_112_raw` and, a week later, having forgotten, again into the same table. The check returned 65,694 rows and 70,922 incidents.
-
-:::{dropdown} Answer
-The file was loaded twice: 65,694 = 2 × 32,847 and 70,922 = 2 × 35,461. The import wizard adds rows to the ones already in the table. The comparison with the data sheet shows straight away that there are twice as many rows. The table is emptied and loaded once.
-:::
-
-## Practice
-
-**7.** How many columns does `calls_112_raw` have, and of which types?
-
-:::{dropdown} Answer
-Five: four text columns `varchar(50)` (`fecha`, `concejo`, `localidad`, `tipo_incidencia`) and a whole number, `numero_incidencias` (`integer`).
-:::
-
-**8.** What does the type `int4` on the **Properties** tab mean?
-
-:::{dropdown} Answer
-A whole number that takes 4 bytes. It is another name for the same type `integer`.
-:::
-
-**9.** How many rows does the coordinate system table `spatial_ref_sys` have? We write the note.
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows FROM spatial_ref_sys;
-```
-
-8,500 rows: one for each coordinate system.
-:::
-
-**10.** What does the number returned by this note mean, and what does it tell us?
-
-```sql
-SELECT sum(numero_incidencias) - count(*) AS extra FROM calls_112_raw;
-```
-
-:::{dropdown} Answer
-2,614. If every row had exactly one incident, the sum would equal the number of rows and the answer would be 0. So some rows record more than one incident: 2,614 more than there are rows in total.
-:::
-
-**11.** The column `localidad` has the type `varchar(50)`. What would happen during the load if the file had a name 60 characters long?
-
-:::{dropdown} Answer
-The load would stop with the error `value too long for type character varying(50)`: the value is longer than the type allows. That is why in the clean table we will use the type `text`, with no length limit.
-:::
-
-**12.** Why does the bottom of the **Data** tab say `200 row(s) fetched` when the table has 32,847 rows?
-
-:::{dropdown} Answer
-DBeaver fetches rows from the server in batches of 200, so as not to pull the whole table onto the screen at once. The other rows are in the database: we counted them.
-:::
-
-**13.** Which three things about the file do we tell DBeaver, and in which order?
-
-:::{dropdown} Answer
-The delimiter (semicolon), the encoding (UTF-8) and that the first line holds the column names. DBeaver guessed the encoding and the header itself; we changed the delimiter.
-:::
-
-**14.** We write a note that answers two questions in one row: how many rows `calls_112_raw` has and how many different incident types (`tipo_incidencia`) there are. A hint: if inside `count`, before the column, we put the word `DISTINCT`, the server counts only the different values.
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, count(DISTINCT tipo_incidencia) AS n_types FROM calls_112_raw;
-```
-
-32,847 rows and 5 incident types.
-:::
-
-## Explain it in your own words
-
-**15.** We explain to a colleague why a load without errors does not yet mean the file arrived complete. We use the comparison with a traverse misclosure.
-
-:::{dropdown} Answer
-A load without errors only says that DBeaver wrote something into the table. Like a traverse: it is run, but until the misclosure is within tolerance we cannot call it correct. The misclosure of a load is the difference from the data sheet in two numbers, rows and sum. When both match, the load is complete.
-:::
-
-**16.** What does the word `raw` in the table name mean, and why is the raw table not corrected?
-
-:::{dropdown} Answer
-`raw` means the data exactly as it arrived in the file. The raw table is not touched; it stays as the original. The clean table is built from it separately, and if the cleaning goes wrong we can always start again from the original.
-:::
-
-## What we understood
-
-A file comes into the database through the **Import Data** wizard: format, file, reading settings, table and columns, load. DBeaver does not work out the delimiter and the encoding by itself; we check them against the data sheet. We name a new table that holds data as in the file `_raw`, and we give the columns names without spaces or special letters. After the load, a check against the data sheet is a must: `count(*)` counts rows, and `sum()` adds up values. Two check numbers catch more errors than one. `FROM` tells the server which table to take the answer from.
 
 ## Programmer's tricks
 
@@ -303,40 +175,105 @@ Why does a Spanish file use a semicolon as its delimiter and not a comma, as the
 
 **Next > and Proceed are pale, with `Set all tables mappings` at the top.** Nothing is marked for loading: we tick the box to the left of the file on the **Tables mapping** page.
 
-**The load stops with an error about a value that is too long.** In some column a value is longer than the type allows, for example more than 50 characters for `varchar(50)`. DBeaver chooses the length from the first lines of the file, and a long value may come later. The fix is the type `text`, which we will come to in lesson 2.3.
+**The load stops with an error about a value that is too long.** In some column a value is longer than the type allows, for example more than 50 characters for `varchar(50)`. DBeaver chooses the length from the first lines of the file, and a long value may come later. The fix is the type `text`, text of any length; we will need it when we build the clean table.
 
 **The check does not match.** We do not go any further. First we look for where the loss happened: which rows or values did not arrive. Conclusions drawn from incomplete data are worse than no conclusions.
 
+**The check returns two equal numbers: 32,847 and 32,847.** We wrote `count(numero_incidencias)` instead of `sum(numero_incidencias)`. `count` counts the rows that have a value; it does not add the values up. Only `sum` gives the sum.
+
+**The check returns twice as much: 65,694 rows and 70,922 incidents.** We loaded the file into the same table a second time. The wizard does not replace the old rows but adds new ones, and the check against the data sheet shows at once that there are twice as many rows. Such a table is emptied and the file is loaded once; we will see how to do that with a command when we learn to change the data in tables.
+
+## What we understood
+
+A file comes into the database through the **Import Data** wizard: format, file, reading settings, table and columns, load. DBeaver does not work out the delimiter and the encoding by itself; we check them against the data sheet. We name a new table that holds data as in the file `_raw`, and we give the columns names without spaces or special letters. After the load, a check against the data sheet is a must: `count(*)` counts rows, and `sum()` adds up values. Two check numbers catch more errors than one. `FROM` tells the server which table to take the answer from. This is how any load from any file into any database is checked: the number of rows and the check sum from the data sheet.
+
 ## Three questions
 
-**17. Why do we take two numbers for the check, the number of rows and the sum, and not only the number of rows?**
+**1. Why do we take two numbers for the check, the number of rows and the sum, and not only the number of rows?**
 
 :::{dropdown} Answer
+
 The number of rows checks that all the rows arrived. The sum checks that the values inside the rows went into the right columns and were read correctly. With the wrong delimiter there would be just as many rows, but there would be nothing to sum.
 :::
 
-**18. Why does the table name contain the word `raw`?**
+**2. Why does the table name contain the word `raw`?**
 
 :::{dropdown} Answer
+
 It says that the table holds raw data, exactly as in the file, not yet checked or tidied up. We will build the clean table separately, and the raw one will stay as the original.
 :::
 
-**19. DBeaver shows `32,847` in the cell and `32847` in the Value panel. Which number is stored in the database?**
+**3. DBeaver shows `32,847` in the cell and `32847` in the Value panel. Which number is stored in the database?**
 
 :::{dropdown} Answer
+
 `32847`. The comma is only how the grid displays the number, to make large numbers easier to read.
 :::
 
-## Exercise
+## Warm-up
 
-**20.** We count how many different municipalities there are in the table (`concejo` is what municipalities are called in Asturias). For this we put the word `DISTINCT` inside `count`, so that each different value is counted once: `count(DISTINCT concejo)`. Before running it, we look in the data sheet: how many municipalities does it record?
+The first five tasks go through the steps of the lesson in order with another file: `towers.csv`, the towers of the 400 kV line near the Pajares pass. It is in the same `data/` folder of the book's repository as the 112 file. We download it the same way: we open the file on GitHub and click **Download raw file**.
+
+**4. We find the description of `towers.csv` in the data sheet (`data/README.md`). What is its delimiter, where are the column names, what is the encoding, and how many rows are there?**
 
 :::{dropdown} Answer
+
+The delimiter is a comma, the column names are in the first line, the encoding is UTF-8, and there are 33 rows, one per tower. Unlike the 112 file, the delimiter here is `,`.
+:::
+
+**5. We load `towers.csv` with the Import Data wizard into the table `towers_practice`. Which setting on the Input file(s) step does not need changing this time, and why?**
+
+:::{dropdown} Answer
+
+**Column delimiter**. By default DBeaver expects a comma, and in this file the delimiter is exactly a comma. Everything else as in the lesson: **Encoding** `utf-8`, **Header position** `top`, and in the **Target** column we type the name `towers_practice`. The column names in the file already have no spaces or special letters, so we can keep them.
+:::
+
+**6. We check the load against the data sheet. Which note do we write, and what must it return?**
+
+:::{dropdown} Answer
+
 ```sql
-SELECT count(DISTINCT concejo) AS n_concejos FROM calls_112_raw;
+SELECT count(*) AS n_rows FROM towers_practice;
 ```
 
-The server returns **78**, the number of municipalities recorded in the data sheet. This is one more check, this time of the content: all 78 municipalities the data sheet speaks of reached the database.
+33 rows, as in the data sheet. The data sheet gives no sum for this file, so we look for the second proof with our own eyes in the next task.
+:::
+
+**7. How do we make sure the values went into their columns?**
+
+:::{dropdown} Answer
+
+We open the table `towers_practice` on the **Data** tab and compare its first row with the first data line of the file: `N01`, section `N`, tower height `28.6`. If the delimiter had been wrong, the whole line would have ended up in one column.
+:::
+
+**8. We save the check sheet. Under what name?**
+
+:::{dropdown} Answer
+
+`⌘S`, then right-click the sheet tab → **Rename File** → for example `02_01_towers_check.sql`. The lesson number at the start of the name keeps the files in the **Scripts** folder in order. We will not need the table `towers_practice` again; we can leave it, it does no harm.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. Why does the note `CREATE EXTENSION IF NOT EXISTS postgis;` contain the words `IF NOT EXISTS`?**
+
+:::{dropdown} Answer
+
+So that the sheet can be run again. If PostGIS is already switched on, the server gives no error: it reports that it is skipping the command, and the sheet goes on running.
+:::
+
+**10. How is `⌘↩` different from `⌥X`?**
+
+:::{dropdown} Answer
+
+`⌘↩` runs one note, the one where the cursor is. `⌥X` (**Execute SQL script**) runs the whole sheet, note after note.
+:::
+
+**11. Which four things does a DBeaver connection to the server know?**
+
+:::{dropdown} Answer
+
+The computer (**Host**, ours is `localhost`), the door (**Port**, `5432`), the database (**Database**, now `pajares`) and the user name (**Username**, `postgres`).
 :::
 
 ## Sources

@@ -2,40 +2,15 @@
 title: "Lección 1.5. Nuestra base de datos"
 ---
 
-En la lección 1.4 conectamos DBeaver con el servidor y enviamos las primeras notas. Todas fueron a la base de datos `postgres`. Esta base de datos la crea el propio servidor al instalarse y existe en todos los servidores: se entra en ella mientras todavía no hay una propia [5]. Guardar ahí los datos del proyecto sería como dejar nuestras carpetas en el mostrador de entrada de la sala de archivo.
-
-Por eso hoy creamos la base de datos propia del proyecto. La llamamos `pajares`, como el propio proyecto. Después activamos en ella PostGIS, para que la base de datos entienda la geometría. Y aprendemos a ejecutar no una nota, sino toda la hoja de notas de una vez.
-
 La idea de la lección: la base de datos del proyecto es un almacén aparte dentro del servidor, y lo preparamos con comandos. Esos comandos los escribimos de forma que se puedan repetir sin hacer daño.
 
+## Lo que ya sabemos
 
-## Calentamiento
+**Lo que ya tenemos.** En el ordenador funciona el servidor PostgreSQL, y DBeaver está conectado con él: la conexión `PostgreSQL@localhost` conoce el ordenador, el puerto 5432, la base de datos y el nombre de usuario. Sabemos abrir una hoja y enviar notas: `⌘↩` ejecuta la nota en la que está el cursor. El servidor responde con una tabla, `AS` da nombre a la columna de la respuesta y `SELECT version();` nos habla del servidor. A una nota estropeada, el servidor responde con un error que trae el código, el texto y el sitio. Todas esas notas han ido a la base de datos `postgres`. Esa base de datos la crea el propio servidor al instalarse y existe en todos los servidores: se entra en ella mientras todavía no hay una base de datos propia [5].
 
-Cuatro preguntas sobre lo que ya sabemos. Respondemos nosotros, sin pista, y solo después miramos las respuestas al final de la lección.
+**Lo que aún no podemos hacer.** Guardar los datos del proyecto por separado. Meterlos en `postgres` sería como dejar nuestras carpetas en la sala de espera común del archivo.
 
-**1.** ¿Dónde se guardan los datos: en DBeaver o en PostgreSQL? ¿Por qué?
-
-:::{dropdown} Respuesta
-En PostgreSQL. El servidor guarda los datos y responde de ellos; DBeaver es un cliente, la ventanilla: solo entrega las notas y muestra las respuestas.
-:::
-
-**2.** ¿Qué mostrará el servidor como respuesta a `SELECT 1 + 1 AS total;`? Decimos la columna y el valor.
-
-:::{dropdown} Respuesta
-Una tabla con una columna `total` y una fila con el valor `2`. `AS` da nombre a la columna.
-:::
-
-**3.** El servidor ha respondido `(0 rows)`. ¿Es un error? ¿Qué conviene comprobar?
-
-:::{dropdown} Respuesta
-No, es una respuesta honesta: no hay filas que cumplan. Pero conviene revisar las condiciones; por ejemplo, el texto está escrito de otra forma que en los datos (`'LENA'` en lugar de `'Lena'`).
-:::
-
-**4.** Un error con el código `42601`: ¿el servidor no ha entendido la nota, o la ha entendido pero no ha podido ejecutarla?
-
-:::{dropdown} Respuesta
-No la ha entendido: `42601` es un error de sintaxis, la nota está mal escrita, como una errata en una frase. El servidor muestra también el lugar del error.
-:::
+**Lo que haremos hoy.** Crearemos la base de datos propia del proyecto. La llamaremos `pajares`, como el propio proyecto. Después activaremos en ella PostGIS, para que la base de datos entienda la geometría. Y aprenderemos a ejecutar no una nota, sino toda la hoja de notas de una vez.
 
 ## Creamos la base de datos
 
@@ -93,7 +68,6 @@ Pulsamos **OK**. DBeaver pregunta:
 ![Fig. 4. pajares en todas partes: en el árbol (1), en la pestaña de la hoja (2) y en la barra de herramientas, la base de datos pajares y el esquema public@pajares (3).](../../images/ch01/01-05-04-connected-pajares.png)
 
 Ahora, miremos donde miremos, pone `pajares`: en el árbol (con una marca verde, porque estamos conectados), en la pestaña `<pajares> Script-1`, en el título de la ventana y en la barra de herramientas. Las notas irán a la base de datos `pajares`, al esquema `public`.
-
 
 ## Comprobamos la codificación de la base de datos
 
@@ -265,112 +239,6 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 SELECT postgis_full_version();
 ```
 
-
-## Encuentra el error
-
-Cada una de estas historias ha terminado sin error del servidor, pero el resultado no es el que queríamos. Buscamos qué ha fallado.
-
-**5.** Hemos abierto una hoja nueva y hemos ejecutado en ella estas notas. El servidor ha respondido con la versión de PostGIS. Pero en el árbol, en **Extensions** de `pajares`, no está `postgis`, y en la pestaña de la hoja pone `<PostgreSQL@localhost> Script-2`.
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-SELECT postgis_full_version();
-```
-
-:::{dropdown} Respuesta
-Las notas han ido a otra base de datos: la hoja está abierta en la conexión `PostgreSQL@localhost`, es decir, en la base de datos `postgres`. PostGIS se ha activado allí. Abrimos la hoja desde la conexión `pajares` (en la pestaña tiene que poner `<pajares>`) y la ejecutamos allí. En `postgres` la extensión de más no molesta, pero allí no debe haber datos del proyecto.
-:::
-
-**6.** Un compañero ha creado la base de datos en Linux con la nota corta `CREATE DATABASE pajares;`, ha cargado los datos y ha calculado la longitud de los nombres. `length('LLANOS DE SOMERÓN')` ha devuelto 18, y el servidor no ha avisado de nada.
-
-:::{dropdown} Respuesta
-La base de datos se ha creado con la codificación `SQL_ASCII`: en Linux con el idioma del sistema `C` o `POSIX` ocurre sin aviso. Para esa base de datos `Ó` son dos caracteres, de ahí 18 en lugar de 17. Se comprueba con `SHOW server_encoding;`. La solución es crear la base de datos de nuevo con `ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0` y volver a cargar los datos.
-:::
-
-**7.** Queríamos asegurarnos de que la base de datos `pajares` ya existe y hemos ejecutado la nota de abajo. El servidor ha respondido sin error. ¿Cuántas bases de datos del proyecto hay ahora en el servidor?
-
-```sql
-CREATE DATABASE "Pajares";
-```
-
-:::{dropdown} Respuesta
-Dos: `pajares` y `Pajares`. Un nombre entre comillas dobles lo toma el servidor letra por letra, con mayúscula; un nombre sin comillas lo pasa a minúsculas. Por eso la nota no ha encontrado la base de datos «que ya existía», sino que ha creado otra. Los nombres se escriben en minúsculas y sin comillas; la base de datos de más se borra: `DROP DATABASE "Pajares";`.
-:::
-
-## Práctica
-
-**8.** ¿Qué pone en **Updated Rows** después de `CREATE DATABASE pajares;` y por qué?
-
-:::{dropdown} Respuesta
-`0`: no ha cambiado ninguna fila de ninguna tabla. `CREATE DATABASE` crea un almacén en el servidor, no cambia datos.
-:::
-
-**9.** ¿Por qué `CREATE EXTENSION postgis;` tarda más de un segundo la primera vez, y con `IF NOT EXISTS` la segunda vez, milésimas de segundo?
-
-:::{dropdown} Respuesta
-La primera vez el servidor escribe en la base de datos todo el equipo de PostGIS: funciones, tipos, la tabla `spatial_ref_sys`. La segunda vez ve que la extensión ya existe y se salta la orden.
-:::
-
-**10.** ¿Qué mensaje mostrará el panel **Output** si ejecutamos por segunda vez la hoja con `CREATE EXTENSION IF NOT EXISTS postgis;`? ¿Es un error o un aviso?
-
-:::{dropdown} Respuesta
-`extension "postgis" already exists, skipping`. Es un aviso, no un error: la nota no se ha detenido y la hoja ha seguido ejecutándose.
-:::
-
-**11.** La pestaña de la hoja se llama `<pajares> Script-1`. ¿A qué base de datos y a qué esquema irán las notas?
-
-:::{dropdown} Respuesta
-A la base de datos `pajares`, al esquema `public`.
-:::
-
-**12.** ¿Qué biblioteca de PostGIS calculará si un bosque está a menos de 500 metros de un apoyo, y cuál pasará las coordenadas de un sistema a otro?
-
-:::{dropdown} Respuesta
-Las distancias y las intersecciones las calcula GEOS; el paso de coordenadas, PROJ.
-:::
-
-**13.** ¿Qué es la etiqueta `7M` de la tabla `spatial_ref_sys` y cuántas filas tiene esa tabla?
-
-:::{dropdown} Respuesta
-El tamaño de la tabla en el disco, unos 7 megabytes. Tiene 8500 filas, una por cada sistema de coordenadas.
-:::
-
-**14.** Hemos creado una tabla, pero no se ve en el árbol. ¿Qué hacemos?
-
-:::{dropdown} Respuesta
-Seleccionamos la conexión en **Connections** y pulsamos `F5`: DBeaver no actualiza el árbol por su cuenta.
-:::
-
-**15.** Escribimos una hoja que se pueda ejecutar tantas veces como queramos: activa PostGIS si todavía no está activado, comprueba la codificación de la base de datos y muestra la versión de PostGIS.
-
-:::{dropdown} Respuesta
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-SHOW server_encoding;
-SELECT postgis_full_version();
-```
-
-La primera nota no hace daño si se repite; la segunda y la tercera solo preguntan.
-:::
-
-## Explícalo con tus palabras
-
-**16.** ¿Para qué necesita el proyecto su propia base de datos, si en el servidor ya existe la base de datos `postgres`?
-
-:::{dropdown} Respuesta
-A `postgres` se entra mientras no hay base de datos propia; es el mostrador de entrada del servidor. Los datos del proyecto se guardan en su propia base de datos: allí están sus tablas y sus extensiones, y no se confunden con las de otros.
-:::
-
-**17.** ¿Por qué la hoja con `IF NOT EXISTS` se puede ejecutar todos los días, y la hoja con un `CREATE EXTENSION` simple, no?
-
-:::{dropdown} Respuesta
-`IF NOT EXISTS` convierte la orden en «hazlo si todavía no está hecho». La segunda ejecución no cambia nada y no se detiene en un error. Un `CREATE EXTENSION` simple responde con error la segunda vez, porque la extensión ya existe.
-:::
-
-## Lo que hemos entendido
-
-El proyecto tiene su propia base de datos en el servidor. La crea el comando `CREATE DATABASE`, y eso se hace una sola vez. Para trabajar en la base de datos nueva, pasamos la conexión a ella: **Edit Connection**, campo **Database** y volver a conectarse. Los comandos que hacen algo, en lugar de preguntar, responden con un informe **Statistics**, no con una tabla. Si una nota es correcta pero no se puede ejecutar, el servidor la rechaza con un código de error y no rompe nada. PostGIS se activa en cada base de datos por separado con el comando `CREATE EXTENSION`. Con `IF NOT EXISTS`, el comando se puede repetir sin hacer daño. `⌘↩` ejecuta una nota, y **Execute SQL script** (`⌥X`), toda la hoja, una nota tras otra.
-
 ## Trucos de programador
 
 Los comandos que preparan la base de datos los escribimos de forma que se puedan volver a ejecutar: `IF NOT EXISTS`. Una hoja así se puede ejecutar en otro ordenador, en el de un compañero o de nuevo después de un fallo, y ella sola sabrá qué está ya hecho.
@@ -401,35 +269,108 @@ Al lado están `4326` (WGS 84, los grados con los que trabaja el GPS), `4258` (E
 
 **Después de OK en los ajustes, las notas siguen yendo a la base de datos antigua.** A la pregunta de volver a conectarse respondimos **No**. Volvemos a conectarnos: seleccionamos la conexión y pulsamos en la barra de herramientas el botón de reconexión, el segundo de los tres botones con enchufe.
 
-
 **`SHOW server_encoding` responde `SQL_ASCII`** (pasa en Linux). La base de datos se ha creado sin codificación. Mientras esté vacía, ponemos la conexión en `postgres`, ejecutamos `DROP DATABASE pajares;` y la creamos de nuevo: `CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`.
+
+**El servidor ha respondido con la versión de PostGIS, pero en Extensions de `pajares` no aparece.** La hoja no estaba abierta para nuestra base de datos: su pestaña dice `<PostgreSQL@localhost>`, no `<pajares>`. Las notas fueron a la base de datos `postgres`, y PostGIS se activó allí. Abrimos una hoja para la base de datos `pajares` (seleccionamos su conexión y luego **SQL ▾ → New SQL script**) y ejecutamos las notas otra vez.
+
+**En el servidor ha aparecido una segunda base de datos, `Pajares`.** Escribimos el nombre entre comillas dobles y con mayúscula: `CREATE DATABASE "Pajares";`. Entre comillas dobles, el servidor guarda el nombre letra por letra; sin comillas, lo pasa a minúsculas. Por eso, para él, `pajares` y `"Pajares"` son bases de datos distintas, y no habrá error de «la base de datos ya existe». Los nombres de bases de datos y de tablas los escribimos en minúsculas y sin comillas.
+
+## Lo que hemos entendido
+
+El proyecto tiene su propia base de datos en el servidor. La crea el comando `CREATE DATABASE`, y eso se hace una sola vez. Para trabajar en la base de datos nueva, pasamos la conexión a ella: **Edit Connection**, campo **Database** y volver a conectarse. Los comandos que hacen algo, en lugar de preguntar, responden con un informe **Statistics**, no con una tabla. Si una nota es correcta pero no se puede ejecutar, el servidor la rechaza con un código de error y no rompe nada. PostGIS se activa en cada base de datos por separado con el comando `CREATE EXTENSION`. Con `IF NOT EXISTS`, el comando se puede repetir sin hacer daño. `⌘↩` ejecuta una nota, y **Execute SQL script** (`⌥X`), toda la hoja, una nota tras otra. Así se crea la base de datos y se activa PostGIS para cualquier proyecto en cualquier servidor PostgreSQL: solo cambia el nombre de la base de datos.
 
 ## Tres preguntas
 
-**18. ¿En qué se diferencia la respuesta a `CREATE DATABASE` de la respuesta a `SELECT`, y por qué?**
+**1. ¿En qué se diferencia la respuesta a `CREATE DATABASE` de la respuesta a `SELECT`, y por qué?**
 
 :::{dropdown} Respuesta
+
 `SELECT` pregunta, y el servidor responde con una tabla. `CREATE DATABASE` no pregunta nada, sino que hace algo, así que no hay nada que mostrar en forma de tabla. DBeaver muestra un informe de ejecución, la pestaña **Statistics**.
 :::
 
-**19. ¿En qué se diferencian el error `42601` de la lección 1.4 y el `42P04` de esta lección?**
+**2. ¿En qué se diferencia el error `42601` de la nota incompleta `SELECT 1 +;` del error `42P04` de repetir `CREATE DATABASE pajares;`?**
 
 :::{dropdown} Respuesta
+
 `42601` es un error de sintaxis: la nota está mal escrita, y el servidor muestra el sitio del error. En `42P04`, la nota está bien escrita, pero no se puede ejecutar: ya existe una base de datos con ese nombre. El sitio del error está vacío.
 :::
 
-**20. ¿Para qué sirve `IF NOT EXISTS` en la primera nota de la hoja?**
+**3. ¿Para qué sirve `IF NOT EXISTS` en la primera nota de la hoja?**
 
 :::{dropdown} Respuesta
+
 Para poder ejecutar la hoja otra vez. Si PostGIS ya está activado, el servidor no da un error: solo avisa de que se salta el comando, y la hoja sigue ejecutándose.
 :::
 
-## Ejercicio
+## Calentamiento
 
-**21.** Ejecutamos otra vez toda la hoja `01_05_postgis.sql` y, sin mirar la pantalla, predecimos tres cosas: si aparecerá un error, qué habrá en el panel **Output** y cuántas notas mostrará **Statistics**. Después lo comprobamos.
+Los cinco primeros ejercicios recorren los pasos de la lección en orden, en una base de datos de prácticas, `practice`. Al final la borraremos, para que en el servidor quede solo la base de datos del proyecto.
+
+**4. Creamos la base de datos de prácticas `practice`. ¿Con qué nota, y qué responderá DBeaver?**
 
 :::{dropdown} Respuesta
-No habrá error. En **Output** volverá a aparecer el aviso `extension "postgis" already exists, skipping`. **Statistics** mostrará `Queries 2`, y **Results**, la misma línea con la versión de PostGIS 3.6.3. La hoja está preparada para repetirse, que es justo lo que buscábamos.
+
+En Mac y Windows, con `CREATE DATABASE practice;`. En Linux, con la nota larga, para que la base de datos sea UTF8: `CREATE DATABASE practice ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`. DBeaver responderá con la pestaña **Statistics** y `Updated Rows 0`: el comando no preguntaba nada, sino que hacía algo, así que no hay tabla de respuesta.
+:::
+
+**5. Pasamos la conexión a `practice` y comprobamos la codificación. ¿Qué hacemos y qué respuesta necesitamos?**
+
+:::{dropdown} Respuesta
+
+Botón derecho sobre la conexión → **Edit Connection** → en el campo **Database** escribimos `practice` → **OK**, y aceptamos volver a conectarnos. Después, `SHOW server_encoding;`: la respuesta tiene que ser `UTF8`.
+:::
+
+**6. Activamos PostGIS en `practice` con una hoja de dos notas y ejecutamos la hoja entera dos veces. ¿Qué dirá el servidor la segunda vez?**
+
+:::{dropdown} Respuesta
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+SELECT postgis_full_version();
+```
+
+La hoja entera se ejecuta con **Execute SQL script** (`⌥X`). La segunda vez no habrá error: en **Output** aparecerá el aviso `extension "postgis" already exists, skipping`, y la segunda nota volverá a mostrar la versión de PostGIS. Así funciona `IF NOT EXISTS`.
+:::
+
+**7. ¿Cuántas filas tiene el catálogo de sistemas de coordenadas que ha traído PostGIS?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT count(*) FROM spatial_ref_sys;
+```
+
+8500 filas, una por cada sistema de coordenadas. El catálogo aparece en cada base de datos en la que se activa PostGIS.
+:::
+
+**8. Borramos la base de datos de prácticas. ¿Por qué antes hay que volver a poner la conexión en `pajares`?**
+
+:::{dropdown} Respuesta
+
+El servidor no deja borrar la base de datos a la que estamos conectados: responde `cannot drop the currently open database`. Por eso, con **Edit Connection**, volvemos a escribir `pajares` en el campo **Database**, nos reconectamos y ejecutamos `DROP DATABASE practice;`. Un borrado no se puede deshacer, así que solo lo hacemos con una base de datos de prácticas o vacía.
+
+Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
+:::
+
+**9. ¿Con qué nota le preguntamos al servidor su versión?**
+
+:::{dropdown} Respuesta
+
+`SELECT version();`: el servidor devuelve una fila con la versión de PostgreSQL, por ejemplo `PostgreSQL 18…`, y una descripción del sistema en el que funciona.
+:::
+
+**10. Hemos ejecutado la nota `SELECT 1 +;`. ¿Qué nos dirá el servidor y qué hará con la nota?**
+
+:::{dropdown} Respuesta
+
+No la ejecutará y responderá con un error: el código `42601` (error de sintaxis), el texto `syntax error at end of input` y el sitio del error (`Position`). Un error con código lo leemos como una respuesta del servidor: qué está mal y dónde.
+:::
+
+**11. ¿Con qué comando comprobamos en Windows y Linux que el servidor acepta preguntas, y qué respuesta esperamos?**
+
+:::{dropdown} Respuesta
+
+`pg_isready` en Terminal o en la línea de comandos. Si el servidor funciona, la respuesta termina con las palabras `accepting connections`.
 :::
 
 ## Fuentes

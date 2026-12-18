@@ -2,9 +2,15 @@
 title: "Lesson 1.2. Installing the server"
 ---
 
-In lesson 1.1 we saw that a database is an archive with an archivist. The archivist is the PostgreSQL server: it keeps the data and answers notes written in SQL. So far this was only a picture. Today we move the archivist into our own computer.
-
 The lesson has one idea: the server is a program without the usual window. It runs in the background and waits for questions. We will install it, switch it on and learn how to tell that it really is working.
+
+## What we already know
+
+**What we already have.** We know how a database works. It is an archive with an archivist. The archivist is the PostgreSQL server: it stores the data, looks after it and answers questions. We pass it questions as notes written in SQL, through a client: the window where we write the note and read the answer. The answer always comes as a table, and the server finds the row we want by its values, not by a number.
+
+**What we cannot do yet.** Ask a single real question: there is no server on our computer, so there is nobody to hand the note to.
+
+**What we do today.** We move the archivist into our own computer: we install the PostgreSQL server together with PostGIS and learn how to check that it is running.
 
 ## What exactly we install
 
@@ -13,7 +19,7 @@ We install two things, and it is important not to mix them up.
 - **PostgreSQL** is the server itself, our archivist. It keeps the data and answers questions.
 - **PostGIS** is an add-on to the server. Add-ons like this are called extensions. PostGIS teaches PostgreSQL to understand points, lines and polygons. Without it the server knows numbers, text and dates, but has no idea what the coordinates of a tower or the outline of a forest are.
 
-An extension is switched on in two steps. First its files are installed on the computer next to the server. We do that today. Then an SQL command switches it on in the database where we need it. That comes in lesson 1.5, once we have our own database. It is like a dictionary we have bought and put on the shelf: it is already in the house, but we start using it when we open it.
+An extension is switched on in two steps. First its files are installed on the computer next to the server. We do that today. Then an SQL command switches it on in the database where we need it. We will do that once we have our own database. It is like a dictionary we have bought and put on the shelf: it is already in the house, but we start using it when we open it.
 
 We take **PostgreSQL 18 with PostGIS 3.6**. Every server answer in this book was obtained on this version. PostgreSQL 19 came out in November 2026, but it is very new, and for learning we need the version on which everything has been checked.
 
@@ -23,7 +29,7 @@ There is one new word we cannot do without.
 
 The server runs in the background and waits for questions. But how does a client find it? Many programs run on one computer at the same time, and every program that expects visitors gets its own numbered door. This number is called the **port**. The PostgreSQL door is usually number **5432**.
 
-In lesson 1.4, when we connect DBeaver to the server, we will tell it: the server is on this same computer, door 5432. That is how the client finds the archivist.
+When we connect DBeaver to the server, we will tell it: the server is on this same computer, door 5432. That is how the client finds the archivist.
 
 This gives a simple rule: only one server can work behind one door. If another PostgreSQL is already installed on the computer and holds door 5432, a second one cannot take it. There is more on this in "Possible errors".
 
@@ -63,7 +69,7 @@ We read the window part by part.
 
 Postgres\.app is neither the server itself nor a client. It is a switch and an instrument panel: it starts and stops the server and shows what state it is in. We will ask our questions through a client, DBeaver.
 
-On a Mac no password is needed: Postgres\.app lets programs on the same computer in without one. But when a new program connects to the server for the first time, Postgres\.app asks us for permission. We will see this in lesson 1.4.
+On a Mac no password is needed: Postgres\.app lets programs on the same computer in without one. But when a new program connects to the server for the first time, Postgres\.app asks us for permission. We will see this when we connect DBeaver to the server.
 
 ## On Windows: the EDB installer
 
@@ -116,7 +122,7 @@ We set a password for the main user `postgres`. DBeaver will need it:
 sudo -u postgres psql -c '\password postgres'
 ```
 
-`sudo -u postgres` runs the command as the system user `postgres`. `psql` is the command-line client we mentioned in lesson 1.1. `-c` runs one command and exits. `\password postgres` sets the password of the user `postgres`; the command asks for the password twice. We write it down.
+`sudo -u postgres` runs the command as the system user `postgres`. `psql` is the command-line client: a window to the server just like DBeaver, only without windows – the notes are typed as text straight into Terminal. `-c` runs one command and exits. `\password postgres` sets the password of the user `postgres`; the command asks for the password twice. We write it down.
 
 PostGIS from this repository may be newer than 3.6. For our lessons this does not matter.
 
@@ -131,13 +137,7 @@ Now a thought experiment. We close the Postgres\.app window with its cross, with
 
 After the Mac restarts, it is worth opening Postgres\.app and taking a look. If it does not say Running, we click **Start**.
 
-We will get the final proof in lesson 1.4, when the server answers our first note from DBeaver.
-
-## What we understood
-
-The PostgreSQL server is a program without the usual window. It runs in the background, keeps its data in its own folder and waits for questions at door number 5432, the port. PostGIS is an extension that teaches the server to understand geometry. We installed its files today, and we will switch it on in our own database in lesson 1.5.
-
-On a Mac, Postgres\.app controls the server: Running means it is working, and Stop and Start are the switch. Closing the window does not stop the server.
+We will get the final proof when the server answers our first note from DBeaver.
 
 ## Programmer's tricks
 
@@ -161,8 +161,13 @@ That is why Postgres\.app greets us with an elephant too.
 
 **On Linux, `Unable to locate package postgresql-18`.** The system did not find the package, which means the official repository was not added. We repeat the first two commands and install the server again.
 
-
 **On Linux DBeaver connects but sees the old server.** There are two PostgreSQL servers on the computer, and the new one took door `5433`. We look up the port with the command `pg_lsclusters` and write it in the connection.
+
+## What we understood
+
+The PostgreSQL server is a program without the usual window. It runs in the background, keeps its data in its own folder and waits for questions at door number 5432, the port. PostGIS is an extension that teaches the server to understand geometry. We installed its files today, and we will switch it on when we create our own database.
+
+On a Mac, Postgres\.app controls the server: Running means it is working, and Stop and Start are the switch. Closing the window does not stop the server. This is how a PostgreSQL server is installed and checked on any computer: only the installer and the way to switch it on change.
 
 ## Three questions
 
@@ -184,12 +189,29 @@ Many programs run on a computer, and each one that expects visitors listens at i
 Yes. The Postgres\.app window is only an instrument panel. The server keeps running in the background until it is stopped with the Stop button.
 :::
 
-## Exercise
+## Warm-up
 
-We find out on our own computer which version our server is and on which port it waits for questions. On Mac, in the Postgres\.app window. On Windows, the port is the one we set during installation. On Linux, in Terminal, with the command `pg_lsclusters`.
+Three tasks on what we already know and will need in every note we write.
+
+**4. Which three parts make up a note that finds one number in a table, and what does each part do?**
 
 :::{dropdown} Answer
-On Mac the Postgres\.app window shows `PostgreSQL 18` and `Port 5432 – v18` on the left: version 18, port 5432. On Windows the port is the one we left in the installer, `5432`. On Linux `pg_lsclusters` shows a line with the columns `Ver` and `Port`. For our server they hold `18` and `5432`, and the `Status` column says `online`, which means the server is running.
+
+`SELECT` says what to show (which column), `FROM` which table, and `WHERE` which rows to take (the condition). For example: `SELECT incidents FROM calls_112 WHERE …`.
+:::
+
+**5. Why does the note say `'Lena'`, and not `'LENA'` or `Lena`?**
+
+:::{dropdown} Answer
+
+Text goes in single quotes, and the server compares it letter for letter. In the data the municipality is written `Lena`, with a capital first letter, so `'LENA'` finds nothing. And without quotes the server takes the word for the name of a column.
+:::
+
+**6. What joins the conditions when a row must meet all of them at once?**
+
+:::{dropdown} Answer
+
+With the word `AND`: `WHERE incident_date = '2018-10-28' AND municipality = 'Lena'`. A row passes only if all the conditions are true.
 :::
 
 ## Sources

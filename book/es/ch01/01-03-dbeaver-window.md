@@ -2,9 +2,15 @@
 title: "Lección 1.3. Cómo es la ventana de DBeaver"
 ---
 
-En la lección 1.2 instalamos el servidor PostgreSQL. Funciona en segundo plano y espera preguntas en la puerta 5432, pero no tiene ventana. En la lección 1.1 vimos que con el servidor se habla a través de un cliente: una ventanilla en la que se escriben las notas y se leen las respuestas. Nuestro cliente es DBeaver.
+Con DBeaver trabajaremos todo el libro, así que hoy vemos con calma cómo está hecho. La idea de la lección: la ventana de DBeaver solo parece llena de botones. En realidad está formada por unas pocas partes, y cada una tiene su función. Cuando sabemos qué hay, dónde y para qué, el programa deja de imponer. La conexión con el servidor y la primera nota las haremos justo después, cuando la ventana ya nos resulte familiar.
 
-Con DBeaver trabajaremos todo el libro, así que hoy vemos con calma cómo está hecho. La idea de la lección: la ventana de DBeaver solo parece llena de botones. En realidad está formada por unas pocas partes, y cada una tiene su función. Cuando sabemos qué hay, dónde y para qué, el programa deja de imponer. La conexión con el servidor y la primera nota las haremos en la siguiente lección, la 1.4.
+## Lo que ya sabemos
+
+**Lo que ya tenemos.** En nuestro ordenador está instalado el servidor PostgreSQL, junto con los archivos de PostGIS. Funciona en segundo plano y espera preguntas en la puerta número 5432, el puerto. El servidor no tiene ventana: se habla con él a través de un cliente, la ventanilla en la que escribimos notas en SQL y leemos las respuestas. La respuesta llega siempre en forma de tabla.
+
+**Lo que aún no podemos hacer.** Hablar con el servidor: todavía no tenemos cliente.
+
+**Lo que haremos hoy.** Instalaremos el cliente, DBeaver, y veremos con calma su ventana: de qué partes está formada y para qué sirve cada una.
 
 ## Qué es DBeaver
 
@@ -28,7 +34,7 @@ Cogemos **DBeaver Community**, versión 26.3.0 [1]. Todas las capturas del libro
 - **Windows**: el instalador EXE.
 - **Linux**: el paquete DEB (Ubuntu, Debian) o RPM (Fedora).
 
-**3. Lo instalamos.** En Mac abrimos el archivo descargado y arrastramos DBeaver a la carpeta Applications, igual que hicimos con Postgres\.app en la lección 1.2. En Windows y Linux lo instalamos como cualquier programa.
+**3. Lo instalamos.** En Mac abrimos el archivo descargado y arrastramos DBeaver a la carpeta Applications: así se instala cualquier programa en Mac. En Windows y Linux lo instalamos como cualquier programa.
 
 **4. Primer arranque.** La primera vez que se abre, DBeaver puede mostrar el asistente de configuración **Configure DBeaver**: unas cuantas páginas con el botón **Next**. En la página del idioma dejamos **English**: así los nombres en pantalla coincidirán con el libro. En la última página desmarcamos la base de datos de prácticas (sample database) y el «consejo del día» (Tip of the day): la base de datos de prácticas no nos hace falta, porque tendremos la nuestra. Lo demás lo dejamos como está. Si el asistente no aparece, no pasa nada: DBeaver abre directamente la ventana principal.
 
@@ -44,12 +50,12 @@ Si hemos trabajado con QGIS, la organización nos resultará conocida. En QGIS, 
 
 **2. Toolbar, la barra de herramientas.** Una fila de botones para las tareas más frecuentes. De izquierda a derecha:
 
-- **Enchufe con un signo más: New Database Connection**, para crear una conexión con el servidor. Con él empezaremos la lección 1.4.
+- **Enchufe con un signo más: New Database Connection**, para crear una conexión con el servidor. Con él empezaremos cuando conectemos DBeaver con el servidor.
 - **Tres enchufes apagados**: los botones de conexión, para conectarse al servidor, volver a conectarse y desconectarse. Están apagados porque todavía no hay nada a lo que conectarse.
 - **SQL ▾**: abre el editor de notas. Funcionará cuando haya una conexión.
 - **Velocímetro: Dashboard**, un panel con gráficos en directo de la carga del servidor. Sin conexión no hay nada que mostrar (lo vemos más abajo).
 - **Cubos: Database Tasks**, la lista de tareas que DBeaver sabe hacer por su cuenta (exportar, copiar una base de datos).
-- **Candado**: apagado; también tiene que ver con el trabajo con una conexión. Volveremos a él en la lección 1.4.
+- **Candado**: apagado; también tiene que ver con el trabajo con una conexión. Volveremos a él cuando conectemos DBeaver con el servidor.
 - **Lupa ▾**: búsqueda.
 
 Los botones no son siempre los mismos: cuando abrimos el editor de notas, en la barra aparecen botones nuevos, propios del editor.
@@ -62,7 +68,7 @@ Los botones no son siempre los mismos: cuando abrimos el editor de notas, en la 
 
 - **Scripts**: aquí guarda DBeaver nuestros archivos con notas. Es la carpeta principal para nosotros.
 - **Bookmarks**: marcadores de sitios concretos de la base de datos.
-- **Diagrams**: esquemas de las tablas y de las relaciones entre ellas. Nos harán falta en el capítulo 4, cuando tengamos varias tablas.
+- **Diagrams**: esquemas de las tablas y de las relaciones entre ellas. Nos harán falta más adelante, cuando tengamos varias tablas.
 - **Dashboards**: paneles de gráficos guardados. En el libro no los necesitaremos.
 
 La columna **DataSource** dirá a qué conexión pertenece cada archivo.
@@ -125,10 +131,6 @@ Qué hemos hecho: le hemos dicho a DBeaver que las palabras del lenguaje SQL se 
 
 Qué hemos hecho: mientras escribimos, DBeaver ya no saca por su cuenta la lista de sugerencias. A quien empieza, esas sugerencias le estorban: saltan a mitad de una palabra, y un Enter sin querer mete en el texto lo que no es. Cuando nos haga falta una sugerencia, la pedimos nosotros con **Control + Space** (Control y la barra espaciadora).
 
-## Lo que hemos entendido
-
-DBeaver es un cliente: solo guarda las conexiones y nuestras notas, y los datos viven en el servidor. La ventana de DBeaver está formada por partes. Arriba, la barra de herramientas **Toolbar**. A la izquierda, **Connections** (la lista de conexiones, con la pestaña vecina **Projects**) y **Files** (las carpetas del proyecto, de las que la principal es **Scripts**). En el centro, la zona de trabajo, donde se abrirá el editor de notas. Abajo, la barra de estado. Los botones de conexión están apagados mientras no hay conexión. Los paneles que sobran se cierran con la cruz, los que necesitamos se recuperan desde el menú **Window**, y **Window → Reset Perspective** devuelve la ventana a su aspecto inicial.
-
 ## Trucos de programador
 
 Si la ventana se ve rara (un panel ha desaparecido o se ha estirado), no hay que buscarlo a ojo. El menú **Window** conoce todos los paneles y recupera cualquiera, y **Window → Reset Perspective** devuelve toda la ventana a su aspecto inicial.
@@ -146,6 +148,10 @@ DBeaver empezó en 2010 como el proyecto personal de un programador que después
 **Hemos cerrado el panel Connections.** La lista de conexiones ha desaparecido. La recuperamos con el menú **Window → Connections**.
 
 **Hemos pulsado un botón y ha salido una ventana de error con «no database connection selected».** No es una avería: el botón necesita una conexión, y todavía no la hay. Pulsamos **OK** y seguimos.
+
+## Lo que hemos entendido
+
+DBeaver es un cliente: solo guarda las conexiones y nuestras notas, y los datos viven en el servidor. La ventana de DBeaver está formada por partes. Arriba, la barra de herramientas **Toolbar**. A la izquierda, **Connections** (la lista de conexiones, con la pestaña vecina **Projects**) y **Files** (las carpetas del proyecto, de las que la principal es **Scripts**). En el centro, la zona de trabajo, donde se abrirá el editor de notas. Abajo, la barra de estado. Los botones de conexión están apagados mientras no hay conexión. Los paneles que sobran se cierran con la cruz, los que necesitamos se recuperan desde el menú **Window**, y **Window → Reset Perspective** devuelve la ventana a su aspecto inicial. Las ventanas de otros clientes de bases de datos están hechas igual: una lista de conexiones, un editor de notas y la respuesta en forma de tabla.
 
 ## Tres preguntas
 
@@ -167,12 +173,38 @@ Necesitan una conexión: conectarse, reconectarse, desconectarse, hacer la conex
 En el proyecto General, en la carpeta Scripts. Se ve en el panel Files.
 :::
 
-## Ejercicio
+## Calentamiento
 
-Ampliamos el panel **Connections** a toda la ventana y después lo dejamos todo como estaba.
+Tres ejercicios sobre lo que ya sabemos y que nos servirá en cada trabajo futuro.
+
+**4. ¿En qué puerta, en qué puerto, espera preguntas el servidor PostgreSQL, y para qué necesita el cliente saber ese número?**
 
 :::{dropdown} Respuesta
-En el título del panel **Connections**, a la derecha, pulsamos **□**: el panel ocupa toda la ventana y las demás partes se esconden. Pulsamos el mismo botón otra vez y la ventana vuelve a su aspecto anterior. Se hace así cuando hay que mirar con calma una lista larga o una respuesta grande del servidor, y después volver al trabajo normal.
+
+Normalmente, en el 5432. En un ordenador hay muchos programas que esperan visitas, y cada uno tiene su puerta con un número. El puerto le dice al cliente a qué puerta llamar.
+:::
+
+**5. ¿Cómo sabemos que el servidor funciona, en Mac y en Linux?**
+
+:::{dropdown} Respuesta
+
+En Mac, en la ventana de Postgres\.app, el servidor aparece como **Running**. En Linux, el comando `pg_lsclusters` en Terminal muestra la línea del servidor con la versión, el puerto y el estado `online`.
+:::
+
+**6. Escribimos una nota que devuelva el número de incidencias «Caída de árbol» en Campumanes el 28 de octubre de 2018.**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT incidents
+FROM calls_112
+WHERE incident_date = '2018-10-28'
+  AND municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
+  AND incident_type = 'Caída de árbol';
+```
+
+El servidor devolverá una tabla de una fila y una columna: 2. Hacen falta las cuatro condiciones: la fecha, el municipio, la localidad y el tipo juntos señalan una sola fila.
 :::
 
 ## Fuentes

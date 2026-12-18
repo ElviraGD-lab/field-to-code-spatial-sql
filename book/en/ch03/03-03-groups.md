@@ -4,34 +4,13 @@ title: "Lesson 3.3. Totals by group"
 
 A database table can hold thousands or millions of rows, but a person needs a short answer: how many, how much in total, how much on average, and all of it for each category separately. For this SQL has aggregate functions, which fold many rows into one number, and `GROUP BY`, which first sorts the rows into groups and then works out a total for each group. In this lesson we see how this works, in which order the server runs such a note, and where the traps are. Then we answer two questions about our data: in which season are there more calls, and which days were the hardest?
 
+## What we already know
 
-## Warm-up
+**What we already have.** Our clean table `calls_112`: 32,847 rows and 35,461 incidents, with a real date and `NULL` in the empty localities. We can pick rows with any condition (`=`, `AND`, `OR`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`) and calculate in the note for each row: the year and the month with `extract`, a label with `CASE`, a mark with `coalesce`. For the whole table or for the rows we picked, we can get one number: `count(*)` counts rows, `sum(incidents)` adds up incidents, and `min` and `max` give the earliest and the latest value.
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
+**What we cannot do yet.** Get a total for every category at once. To find the number of rows of each of the five incident types, we would have to write five notes with a different `WHERE`, and twelve for the months.
 
-**1.** What does `extract(month FROM incident_date)` return, and what does `to_char(incident_date, 'MM')` return: a number or text?
-
-:::{dropdown} Answer
-`extract`, a number; `to_char`, text (`02`, with a leading zero).
-:::
-
-**2.** What does `coalesce(locality, '(not recorded)')` do, and does it change the table?
-
-:::{dropdown} Answer
-It puts `'(not recorded)'` instead of `NULL` in the answer of the note. It does not change the table: the table still holds `NULL`.
-:::
-
-**3.** Why does `WHERE locality NOT IN ('PAJARES', NULL)` return no rows at all?
-
-:::{dropdown} Answer
-For each row the server also checks "not equal to `NULL`", and a comparison with `NULL` gives "unknown". "Unknown" does not pass `WHERE`.
-:::
-
-**4.** Which two numbers proved that the 112 file was loaded complete?
-
-:::{dropdown} Answer
-32,847 rows and 35,461 incidents.
-:::
+**What we do today.** We learn to sort rows into groups with a single note and to work out a total for each group.
 
 ## What we will learn
 
@@ -370,212 +349,6 @@ We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename
 
 ![Fig. 9. The sheet saved under the name 03_03_groups (1).](../../images/ch03/03-03-09-saved.png)
 
-
-## Spot the error
-
-The server ran every note. Let us find why the answer is not the right one.
-
-**5.** We wanted to know how many rows there are on average per day with calls. The answer is `7`.
-
-```sql
-SELECT count(*) / count(DISTINCT incident_date) AS rows_per_day FROM calls_112;
-```
-
-:::{dropdown} Answer
-Both numbers are whole, and the server divides them as whole numbers: the remainder is dropped. To get a fractional part, we multiply by `1.0`:
-
-```sql
-SELECT round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day FROM calls_112;
-```
-
-`7.3`.
-:::
-
-**6.** We wanted to know in how many different places each incident type happened. For "Caída de árbol" the answer is 7,300.
-
-```sql
-SELECT incident_type, count(locality) AS n_places
-FROM calls_112
-GROUP BY incident_type;
-```
-
-:::{dropdown} Answer
-`count(locality)` counts the rows that have a locality, not the different places: the same place appears in many rows over the years. Different values are counted by `count(DISTINCT …)`:
-
-```sql
-SELECT incident_type, count(DISTINCT locality) AS n_names
-FROM calls_112
-GROUP BY incident_type;
-```
-
-For "Caída de árbol", 2015 different names. Names repeat, so this number too counts names, not places.
-:::
-
-**7.** We wanted to know in how many different places of Asturias there were calls. The answer is 2,939.
-
-```sql
-SELECT count(DISTINCT locality) AS n_places FROM calls_112;
-```
-
-:::{dropdown} Answer
-2,939 is the number of different **names**. One name appears in several municipalities (`VILLANUEVA`, in 14), so a place is the pair "municipality + locality":
-
-```sql
-SELECT count(DISTINCT (municipality, locality)) AS n_places
-FROM calls_112
-WHERE locality IS NOT NULL;
-```
-
-3,477 different places. `count(DISTINCT (a, b))` counts different pairs; the brackets around the two columns join them into one value.
-:::
-
-**8.** We wanted to find the hardest day in Lena, the day with the most incidents. The answer is 2026-11-08.
-
-```sql
-SELECT incident_date, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-GROUP BY incident_date
-ORDER BY incident_date DESC
-LIMIT 1;
-```
-
-:::{dropdown} Answer
-The note sorted the days by date, not by the number of incidents, and returned the last day with calls. We sort by the sum:
-
-```sql
-ORDER BY n_incidents DESC, incident_date
-```
-
-Then the answer is 2018-10-28, with 20 incidents.
-:::
-
-## Practice
-
-**9.** How many rows does each incident type have? Which type is the most frequent?
-
-:::{dropdown} Answer
-```sql
-SELECT incident_type, count(*) AS n_rows
-FROM calls_112
-GROUP BY incident_type
-ORDER BY n_rows DESC;
-```
-
-Five rows. The most frequent is "Árbol o rama sobre vía o vehículo", with 15,588 rows; then "Caída de árbol", 10,902; "Caída de tendido eléctrico o poste", 4,398; "Falta de suministro eléctrico", 1,469; and "Árbol o rama sobre tendido eléctrico", 490.
-:::
-
-**10.** In which year did Lena have the most rows, and how many?
-
-:::{dropdown} Answer
-```sql
-SELECT extract(year FROM incident_date) AS year, count(*) AS n_rows
-FROM calls_112
-WHERE municipality = 'Lena'
-GROUP BY year
-ORDER BY n_rows DESC
-LIMIT 1;
-```
-
-The year 2018, with 84 rows.
-:::
-
-**11.** Which municipalities have 1,000 rows or more? How many are there?
-
-:::{dropdown} Answer
-```sql
-SELECT municipality, count(*) AS n_rows
-FROM calls_112
-GROUP BY municipality
-HAVING count(*) >= 1000
-ORDER BY n_rows DESC;
-```
-
-Seven municipalities: Gijón, 2,219; Oviedo, 2,143; Valdés, 1,651; Llanes, 1,634; Siero, 1,631; Villaviciosa, 1,136; Mieres, 1,082.
-:::
-
-**12.** How many incidents are there on average in one row of Lena? We round to two decimals.
-
-:::{dropdown} Answer
-```sql
-SELECT round(avg(incidents), 2) FROM calls_112 WHERE municipality = 'Lena';
-```
-
-`1.06`.
-:::
-
-**13.** On how many different days were there calls in Lena?
-
-:::{dropdown} Answer
-```sql
-SELECT count(DISTINCT incident_date) FROM calls_112 WHERE municipality = 'Lena';
-```
-
-371 days.
-:::
-
-**14.** Which was the hardest day in Lena by the sum of incidents, and how many were there?
-
-:::{dropdown} Answer
-```sql
-SELECT incident_date, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-GROUP BY incident_date
-ORDER BY n_incidents DESC, incident_date
-LIMIT 1;
-```
-
-2018-10-28, with 20 incidents: the day of the snowfall.
-:::
-
-**15.** How many rows of Lena fall in the months from November to March, and how many in the others? We use the `CASE` label as the grouping key.
-
-:::{dropdown} Answer
-```sql
-SELECT CASE
-           WHEN extract(month FROM incident_date) IN (11, 12, 1, 2, 3) THEN 'Nov-Mar'
-           ELSE 'Apr-Oct'
-       END AS season,
-       count(*) AS n_rows
-FROM calls_112
-WHERE municipality = 'Lena'
-GROUP BY season;
-```
-
-`Nov-Mar`, 299 rows; `Apr-Oct`, 285. Together 584: all the rows of Lena.
-:::
-
-**16.** In how many different municipalities did the type "Falta de suministro eléctrico" happen?
-
-:::{dropdown} Answer
-```sql
-SELECT count(DISTINCT municipality)
-FROM calls_112
-WHERE incident_type = 'Falta de suministro eléctrico';
-```
-
-74 municipalities.
-:::
-
-## Explain it in your own words
-
-**17.** What does the server do with the rows when it sees `GROUP BY`? We explain it with piles.
-
-:::{dropdown} Answer
-The server sorts the rows into piles: each pile gets the rows with the same value of the key. Then it works out a total for each pile (`count`, `sum`, `avg`) and returns one row per pile.
-:::
-
-**18.** Why is a condition on a total (`count(*) >= 150`) written in `HAVING` and not in `WHERE`?
-
-:::{dropdown} Answer
-`WHERE` picks single rows before the server sorts them into piles; at that moment there is no total yet. `HAVING` works after the grouping and picks piles by their totals.
-:::
-
-## What we understood
-
-Aggregate functions (`count`, `sum`, `avg`, `min`, `max`) fold many rows into one value and skip `NULL`. `count(*)` counts rows, `count(column)` rows with a value, and `count(DISTINCT column)` different values. `GROUP BY` sorts rows into piles by a column or by a calculated value, and the totals are calculated for each pile; `SELECT` may then contain only the grouping key and totals. Without `GROUP BY` the whole table is one pile. The server runs a note in the order `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, so `WHERE` picks rows before grouping, and `HAVING` picks piles after it. A whole number divided by a whole number gives a whole number with the fractional part thrown away; multiplying by `1.0` makes the division exact, and `round` rounds. On our data: a month from November to March gets 3,562 rows, and one from April to October 2,147, and all 11 days with 150 rows or more fell in the months from October to February.
-
 ## Programmer's tricks
 
 Before writing `GROUP BY`, we say the question out loud: "a total for each *what*?" Whatever comes after "each" goes into `GROUP BY`. Everything else in `SELECT` must be a total.
@@ -604,43 +377,136 @@ The sum of an empty set in SQL is not zero but `NULL`, and the PostgreSQL docume
 
 **`sum` returned `[NULL]` where we expected 0.** No row met the condition. We put in zero: `coalesce(sum(…), 0)`.
 
+**The "hardest day" turned out to be the last day in the data.** `ORDER BY` has the date, not the total: `ORDER BY incident_date DESC` puts the days in order of time, and the latest comes first. Sorting by the total finds the hardest day: `ORDER BY sum(incidents) DESC`.
+
+## What we understood
+
+Aggregate functions (`count`, `sum`, `avg`, `min`, `max`) fold many rows into one value and skip `NULL`. `count(*)` counts rows, `count(column)` rows with a value, and `count(DISTINCT column)` different values. `GROUP BY` sorts rows into piles by a column or by a calculated value, and the totals are calculated for each pile; `SELECT` may then contain only the grouping key and totals. Without `GROUP BY` the whole table is one pile. The server runs a note in the order `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, so `WHERE` picks rows before grouping, and `HAVING` picks piles after it. A whole number divided by a whole number gives a whole number with the fractional part thrown away; multiplying by `1.0` makes the division exact, and `round` rounds. On our data: a month from November to March gets 3,562 rows, and one from April to October 2,147, and all 11 days with 150 rows or more fell in the months from October to February. The same method – sorting into piles and a total for each – answers questions about any data: sales, patients, sensors.
+
 ## Three questions
 
-**19. What is the difference between `count(*)`, `count(locality)` and `count(DISTINCT locality)`?**
+**1. What is the difference between `count(*)`, `count(locality)` and `count(DISTINCT locality)`?**
 
 :::{dropdown} Answer
+
 `count(*)` counts all rows. `count(locality)` counts only the rows where the locality is recorded, that is, not `NULL`. `count(DISTINCT locality)` counts how many different localities there are, without repeats and without `NULL`.
 :::
 
-**20. Why can the condition `count(*) >= 150` not be written in `WHERE`?**
+**2. Why can the condition `count(*) >= 150` not be written in `WHERE`?**
 
 :::{dropdown} Answer
+
 `WHERE` runs before `GROUP BY` and looks at one row; there are no piles yet, so there is nothing to count. A condition on a pile's total goes in `HAVING`, which runs after grouping.
 :::
 
-**21. Why does `7 / 2` give 3, but `7.0 / 2` give `3.5`?**
+**3. Why does `7 / 2` give 3, but `7.0 / 2` give `3.5`?**
 
 :::{dropdown} Answer
+
 When both numbers are whole, the server divides as integers and throws away the fractional part. If one of the numbers has a fractional part, the division keeps it.
 :::
 
-## Exercise
+## Warm-up
 
-**22.** How many different municipalities and how many different localities appear in the table for each incident type? We put the types in order by the number of municipalities, from the largest to the smallest.
+The first five tasks go through the steps of the lesson in order with another municipality: Aller.
+
+**4. How many rows of Aller does each incident type have? Which type comes up most often?**
 
 :::{dropdown} Answer
-The note:
 
 ```sql
-SELECT incident_type,
-       count(DISTINCT municipality) AS n_municipalities,
-       count(DISTINCT locality) AS n_localities
+SELECT incident_type, count(*) AS n_rows
 FROM calls_112
+WHERE municipality = 'Aller'
 GROUP BY incident_type
-ORDER BY n_municipalities DESC;
+ORDER BY n_rows DESC;
 ```
 
-The answer has five rows, one per type. `count(DISTINCT locality)` skips the rows without a locality (`NULL`), so it counts only the recorded names. No type has more than 78 municipalities: that is how many municipalities there are in Asturias and in our table. And one caveat: locality names repeat in different municipalities, so `n_localities` is the number of different **names**, not places. The whole table has 2,939 different names but 3,477 different pairs of "municipality + locality".
+Five piles; "Árbol o rama sobre vía o vehículo" has the most rows, 137. `WHERE` keeps the rows of Aller before grouping, and `GROUP BY` sorts them by type.
+:::
+
+**5. In which month does Aller have the most rows?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT extract(month FROM incident_date) AS month, count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Aller'
+GROUP BY extract(month FROM incident_date)
+ORDER BY n_rows DESC;
+```
+
+October: 49 rows, followed by December (42) and February (33). Here the piles are made by a calculated value, the number of the month.
+:::
+
+**6. Which are the three hardest days in Aller by the sum of incidents?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Aller'
+GROUP BY incident_date
+ORDER BY n_incidents DESC
+LIMIT 3;
+```
+
+2018-10-28 with 14 incidents, 2018-02-05 with 9, 2019-12-17 with 7. We sort by the total, not by the date.
+:::
+
+**7. How many days does Aller have with 5 incidents or more?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT incident_date, sum(incidents) AS n_incidents
+FROM calls_112
+WHERE municipality = 'Aller'
+GROUP BY incident_date
+HAVING sum(incidents) >= 5;
+```
+
+5 days. A condition on a pile's total goes in `HAVING`: `WHERE` works before grouping and does not know the totals yet.
+:::
+
+**8. The whole Aller table as one pile: how many days with calls are there, how many rows on average per such day, and how many incidents per row?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(DISTINCT incident_date) AS n_days,
+       round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day,
+       round(sum(incidents) * 1.0 / count(*), 2) AS incidents_per_row
+FROM calls_112
+WHERE municipality = 'Aller';
+```
+
+197 days with calls, `1.5` rows per day with calls, `1.04` incidents per row. `* 1.0` makes the division exact, not whole-number. We name the average in full: "rows per day with calls".
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. How do we get the year out of a date as a number?**
+
+:::{dropdown} Answer
+
+`extract(year FROM incident_date)` – for the date 2018-10-28 it returns 2018. We can count with this number and compare it.
+:::
+
+**10. In the label `municipality || ' / ' || locality` some rows come out empty. Why, and how do we fix it?**
+
+:::{dropdown} Answer
+
+In these rows `locality` is `NULL`, and if one part is unknown, the whole result is unknown. We replace the empty value with a mark: `municipality || ' / ' || coalesce(locality, '(not recorded)')`.
+:::
+
+**11. How do we write `municipality = 'Lena' OR municipality = 'Mieres' OR municipality = 'Aller'` more briefly?**
+
+:::{dropdown} Answer
+
+`municipality IN ('Lena', 'Mieres', 'Aller')`.
 :::
 
 ## Sources

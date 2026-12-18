@@ -2,40 +2,15 @@
 title: "Lesson 1.5. Our database"
 ---
 
-In lesson 1.4 we connected DBeaver to the server and sent our first notes. They all went to the `postgres` database. The server creates this database by itself during installation, and every server has one: it is where we go while we have no database of our own yet [5]. Putting project data there would be like spreading our folders out in the archive's front office.
-
-So today we set up the project's own database. We call it `pajares`, like the project itself. Then we switch on PostGIS in it, so that the database understands geometry. And we learn to run not one note but a whole sheet of notes at once.
-
 The idea of the lesson: a project database is a separate store on the server, and we prepare it with commands. We write these commands so that they can be repeated without harm.
 
+## What we already know
 
-## Warm-up
+**What we already have.** The PostgreSQL server is running on our computer, and DBeaver is connected to it: the connection `PostgreSQL@localhost` knows the computer, port 5432, the database and the user name. We can open a sheet and send notes: `⌘↩` runs the note where the cursor is. The server answers with a table, `AS` gives the answer column a name, and `SELECT version();` tells us about the server. To a broken note the server answers with an error giving the code, the text and the place. All these notes went to the database `postgres`. The server creates this database itself when it is installed, and every server has it: we go into it while we do not have a database of our own yet [5].
 
-Four questions about what we already know. We answer ourselves, without hints, and only then look at the answers at the end of the lesson.
+**What we cannot do yet.** Keep the project's data separately. Putting them into `postgres` would be like leaving our folders in the archive's shared waiting room.
 
-**1.** Where is the data stored: in DBeaver or in PostgreSQL? Why?
-
-:::{dropdown} Answer
-In PostgreSQL. The server stores the data and is responsible for it; DBeaver is a client, the window: it only passes on the notes and shows the answers.
-:::
-
-**2.** What will the server show in answer to `SELECT 1 + 1 AS total;`? We name both the column and the value.
-
-:::{dropdown} Answer
-A table with one column `total` and one row with the value `2`. `AS` gives the column a name.
-:::
-
-**3.** The server answered `(0 rows)`. Is it an error? What is worth checking?
-
-:::{dropdown} Answer
-No, it is an honest answer: no rows match. But the conditions are worth checking; for example, the text is written differently from the data (`'LENA'` instead of `'Lena'`).
-:::
-
-**4.** An error with the code `42601`: did the server not understand the note, or did it understand but could not run it?
-
-:::{dropdown} Answer
-It did not understand it: `42601` is a syntax error, the note is written wrongly, like a typo in a sentence. The server also shows where the error is.
-:::
+**What we do today.** We set up the project's own database. We call it `pajares`, like the project itself. Then we switch on PostGIS in it, so that the database understands geometry. And we learn to run not one note but a whole sheet of notes at once.
 
 ## We create the database
 
@@ -93,7 +68,6 @@ The message says the connection has changed and asks whether to reconnect. The c
 ![Fig. 4. pajares everywhere: in the tree (1), on the sheet tab (2), on the toolbar, with the pajares database and the public@pajares schema (3).](../../images/ch01/01-05-04-connected-pajares.png)
 
 Now wherever we look, it says `pajares`: in the tree (with a green tick, because we are connected), on the `<pajares> Script-1` tab, in the window title and on the toolbar. Our notes will go to the `pajares` database, to the `public` schema.
-
 
 ## We check the encoding of the database
 
@@ -265,112 +239,6 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 SELECT postgis_full_version();
 ```
 
-
-## Spot the error
-
-Each of these stories ended without a server error, but the result is not the one we wanted. Let us find what went wrong.
-
-**5.** We opened a new sheet and ran these notes on it. The server answered with the PostGIS version. But in the tree, under **Extensions** of `pajares`, there is no `postgis`, and the sheet tab says `<PostgreSQL@localhost> Script-2`.
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-SELECT postgis_full_version();
-```
-
-:::{dropdown} Answer
-The notes went to the wrong database: the sheet is open in the connection `PostgreSQL@localhost`, that is, in the database `postgres`. PostGIS was switched on there. We open the sheet from the connection `pajares` (the tab must say `<pajares>`) and run it there. The extra extension does no harm in `postgres`, but project data must not live there.
-:::
-
-**6.** A colleague created the database on Linux with the short note `CREATE DATABASE pajares;`, loaded the data and measured the length of the names. `length('LLANOS DE SOMERÓN')` returned 18, and the server gave no warning.
-
-:::{dropdown} Answer
-The database was created with the encoding `SQL_ASCII`: on Linux with the system language `C` or `POSIX` this happens without a warning. For such a database `Ó` is two characters, hence 18 instead of 17. The check is `SHOW server_encoding;`. The cure is to create the database again with `ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0` and load the data once more.
-:::
-
-**7.** We wanted to make sure that the database `pajares` already exists and ran the note below. The server answered without an error. How many project databases are on the server now?
-
-```sql
-CREATE DATABASE "Pajares";
-```
-
-:::{dropdown} Answer
-Two: `pajares` and `Pajares`. A name in double quotes is taken letter for letter, with its capital; a name without quotes is turned into small letters. So the note did not find the database that "already existed", it created a new one. We write names in small letters and without quotes; the extra database is removed with `DROP DATABASE "Pajares";`.
-:::
-
-## Practice
-
-**8.** What does **Updated Rows** say after `CREATE DATABASE pajares;`, and why?
-
-:::{dropdown} Answer
-`0`: no rows in any table changed. `CREATE DATABASE` creates a store on the server; it does not change data.
-:::
-
-**9.** Why does `CREATE EXTENSION postgis;` take more than a second the first time, and with `IF NOT EXISTS` the second time only thousandths of a second?
-
-:::{dropdown} Answer
-The first time, the server writes the whole PostGIS kit into the database: functions, types, the table `spatial_ref_sys`. The second time it sees that the extension is already there and skips the command.
-:::
-
-**10.** Which message will the **Output** panel show if we run the sheet with `CREATE EXTENSION IF NOT EXISTS postgis;` a second time? Is it an error or a notice?
-
-:::{dropdown} Answer
-`extension "postgis" already exists, skipping`. It is a notice, not an error: the note did not stop, and the sheet carried on.
-:::
-
-**11.** The sheet tab is called `<pajares> Script-1`. To which database and which schema will the notes go?
-
-:::{dropdown} Answer
-To the database `pajares`, the schema `public`.
-:::
-
-**12.** Which PostGIS library will work out whether a forest lies closer than 500 metres to a tower, and which one will convert coordinates from one system to another?
-
-:::{dropdown} Answer
-Distances and intersections are worked out by GEOS; converting coordinates, by PROJ.
-:::
-
-**13.** What is the `7M` label next to the table `spatial_ref_sys`, and how many rows does this table have?
-
-:::{dropdown} Answer
-The size of the table on disk, about 7 megabytes. It has 8,500 rows, one for each coordinate system.
-:::
-
-**14.** We created a table, but it does not show in the tree. What do we do?
-
-:::{dropdown} Answer
-We select the connection in **Connections** and press `F5`: DBeaver does not refresh the tree by itself.
-:::
-
-**15.** Let us write a sheet that we can run as many times as we like: it switches on PostGIS if it is not on yet, checks the encoding of the database and shows the PostGIS version.
-
-:::{dropdown} Answer
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-SHOW server_encoding;
-SELECT postgis_full_version();
-```
-
-The first note does no harm when repeated; the second and third only ask.
-:::
-
-## Explain it in your own words
-
-**16.** Why does the project need its own database if the server already has the database `postgres`?
-
-:::{dropdown} Answer
-We go into `postgres` while we have no database of our own; it is the server's front office. Project data lives in its own database, with its own tables and extensions, where it cannot be mixed up with anyone else's.
-:::
-
-**17.** Why can the sheet with `IF NOT EXISTS` be run every day, and the sheet with a plain `CREATE EXTENSION` cannot?
-
-:::{dropdown} Answer
-`IF NOT EXISTS` turns the command into "do it if it is not done yet". The second run changes nothing and does not stop on an error. A plain `CREATE EXTENSION` answers with an error the second time, because the extension is already there.
-:::
-
-## What we understood
-
-The project has its own database on the server. The command `CREATE DATABASE` creates it, and this is done once. To work in the new database, we move the connection to it: **Edit Connection**, the **Database** field, reconnect. Commands that do something, rather than ask, answer with a **Statistics** report, not a table. If a note is correct but cannot run, the server refuses with an error code and breaks nothing. PostGIS is switched on in each database separately with the command `CREATE EXTENSION`. With `IF NOT EXISTS` the command can be repeated without harm. `⌘↩` runs one note, and **Execute SQL script** (`⌥X`) runs the whole sheet in turn.
-
 ## Programmer's tricks
 
 We write the commands that prepare a database so that they can be run again: `IF NOT EXISTS`. Such a sheet can be run on a new computer, at a colleague's, or again after a failure, and it works out by itself what has already been done.
@@ -401,35 +269,108 @@ Next to it are `4326` (WGS 84, the degrees GPS works in), `4258` (ETRS89 in degr
 
 **After OK in the settings, notes still go to the old database.** We answered **No** to the question about reconnecting. We reconnect: we select the connection and click the reconnect button on the toolbar, the second of the three plug buttons.
 
-
 **`SHOW server_encoding` answers `SQL_ASCII`** (happens on Linux). The database was created without an encoding. While it is still empty, we switch the connection to `postgres`, run `DROP DATABASE pajares;` and create it again: `CREATE DATABASE pajares ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`.
+
+**The server answered with the PostGIS version, but it is not in Extensions of `pajares`.** The sheet was not open for our database: its tab says `<PostgreSQL@localhost>`, not `<pajares>`. The notes went to the database `postgres`, and PostGIS was switched on there. We open a sheet for the database `pajares` (select its connection, then **SQL ▾ → New SQL script**) and run the notes again.
+
+**A second database, `Pajares`, has appeared on the server.** We wrote the name in double quotes and with a capital letter: `CREATE DATABASE "Pajares";`. In double quotes the server keeps the name letter for letter; without quotes it turns it into small letters. So for the server `pajares` and `"Pajares"` are different databases, and there is no "database already exists" error. We write the names of databases and tables in small letters and without quotes.
+
+## What we understood
+
+The project has its own database on the server. The command `CREATE DATABASE` creates it, and this is done once. To work in the new database, we move the connection to it: **Edit Connection**, the **Database** field, reconnect. Commands that do something, rather than ask, answer with a **Statistics** report, not a table. If a note is correct but cannot run, the server refuses with an error code and breaks nothing. PostGIS is switched on in each database separately with the command `CREATE EXTENSION`. With `IF NOT EXISTS` the command can be repeated without harm. `⌘↩` runs one note, and **Execute SQL script** (`⌥X`) runs the whole sheet in turn. This is how we create a database and switch on PostGIS for any project on any PostgreSQL server: only the name of the database changes.
 
 ## Three questions
 
-**18. How is the answer to `CREATE DATABASE` different from the answer to `SELECT`, and why?**
+**1. How is the answer to `CREATE DATABASE` different from the answer to `SELECT`, and why?**
 
 :::{dropdown} Answer
+
 `SELECT` asks, and the server answers with a table. `CREATE DATABASE` asks nothing but does something, so there is nothing to show as a table. DBeaver shows a report on the run, the **Statistics** tab.
 :::
 
-**19. What is the difference between error `42601` from lesson 1.4 and error `42P04` from this lesson?**
+**2. How is the error `42601` for the unfinished note `SELECT 1 +;` different from the error `42P04` for a repeated `CREATE DATABASE pajares;`?**
 
 :::{dropdown} Answer
+
 `42601` is a syntax error: the note is written wrongly, and the server shows where the error is. With `42P04` the note is written correctly, but it cannot run, because a database with this name already exists. The error position is empty.
 :::
 
-**20. Why does the first note on the sheet have `IF NOT EXISTS`?**
+**3. Why does the first note on the sheet have `IF NOT EXISTS`?**
 
 :::{dropdown} Answer
+
 So that the sheet can be run again. If PostGIS is already switched on, the server gives no error, only reports that it is skipping the command, and the sheet goes on running.
 :::
 
-## Exercise
+## Warm-up
 
-**21.** We run the whole sheet `01_05_postgis.sql` once more and, without looking at the screen, predict three things: will there be an error, what will be in the **Output** panel, and how many notes will **Statistics** show? Then we check.
+The first five tasks go through the steps of the lesson in order, on a practice database called `practice`. At the end we delete it, so that only the project's database stays on the server.
+
+**4. We create the practice database `practice`. With which note, and what will DBeaver answer?**
 
 :::{dropdown} Answer
-There will be no error. **Output** will again show the notice `extension "postgis" already exists, skipping`. **Statistics** will show `Queries 2`, and **Results** the same line with PostGIS version 3.6.3. The sheet is ready to be repeated, which is exactly what we wanted.
+
+On a Mac and on Windows, `CREATE DATABASE practice;`. On Linux, the long note, so that the database is in UTF8: `CREATE DATABASE practice ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;`. DBeaver answers with the **Statistics** tab and `Updated Rows 0`: the command did not ask anything but did something, so there is no answer table.
+:::
+
+**5. We move the connection to `practice` and check the encoding. What do we do, and which answer do we need?**
+
+:::{dropdown} Answer
+
+Right-click the connection → **Edit Connection** → type `practice` in the **Database** field → **OK**, and agree to reconnect. Then `SHOW server_encoding;` – the answer must be `UTF8`.
+:::
+
+**6. We switch on PostGIS in `practice` with a sheet of two notes and run the whole sheet twice. What does the server say the second time?**
+
+:::{dropdown} Answer
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+SELECT postgis_full_version();
+```
+
+The whole sheet runs with **Execute SQL script** (`⌥X`). The second time there is no error: the notice `extension "postgis" already exists, skipping` appears in **Output**, and the second note shows the PostGIS version again. That is how `IF NOT EXISTS` works.
+:::
+
+**7. How many rows are in the catalogue of coordinate systems that PostGIS brought?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) FROM spatial_ref_sys;
+```
+
+8,500 rows, one for each coordinate system. The catalogue appears in every database where PostGIS is switched on.
+:::
+
+**8. We delete the practice database. Why do we first have to move the connection back to `pajares`?**
+
+:::{dropdown} Answer
+
+The server does not let us delete the database we are connected to: it answers `cannot drop the currently open database`. So with **Edit Connection** we put `pajares` back into the **Database** field, reconnect and run `DROP DATABASE practice;`. A deletion cannot be undone, so we do this only with a practice database or an empty one.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. Which note asks the server for its version?**
+
+:::{dropdown} Answer
+
+`SELECT version();` – the server returns one row with the PostgreSQL version, for example `PostgreSQL 18…`, and a description of the system it runs on.
+:::
+
+**10. We run the note `SELECT 1 +;`. What will the server tell us, and what will it do with the note?**
+
+:::{dropdown} Answer
+
+It does not run it and answers with an error: the code `42601` (a syntax error), the text `syntax error at end of input` and the place of the error (`Position`). We read an error with a code as the server's answer: what is wrong and where.
+:::
+
+**11. Which command checks on Windows and Linux that the server accepts questions, and what answer do we expect?**
+
+:::{dropdown} Answer
+
+`pg_isready` in Terminal or at the command prompt. If the server is running, the answer ends with the words `accepting connections`.
 :::
 
 ## Sources

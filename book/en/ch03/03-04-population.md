@@ -4,33 +4,13 @@ title: "Lesson 3.4. Someone else's table in the database"
 
 Statistics offices, ministries and companies publish tables for people to read. In such tables thousands are separated by a point, totals stand among the rows, and the code and the name are written in one cell. Today we load such a table, the population of the municipalities of Asturias from INE (the National Statistics Institute of Spain), find everything in it that will get in the way of calculating, and build a clean table from it. This is the path we take with any table from someone else, from any source and in any database.
 
-## Warm-up
+## What we already know
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
+**What we already have.** The database `pajares` holds two tables of 112 calls: the raw `calls_112_raw`, an exact copy of the file, and the clean `calls_112`, where every column has its own type and rules. We can load a file with the **Import Data** wizard and check the load against the data sheet, build a clean table with `CREATE TABLE` and `INSERT … SELECT`, turn text into a date (`to_date`) and an empty string into `NULL` (`NULLIF`), pick rows, calculate in the note and work out totals by group (`GROUP BY`, `HAVING`).
 
-**1.** How is `HAVING` different from `WHERE`?
+**What we cannot do yet.** Compare places with each other fairly: the number of calls alone does not say whether it is a lot or a little for a place of that size. For that we need the population of the municipalities, which is not in the database, and the table that the statistics office publishes has no data sheet either.
 
-:::{dropdown} Answer
-`WHERE` picks single rows before the grouping; `HAVING`, piles after the grouping, by their totals.
-:::
-
-**2.** Why does `7 / 2` give 3, and `7.0 / 2` give `3.5`?
-
-:::{dropdown} Answer
-`7` and `2` are whole numbers, and the server divides them as whole numbers, dropping the remainder. If one of the numbers has a fractional part, so does the division.
-:::
-
-**3.** How is `NULL` different from an empty text `''`?
-
-:::{dropdown} Answer
-`NULL`: there is no value, it is unknown. `''`: there is a value, a text of zero characters.
-:::
-
-**4.** Why does `count(DISTINCT locality)` count names and not places?
-
-:::{dropdown} Answer
-Names repeat in different municipalities, and a place is given by the pair "municipality + locality".
-:::
+**What we do today.** We bring into the database someone else's table, made for people, find its traps ourselves and build from it a clean table we can trust.
 
 ## What we have done before, and what is different today
 
@@ -559,183 +539,6 @@ Every step of this lesson repeats with any table from someone else:
 
 Other tables have other traps. In a bank export a date may be written as text in its own order. A ministry report may have rows saying "Total for the region". A statistics table may have a "no data" sign in place of a number. The way to find them is the same: text first, then inspection with totals, then conversion, then the check.
 
-## Spot the error
-
-The server ran everything without a single error. Let us find why the answer is not the right one.
-
-**5.** We wanted the population of Allande in 2026. The answer is `1.476`.
-
-```sql
-SELECT CAST('1.476' AS numeric) AS people;
-```
-
-:::{dropdown} Answer
-The dot in `1.476` is a thousands separator, but the server reads the dot as a decimal point: one and 476 thousandths. First we remove the dot, then we turn the text into a number: `CAST(replace('1.476', '.', '') AS integer)`, 1476.
-:::
-
-**6.** We wanted the population of all of Asturias in 2026 from the raw table. The answer is 2,042,824, twice the INE total.
-
-```sql
-SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
-FROM population_raw
-WHERE periodo = '2026' AND sexo = 'Total';
-```
-
-:::{dropdown} Answer
-The province total row `33 Asturias` got into the sum: the municipalities were added up, and their own total was added on top. We leave it out:
-
-```sql
-SELECT sum(CAST(replace(total, '.', '') AS integer)) AS people
-FROM population_raw
-WHERE periodo = '2026' AND sexo = 'Total' AND municipio <> '33 Asturias';
-```
-
-1,021,412, exactly the INE total.
-:::
-
-**7.** A colleague loaded the file like this. `COPY` reported 7,348 rows, and he was glad not to have lost a single one.
-
-```sql
-COPY population_raw
-FROM '/Users/<name>/projects/spatial-sql-lessons/data/ine_population_asturias.csv'
-WITH (FORMAT csv, DELIMITER ';');
-```
-
-:::{dropdown} Answer
-`HEADER true` is missing, and the header line `Municipios;Sexo;Periodo;Total` went into the table as an ordinary data row. Hence 7,348, not 7,347. All columns are text, so the server did not object. The table is emptied and loaded again with `HEADER true`.
-:::
-
-**8.** Question: "does the table have population for 1997?". The answer is 78 rows, and we decided it has it for every municipality.
-
-```sql
-SELECT count(*) FROM population WHERE year = 1997;
-```
-
-:::{dropdown} Answer
-There are 78 rows, but in 1997 the number of inhabitants is empty for every municipality: INE publishes no data for that year. `count(*)` counts rows, and `count(population)`, rows with a number:
-
-```sql
-SELECT count(*) AS n_rows, count(population) AS with_number
-FROM population
-WHERE year = 1997;
-```
-
-78 rows and 0 with a number.
-:::
-
-## Practice
-
-We ask the questions of the clean table `population`.
-
-**9.** Which three municipalities were the largest in 2026, and how many inhabitants did they have?
-
-:::{dropdown} Answer
-```sql
-SELECT municipality, population
-FROM population
-WHERE year = 2026
-ORDER BY population DESC
-LIMIT 3;
-```
-
-Gijón, 272,039; Oviedo, 225,774; Avilés, 76,111.
-:::
-
-**10.** Which municipality was the smallest in 2026?
-
-:::{dropdown} Answer
-```sql
-SELECT municipality, population
-FROM population
-WHERE year = 2026
-ORDER BY population
-LIMIT 1;
-```
-
-Pesoz, with 133 inhabitants.
-:::
-
-**11.** How many municipalities had fewer than 1,000 inhabitants in 2026?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM population WHERE year = 2026 AND population < 1000;
-```
-
-18 municipalities.
-:::
-
-**12.** How many inhabitants did Lena have in 2016 and in 2026?
-
-:::{dropdown} Answer
-```sql
-SELECT year, population
-FROM population
-WHERE municipality = 'Lena' AND year IN (2016, 2026)
-ORDER BY year;
-```
-
-2016, 11,430; 2026, 10,560.
-:::
-
-**13.** How many inhabitants did the whole of Asturias have in 1996 and in 2026? We add up the municipalities.
-
-:::{dropdown} Answer
-```sql
-SELECT year, sum(population) AS people
-FROM population
-WHERE year IN (1996, 2026)
-GROUP BY year
-ORDER BY year;
-```
-
-1996, 1,087,885; 2026, 1,021,412.
-:::
-
-**14.** For which years does the table have data, and how many years are there?
-
-:::{dropdown} Answer
-```sql
-SELECT min(year), max(year), count(DISTINCT year) FROM population;
-```
-
-From 1996 to 2026, 31 years (1997 is in the table, but without numbers).
-:::
-
-**15.** How many rows does the clean table have, and how many of them have a number of inhabitants?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, count(population) AS with_number FROM population;
-```
-
-2,418 rows, 2,340 with a number: the 78 rows of 1997 are empty.
-:::
-
-**16.** What does `substr('33033 Lena', 7)` return, and why not 6?
-
-:::{dropdown} Answer
-`Lena`. `substr(text, 7)` takes the text from the seventh character on: the code takes five characters, the sixth is a space and the name starts at the seventh.
-:::
-
-## Explain it in your own words
-
-**17.** Why does the raw table of someone else's file have only text columns?
-
-:::{dropdown} Answer
-Until we have looked at the file, we do not know what is really in it. Text accepts any value: a thousands dot, an empty cell, a total row. If we declare a number from the start, the load stops at the first odd value. We choose the types later, once we know the data.
-:::
-
-**18.** How do we check the clean table when there is no data sheet?
-
-:::{dropdown} Answer
-We look for a control number in the source itself. In the INE table it is the province total row: the sum of the municipalities in the clean table must match it, year by year. We also check the number of rows: 78 municipalities × 31 years = 2,418.
-:::
-
-## What we understood
-
-A published table is made for people, and before asking it questions we must turn it into a table for a database. First we load the file as it is into a raw table of text columns: this way nothing is guessed and nothing is lost. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` asks the server to read the file itself. The path is written from the server's point of view, and a superuser has the right to do this. We inspect an unfamiliar table with totals and look for traps: total rows, slices of the same data, an empty string instead of `NULL`, numbers in a foreign format, two values in one cell. `NULLIF` turns an empty string into `NULL`. We change the type with `CAST(value AS type)`, and in PostgreSQL also with `value::type`. `CAST('1.476' AS numeric)` gives `1.476` without an error, so we first remove the thousands points with `replace`. We cut text with `split_part` (a piece by a delimiter) and `substr` (the part from a given character). We build the clean table with the `NOT NULL` and `CHECK` rules through `INSERT INTO … SELECT` and check it against the total that the source itself gave. The `A-Z` or `123` icon in a DBeaver column header tells us at once whether we are looking at text or a number.
-
 ## Programmer's tricks
 
 We never edit the original file or the raw table. If we find an error in the clean table, we empty it and build it again from the raw one, rather than patching it by hand. In companies such an intermediate table is often called a *staging table*. The term is worth knowing: it appears in job descriptions and in interviews.
@@ -774,43 +577,138 @@ The CSV format seems simple and uniform, but it has no strict standard. In 2005 
 
 **The sum for a year does not match the province total.** Either the row `33 Asturias` got into the sum, or some rows were lost. We check `count(DISTINCT ine_code)` for that year: it should be 78.
 
+**`COPY` reports one row more than the file has data lines.** The note has no `HEADER true`, so the line with the column names went into the table as an ordinary data row: 7,348 instead of 7,347. We add `HEADER true` and load again into an empty table.
+
+## What we understood
+
+A published table is made for people, and before asking it questions we must turn it into a table for a database. First we load the file as it is into a raw table of text columns: this way nothing is guessed and nothing is lost. `COPY … FROM '…' WITH (FORMAT csv, DELIMITER ';', HEADER true)` asks the server to read the file itself. The path is written from the server's point of view, and a superuser has the right to do this. We inspect an unfamiliar table with totals and look for traps: total rows, slices of the same data, an empty string instead of `NULL`, numbers in a foreign format, two values in one cell. `NULLIF` turns an empty string into `NULL`. We change the type with `CAST(value AS type)`, and in PostgreSQL also with `value::type`. `CAST('1.476' AS numeric)` gives `1.476` without an error, so we first remove the thousands points with `replace`. We cut text with `split_part` (a piece by a delimiter) and `substr` (the part from a given character). We build the clean table with the `NOT NULL` and `CHECK` rules through `INSERT INTO … SELECT` and check it against the total that the source itself gave. The `A-Z` or `123` icon in a DBeaver column header tells us at once whether we are looking at text or a number. This path – the file as it is, inspection, traps, a clean table, a check against the source's total – works for anyone else's table in any database.
+
 ## Three questions
 
-**19. Why does the raw table have only text columns?**
+**1. Why does the raw table have only text columns?**
 
 :::{dropdown} Answer
+
 To load the file as it is, guessing nothing. Text accepts any value and changes nothing. With a whole-number type the load would stop at the first `1.476`, and with a fractional type it would silently turn it into one point four seven six.
 :::
 
-**20. Why is the row `33 Asturias` dangerous, and how did we use it?**
+**2. Why is the row `33 Asturias` dangerous, and how did we use it?**
 
 :::{dropdown} Answer
+
 It is the total for the whole province, standing among the municipalities. If we added up all the rows, the population of Asturias would be counted twice. We did not take it into the clean table; we used it as a check number: the sum of the 78 municipalities for 2026 matched it.
 :::
 
-**21. Why do we cut the municipality name with `substr(municipio, 7)` and not with `split_part(municipio, ' ', 2)`?**
+**3. Why do we cut the municipality name with `substr(municipio, 7)` and not with `split_part(municipio, ' ', 2)`?**
 
 :::{dropdown} Answer
+
 Names can contain spaces, for example `Belmonte de Miranda`. `split_part(…, ' ', 2)` would return only `Belmonte`, while `substr` from the seventh character takes everything to the end of the text.
 :::
 
-## Exercise
+## Warm-up
 
-**22.** The raw table has three rows for each municipality and year: `Hombres`, `Mujeres` and `Total`. Check for Lena in 2026 that men and women together give `Total`. Write a note that shows all three numbers already as whole numbers.
+The first five tasks go through the steps of the lesson in order on another slice of the same table: women only, `Mujeres`. The raw table `population_raw` is already loaded, so we start with the inspection.
+
+**4. How many rows does the `Mujeres` slice have in the raw table, and how many of them are municipalities, without the province row?**
 
 :::{dropdown} Answer
-The note:
 
 ```sql
-SELECT sexo,
-       CAST(replace(total, '.', '') AS integer) AS people
-FROM population_raw
-WHERE municipio = '33033 Lena'
-  AND periodo = '2026'
-ORDER BY sexo;
+SELECT count(*) FROM population_raw WHERE sexo = 'Mujeres';
+SELECT count(*) FROM population_raw
+WHERE sexo = 'Mujeres' AND length(split_part(municipio, ' ', 1)) = 5;
 ```
 
-The server answers: `Hombres` 5,096, `Mujeres` 5,464, `Total` 10,560. The server as a calculator, with a note without `FROM`, helps to add the two numbers: `SELECT 5096 + 5464;` gives 10560. The parts together make the whole: the slices match the total.
+2,449 rows, of which 2,418 are municipalities: 78 × 31 years. The other 31 rows are `33 Asturias`, the province total for each year; its code has two characters.
+:::
+
+**5. Does `Mujeres` have empty values, and for which year?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT periodo, count(*) FROM population_raw
+WHERE sexo = 'Mujeres' AND total = ''
+GROUP BY periodo;
+```
+
+79 rows, all for 1997: the 78 municipalities and the province. In the raw table the gap is an empty string `''`; INE has no figures for that year.
+:::
+
+**6. We turn the number of women in Lena in 2026 from text into a whole number.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT total, CAST(replace(total, '.', '') AS integer) AS women
+FROM population_raw
+WHERE municipio = '33033 Lena' AND sexo = 'Mujeres' AND periodo = '2026';
+```
+
+The text `5.464` becomes the number 5,464. Here the point separates the thousands, so we first remove it with `replace`, then turn the text into a whole number with `CAST`.
+:::
+
+**7. We build the clean table `population_women` and move the women by municipality into it. How many rows will be moved?**
+
+:::{dropdown} Answer
+
+```sql
+CREATE TABLE population_women (
+    ine_code     text    NOT NULL,
+    municipality text    NOT NULL,
+    year         integer NOT NULL,
+    women        integer CHECK (women >= 0)
+);
+
+INSERT INTO population_women (ine_code, municipality, year, women)
+SELECT split_part(municipio, ' ', 1),
+       substr(municipio, 7),
+       CAST(periodo AS integer),
+       CAST(replace(NULLIF(total, ''), '.', '') AS integer)
+FROM population_raw
+WHERE sexo = 'Mujeres'
+  AND length(split_part(municipio, ' ', 1)) = 5;
+```
+
+`Updated Rows 2418`. It differs from the note in the lesson only in the table name, the name of the last column and the condition `sexo = 'Mujeres'`.
+:::
+
+**8. We check against the source: the sum of women over the municipalities for 2026, and the province total.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT sum(women) FROM population_women WHERE year = 2026;
+
+SELECT total FROM population_raw
+WHERE municipio = '33 Asturias' AND sexo = 'Mujeres' AND periodo = '2026';
+```
+
+533,591 and `533.591`: the sum of the parts matches the total that the source itself gave. We will not need the table `population_women` again; we can leave it.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. How is `HAVING` different from `WHERE`?**
+
+:::{dropdown} Answer
+
+`WHERE` picks single rows before they are sorted into piles; `HAVING` picks piles after the sorting, by their totals. So a condition on a total, for example `sum(incidents) >= 10`, goes only in `HAVING`.
+:::
+
+**10. Why does `7 / 2` give 3, and how do we get `3.5`?**
+
+:::{dropdown} Answer
+
+Both numbers are whole, so the server divides them as whole numbers and throws away the fractional part. To make the division exact, we make one of the numbers a decimal: `7 * 1.0 / 2` or `7.0 / 2`.
+:::
+
+**11. What does `count(DISTINCT municipality)` count?**
+
+:::{dropdown} Answer
+
+The number of different values in the column: how many different municipalities occur among the rows. For the table of calls, 78.
 :::
 
 ## Sources

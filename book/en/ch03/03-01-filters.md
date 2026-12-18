@@ -2,42 +2,19 @@
 title: "Lesson 3.1. Filtering in more detail"
 ---
 
-In lesson 2.2 we learnt to pick rows with `WHERE` and a single `=` sign, and to join two conditions with `AND`. But real questions about data are broader: this or that will do, we need a range of dates, a name must contain a word, there is no value at all. Today we go through four tools for such questions: `OR` and `IN`, `BETWEEN`, `LIKE` and `ILIKE`. And one quiet trap: why we cannot compare with an empty value, `NULL`, using `=`.
+Real questions about data are broader than one condition with an `=` sign: this or that will do, we need a range of dates, a name must contain a word, there is no value at all. Today we go through four tools for such questions: `OR` and `IN`, `BETWEEN`, `LIKE` and `ILIKE`. And one quiet trap: why we cannot compare with an empty value, `NULL`, using `=`.
 
-We work with our clean table `calls_112` from lesson 2.3.
+## What we already know
 
+**What we already have.** The database `pajares` holds our clean table `calls_112`: 32,847 rows and 35,461 incidents. It has five columns with English names: `incident_date` is a real date (type `date`), `municipality` the municipality, `locality` the locality, `incident_type` the incident type, and `incidents` the number of incidents in the row. Where no locality is recorded there is `NULL`, "there is no value"; there are 9,533 such rows. We can pick rows with `WHERE` and a condition with an `=` sign, and join two conditions with `AND` when both must be true. We can put rows in order (`ORDER BY`), take the first ones (`LIMIT`), count rows (`count(*)`) and add up (`sum()`).
 
-## Warm-up
+**What we cannot do yet.** Real questions are broader: "Lena **or** Mieres", "any of three types", "the days **from** 27 **to** 29 October", "a name that **contains** a word". A single `=` and `AND` cannot ask this.
 
-We answer ourselves, without hints; the answers are at the end of the lesson.
-
-**1.** How many rows of the clean table `calls_112` does `WHERE locality IS NULL` return, and why did the same question give 0 in the raw table?
-
-:::{dropdown} Answer
-9,533. In the raw table the gaps were an empty text `''`, and when we copied the rows into the clean table `NULLIF(localidad, '')` turned them into a real `NULL`.
-:::
-
-**2.** Why did we need the function `to_date()`?
-
-:::{dropdown} Answer
-In the raw table the date is text, and the server compares it letter by letter: the day comes first, so `min` and `max` gave the wrong days. `to_date()` turns the text into a real date by the pattern `'DD/MM/YYYY'`.
-:::
-
-**3.** The server answered with the error `23514`. What does it mean, and did the row get into the table?
-
-:::{dropdown} Answer
-A `CHECK` rule was broken: codes starting with `23` are data rule violations. The row did not get into the table, neither whole nor in part.
-:::
-
-**4.** Can we rely on the order of the rows in an answer without `ORDER BY`?
-
-:::{dropdown} Answer
-No. Without `ORDER BY` the server hands rows back in whatever order suits it, and that order can change.
-:::
+**What we do today.** We learn to write such conditions and see why the empty value `NULL` cannot be found with `=`.
 
 ## A new sheet
 
-In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line, as in earlier lessons.
+In **Connections** we select **pajares**, then **SQL ▾ → New SQL script**. We write all the notes of the lesson on this sheet, each on a new line.
 
 ## "Or": `OR`
 
@@ -153,7 +130,7 @@ With `IN` there is no trap: `municipality = 'Lena' AND incident_type IN (…)` i
 
 ## A range: `BETWEEN`
 
-We go back to the snowfall from the prologue: the end of October 2018. We take the three days around 28 October and ask how many records there were from the 27th to the 29th inclusive. For a range there is `BETWEEN … AND …`:
+We take the heavy snowfall in Asturias at the end of October 2018. We take the three days around 28 October and ask how many records there were from the 27th to the 29th inclusive. For a range there is `BETWEEN … AND …`:
 
 ```sql
 SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
@@ -166,7 +143,7 @@ WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
 - We write dates as year-month-day: this way the server understands them without help.
 - The word `AND` here is part of `BETWEEN`, not the logical "and". It only separates the start of the range from its end.
 
-`BETWEEN` works correctly because `incident_date` is stored as a date. If we asked the raw table this way, where the date is text, the server would compare letter by letter, and the range would catch quite different days. That is why we keep the date as a date.
+`BETWEEN` works correctly because `incident_date` is stored as a date. If we asked the raw table this way, where the date is text, the server would compare letter by letter, and the range would catch quite different days. For example, for the server the text `28/03/2015` lies "between" `27/10/2018` and `29/10/2018`: it compares the first characters, `28` falls between `27` and `29`, and the year at the end of the string hardly takes part. So we ask about date ranges only in a table where the date is stored as a date.
 
 We estimate. The table has 227 rows for 28 October alone. So for three days there will be more than 227 rows.
 
@@ -199,13 +176,13 @@ The pattern is always compared with the whole text [4]. So `'%PAJARES%'` means: 
 
 The last column shows that `LIKE` without `%` and `_` looks only for an exact match, like `=`.
 
-This time we ask not for a count but for the rows themselves, and we put them in date order with `ORDER BY`.
+This time we ask not for a count but for the rows themselves, and we put them in date order with `ORDER BY`: the rows will go from the earliest date to the latest.
 
 ![Fig. 6. The note with LIKE (1); PAJARES in every row of the locality column (2); 13 rows arrived (3).](../../images/ch03/03-01-06-like-pajares.png)
 
 **13 rows**, all in Lena, and the name is written the same way everywhere: `PAJARES`. The screen shows 11 rows; the other two come into view with scrolling. DBeaver gives the number 13 in the bottom line.
 
-What these rows show. Trees on the road come up most often. There are three records of `Falta de suministro eléctrico`, a loss of power, and one of them, on 3 November 2019, has two incidents. In lesson 2.2 the same day held the row with the largest number of incidents in the whole table: Gijón, 19 "Caída de árbol" incidents. For a fallen wire or pole in Pajares itself there is one record, on 5 November 2025.
+What these rows show. Trees on the road come up most often. There are three records of `Falta de suministro eléctrico`, a loss of power, and one of them, on 3 November 2019, has two incidents. The same day holds the row with the largest number of incidents in the whole table: Gijón, 19 "Caída de árbol" incidents. For a fallen wire or pole in Pajares itself there is one record, on 5 November 2025.
 
 ## Letter case: `ILIKE`
 
@@ -217,7 +194,7 @@ SELECT count(*) AS n_rows FROM calls_112 WHERE locality LIKE '%pajares%';
 
 ![Fig. 7. LIKE with small letters (1): 0 rows (2).](../../images/ch03/03-01-07-like-lower.png)
 
-**0 rows.** This is not an error but an honest answer to our question: there are no rows with `pajares` written in small letters. A quiet trap: the answer looks plausible, and if we did not know how the data are written, we might decide that nothing ever happened in Pajares.
+**0 rows.** This is not an error but an honest answer to our question: there are no rows with `pajares` written in small letters. It is a quiet trap of the same kind as the empty string in the raw table: there `IS NULL` honestly answered 0, because the empty cells held a text of zero letters, not `NULL`. The server is not wrong: it honestly answers the question we wrote, not the one we meant. The answer looks plausible, and if we did not know how the data are written, we might decide that nothing ever happened in Pajares.
 
 PostgreSQL has `ILIKE`: the same as `LIKE`, but without the difference between capital and small letters [4]:
 
@@ -234,8 +211,7 @@ If we hold the mouse over the answer column, DBeaver shows a hint:
 - **`Column: n_rows int8`** is the type of the answer column: `int8`, an 8-byte whole number. `count()` always returns such a large integer, in case of very large tables.
 - **`Read-only: No corresponding table column`** means the table has no such column. The server calculated the number 13 rather than taking it from the table, so it cannot be edited in the cell.
 
-`ILIKE` is a convenience of PostgreSQL in particular; it is not in the SQL standard [4]. In other databases, to search without regard to case, the text is first brought to one case. We will see how this is done in lesson 3.2.
-
+`ILIKE` is a convenience of PostgreSQL in particular; it is not in the SQL standard [4]. In other databases, to search without regard to case, the text is first brought to one case. We will see how this is done when we learn to work with text inside a note.
 
 ## One name, many places
 
@@ -321,7 +297,7 @@ We go through two rows the way the server does. We take the row of 5 November 20
 
 `= NULL` will not take a single row. But `IS NULL` and `IS NOT NULL` split the table into two parts with nothing left over: every row goes into exactly one.
 
-We estimate from lesson 2.3: the table has 32,847 rows in all, and 9,533 of them have no locality recorded. So the first note should return 0, the second 9,533, and the third all the other rows.
+We estimate: the table has 32,847 rows in all, and 9,533 of them have no locality recorded. So the first note should return 0, the second 9,533, and the third all the other rows.
 
 ![Fig. 10. Three notes (1); the answer to the third: 23,314 (2); en, DBeaver's English settings (3).](../../images/ch03/03-01-10-is-not-null.png)
 
@@ -334,186 +310,6 @@ One more detail in the figure: the number is shown as `23,314`. The comma here i
 We save the sheet (`⌘S`) and rename it: right-click the sheet tab → **Rename File** → `03_01_filters.sql`.
 
 ![Fig. 11. The sheet saved under the name 03_01_filters (1).](../../images/ch03/03-01-11-saved.png)
-
-
-## Spot the error
-
-All four notes ran without an error, but the answer is not the right one. Let us find why.
-
-**5.** Question: "how many rows are there from 27 to 29 October 2018?". The raw table answered 2,530, although the clean table has 324 rows for those days.
-
-```sql
-SELECT count(*) FROM calls_112_raw WHERE fecha BETWEEN '27/10/2018' AND '29/10/2018';
-```
-
-:::{dropdown} Answer
-In the raw table `fecha` is text, and `BETWEEN` compares it letter by letter: any text that falls alphabetically between `27/10/2018` and `29/10/2018` gets in, for example `28/03/2015` (`28` lies between `27` and `29`). We ask for date ranges only from the clean table:
-
-```sql
-SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
-```
-
-324 rows.
-:::
-
-**6.** Question: "how many rows have a locality recorded and are not Pajares?". The answer is 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE locality NOT IN ('PAJARES', NULL);
-```
-
-:::{dropdown} Answer
-The `NOT IN` list contains `NULL`. For each row the server checks "not equal to `PAJARES` and not equal to `NULL`", and a comparison with `NULL` gives "unknown". "Unknown" does not pass `WHERE`, so no row passes. We do not put `NULL` into the list, and we drop the empty values separately:
-
-```sql
-SELECT count(*) FROM calls_112 WHERE locality IS NOT NULL AND locality <> 'PAJARES';
-```
-:::
-
-**7.** Question: "how many calls were there in the village of Villanueva?". The answer is 101 rows.
-
-```sql
-SELECT count(*), sum(incidents) FROM calls_112 WHERE locality = 'VILLANUEVA';
-```
-
-:::{dropdown} Answer
-The table has the name `VILLANUEVA` 14 times, in 14 different municipalities. The note added up the calls of all fourteen villages. A place is given by the pair "municipality + locality"; for example, for Villanueva in the municipality of Llanes:
-
-```sql
-SELECT count(*), sum(incidents)
-FROM calls_112
-WHERE municipality = 'Llanes' AND locality = 'VILLANUEVA';
-```
-
-22 rows and 22 incidents. First we find out which Villanueva we need, and only then do we count.
-:::
-
-**8.** The same question as in the lesson: three days around the snowfall. The answer is 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-29' AND '2018-10-27';
-```
-
-:::{dropdown} Answer
-The ends of the range are the wrong way round. `BETWEEN a AND b` means "not less than `a` and not more than `b`", and there are no dates that are not earlier than the 29th and not later than the 27th. The smaller value goes first: `BETWEEN '2018-10-27' AND '2018-10-29'`.
-:::
-
-## Practice
-
-**9.** How many rows and incidents of "Falta de suministro eléctrico" (power cut) does Lena have over all the years?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_type = 'Falta de suministro eléctrico';
-```
-
-26 rows and 27 incidents.
-:::
-
-**10.** How many rows and incidents does Lena have from 1 to 5 November 2019, both days included?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_date BETWEEN '2019-11-01' AND '2019-11-05';
-```
-
-2 rows and 3 incidents.
-:::
-
-**11.** How many different localities of Lena start with the word `SAN` followed by a space?
-
-:::{dropdown} Answer
-```sql
-SELECT count(DISTINCT locality)
-FROM calls_112
-WHERE municipality = 'Lena' AND locality LIKE 'SAN %';
-```
-
-4 localities. The space in the pattern matters: without it, `'SAN%'` would also find names where `SAN` is the start of a word, like `SANTA …`.
-:::
-
-**12.** How many different incident types contain the word "árbol" if we do not tell capitals from small letters? And if we do?
-
-:::{dropdown} Answer
-```sql
-SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type ILIKE '%árbol%';
-SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type LIKE '%árbol%';
-```
-
-With `ILIKE`, 3 types: "Caída de árbol", "Árbol o rama sobre vía o vehículo" and "Árbol o rama sobre tendido eléctrico". With `LIKE`, 1: in the other two types the word starts with a capital `Á`.
-:::
-
-**13.** What does the pattern `LIKE 'P_JARES'` find, and how many rows does it return?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112 WHERE locality LIKE 'P_JARES';
-```
-
-`_` is exactly one character of any kind, so the pattern finds `PAJARES`, and would also find `POJARES` or `PUJARES` if they existed. The table has none: 13 rows, the same as for Pajares.
-:::
-
-**14.** How many rows of Lena in 2018 have no locality recorded?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*)
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND locality IS NULL
-  AND incident_date BETWEEN '2018-01-01' AND '2018-12-31';
-```
-
-26 rows.
-:::
-
-**15.** How many rows and incidents about power lines (the two types from the lesson) are there in two municipalities together, Lena and Mieres? We write the note without the `AND` and `OR` trap.
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality IN ('Lena', 'Mieres')
-  AND incident_type IN ('Caída de tendido eléctrico o poste',
-                        'Árbol o rama sobre tendido eléctrico');
-```
-
-190 rows and 196 incidents. `IN` keeps each list in its own brackets, so there is no trap.
-:::
-
-**16.** The condition `NOT (incidents > 1)`: which rows does it keep, and how many are there?
-
-:::{dropdown} Answer
-```sql
-SELECT count(*) FROM calls_112 WHERE NOT (incidents > 1);
-```
-
-The rows with exactly one incident: `NOT` turns "more than one" into "not more than one", and a row with zero incidents is forbidden by the table's rule. There are 30,768 such rows, the same that `WHERE incidents = 1` returns.
-:::
-
-## Explain it in your own words
-
-**17.** Why do we always put brackets in a note that has both `AND` and `OR`, even when we are sure of the order?
-
-:::{dropdown} Answer
-`AND` binds more strongly than `OR`, and the server applies it first. Without brackets a note often means something other than what we had in mind, and the server gives no warning. Brackets make the order clear for the server and for whoever reads the note later.
-:::
-
-**18.** Why does `= NULL` not find empty values, while `IS NULL` does?
-
-:::{dropdown} Answer
-A comparison with something unknown gives "unknown", and `WHERE` only lets through rows whose answer is "yes". `IS NULL` does not compare two values; it asks about the value itself, "is it known?", and that question always has the answer "yes" or "no".
-:::
-
-## What we understood
-
-`OR` lets a row through if at least one condition is true; `AND` only if both are. `IN (…)` is a short way of writing a chain of `=` and `OR` for one column. `AND` binds more tightly than `OR` and is applied first, like multiplication before addition; so when a condition has both `AND` and `OR`, we use brackets. `BETWEEN … AND …` sets a range, and both ends are included in it; for dates this works correctly only if the column stores dates. `LIKE` searches by a pattern: `%` is any characters in any number, `_` is one character; `LIKE` tells capital and small letters apart, `ILIKE` does not. A comparison with `NULL` using `=` gives "unknown", and `WHERE` drops such rows just as it drops rows with "no". We find an empty value only with `IS NULL` and `IS NOT NULL`.
 
 ## Programmer's tricks
 
@@ -547,45 +343,121 @@ The `= NULL` error is so common that PostgreSQL has a special setting for it, `t
 
 **`= NULL` or `<> NULL` returned 0.** That is as it should be: a comparison with `NULL` always gives "unknown" [3]. We write `IS NULL` or `IS NOT NULL`.
 
+**`BETWEEN` on the raw table returns the wrong days.** In `calls_112_raw` the date is text, and `BETWEEN` compares it by its first characters: the range `'27/10/2018'`…`'29/10/2018'` also catches `28/03/2015`. We ask about date ranges only in the clean table `calls_112`.
+
+**`NOT IN` returns 0 rows.** The `NOT IN` list contains `NULL`, for example `locality NOT IN ('PAJARES', NULL)`. For every row the server checks "not equal to `PAJARES` and not equal to `NULL`", but a comparison with `NULL` gives "unknown", and the row does not pass. We do not put `NULL` in the list: `locality NOT IN ('PAJARES')`. Rows without a locality will not pass this condition either, because for them the comparison gives the same "unknown". If we want them in the answer, we add them explicitly: `locality NOT IN ('PAJARES') OR locality IS NULL`.
+
+## What we understood
+
+`OR` lets a row through if at least one condition is true; `AND` only if both are. `IN (…)` is a short way of writing a chain of `=` and `OR` for one column. `AND` binds more tightly than `OR` and is applied first, like multiplication before addition; so when a condition has both `AND` and `OR`, we use brackets. `BETWEEN … AND …` sets a range, and both ends are included in it; for dates this works correctly only if the column stores dates. `LIKE` searches by a pattern: `%` is any characters in any number, `_` is one character; `LIKE` tells capital and small letters apart, `ILIKE` does not. A comparison with `NULL` using `=` gives "unknown", and `WHERE` drops such rows just as it drops rows with "no". We find an empty value only with `IS NULL` and `IS NOT NULL`. These conditions work in any SQL database and with any data: only the column names and the values change.
+
 ## Three questions
 
-**19. Why did the first note about Lena return 544 rows, when we expected tens?**
+**1. Why did the first note about Lena return 544 rows, when we expected tens?**
 
 :::{dropdown} Answer
+
 `AND` binds more tightly than `OR`. The server read the condition as "(Lena and a line break) or a tree on the wires anywhere", so trees on the wires from all of Asturias got into the answer. Brackets round the part with `OR` fix the meaning: 63 rows.
 :::
 
-**20. What is the difference between `locality LIKE '%PAJARES%'` and `locality LIKE 'PAJARES'`?**
+**2. What is the difference between `locality LIKE '%PAJARES%'` and `locality LIKE 'PAJARES'`?**
 
 :::{dropdown} Answer
+
 The first pattern finds `PAJARES` anywhere in the text: any characters may stand before and after the word. The second pattern, without `%`, matches only text that is exactly `PAJARES`, so it works like `=`. In our table both return the same 13 rows, because the name is only ever written this way. But if somewhere it said, for example, `PAJARES (LOS)`, only the first pattern would find it.
 :::
 
-**21. Why did `WHERE locality = NULL` return 0 rows, but `WHERE locality IS NULL` 9,533?**
+**3. Why did `WHERE locality = NULL` return 0 rows, but `WHERE locality IS NULL` 9,533?**
 
 :::{dropdown} Answer
+
 A comparison with `NULL` using `=` gives "unknown" for every row, and `WHERE` drops such rows just as it drops rows whose answer is "no". `IS NULL` asks whether the value itself is unknown, and for the 9,533 rows with no locality it answers "yes".
 :::
 
-## Exercise
+## Warm-up
 
-**22.** We work out what the 544 rows of the trap were made of. We said the server read the condition as two parts joined by `OR`. We count each part separately: how many rows and incidents of "fallen wire or pole" there are in Lena, and how many rows and incidents of "tree or branch on the wires" there are in all of Asturias. Does the sum match 544 and 553?
+The first five tasks go through the steps of the lesson in order with two neighbouring municipalities: Mieres and Aller.
+
+**4. How many rows are there for Mieres or Aller? We write it with `OR`.**
 
 :::{dropdown} Answer
-The notes:
 
 ```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_type = 'Caída de tendido eléctrico o poste';
-
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE incident_type = 'Árbol o rama sobre tendido eléctrico';
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' OR municipality = 'Aller';
 ```
 
-The first returns 54 rows and 55 incidents, the second 490 rows and 498 incidents. 54 + 490 = 544 rows, 55 + 498 = 553 incidents: exactly the answer of the note without brackets. The parts do not overlap: a row has only one type, so the sums add up without counting anything twice. Of the 544 rows, only 54 belong to Lena; the other 490 came from all of Asturias.
+1,377 rows. `OR` lets a row through if at least one condition is true.
+:::
+
+**5. We write the same thing more briefly, with `IN`. How many rows?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality IN ('Mieres', 'Aller');
+```
+
+The same 1,377: `IN` is a short way of writing a chain of `=` and `OR` for one column.
+:::
+
+**6. How many rows are there for Mieres or Aller in 2019? What happens if we forget the brackets?**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) FROM calls_112
+WHERE (municipality = 'Mieres' OR municipality = 'Aller')
+  AND incident_date BETWEEN '2019-01-01' AND '2019-12-31';
+```
+
+140 rows. Without brackets the answer is 1,110: `AND` is applied before `OR`, and the server reads the condition as "all the rows of Mieres for every year **or** Aller in 2019".
+:::
+
+**7. We look for the rows of Aller whose locality name contains the word `PUERTO`, without worrying about capital and small letters.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT * FROM calls_112 WHERE municipality = 'Aller' AND locality ILIKE '%puerto%';
+```
+
+One row: PUERTO SAN ISIDRO. `ILIKE` does not tell capital and small letters apart, and `%` means "any characters". With `LIKE '%puerto%'` the answer would be empty: in the data the names are in capitals.
+:::
+
+**8. How many rows of Mieres have no locality recorded? We check with `= NULL`, `IS NULL` and `IS NOT NULL`.**
+
+:::{dropdown} Answer
+
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality = NULL;
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NULL;
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NOT NULL;
+```
+
+0, 248 and 834. A comparison with `NULL` using `=` gives "unknown", and `WHERE` lets no row through. 248 + 834 = 1,082: exactly all the rows of Mieres.
+
+The last three tasks are on what we covered earlier and will need in all our future work.
+:::
+
+**9. What does `to_date(fecha, 'DD/MM/YYYY')` do?**
+
+:::{dropdown} Answer
+
+It turns text into a date by a pattern: `DD` is the day, `MM` the month, `YYYY` the year. The text `28/10/2018` becomes the date 2018-10-28, and the server compares it as time.
+:::
+
+**10. What does `NULLIF(localidad, '')` do?**
+
+:::{dropdown} Answer
+
+If `localidad` equals the empty string `''`, it returns `NULL`; otherwise it returns the value itself. This way an empty string becomes a real "there is no value".
+:::
+
+**11. What do the rules `NOT NULL` and `CHECK (incidents > 0)` on the `incidents` column forbid?**
+
+:::{dropdown} Answer
+
+`NOT NULL` forbids a row without a number of incidents, and `CHECK (incidents > 0)` forbids zero and negative numbers. The server checks these rules on every insert and refuses a row that breaks them.
 :::
 
 ## Sources

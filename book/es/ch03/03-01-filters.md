@@ -2,42 +2,19 @@
 title: "Lección 3.1. Seleccionar con más detalle"
 ---
 
-En la lección 2.2 aprendimos a seleccionar filas con `WHERE` y un solo signo `=`, y a unir dos condiciones con `AND`. Pero las preguntas reales a los datos son más amplias: vale una cosa u otra, hace falta un intervalo de fechas, el nombre tiene que contener una palabra, no hay valor en absoluto. Hoy veremos cuatro herramientas para estas preguntas: `OR` e `IN`, `BETWEEN`, `LIKE` e `ILIKE`. Y una trampa silenciosa: por qué el valor vacío `NULL` no se puede comparar con `=`.
+Las preguntas reales a los datos son más amplias que una sola condición con el signo `=`: vale una cosa u otra, hace falta un intervalo de fechas, el nombre tiene que contener una palabra, no hay valor en absoluto. Hoy veremos cuatro herramientas para estas preguntas: `OR` e `IN`, `BETWEEN`, `LIKE` e `ILIKE`. Y una trampa silenciosa: por qué el valor vacío `NULL` no se puede comparar con `=`.
 
-Trabajamos con nuestra tabla limpia `calls_112` de la lección 2.3.
+## Lo que ya sabemos
 
+**Lo que ya tenemos.** En la base de datos `pajares` está nuestra tabla limpia `calls_112`: 32 847 filas y 35 461 incidencias. Tiene cinco columnas con nombres en inglés: `incident_date` es una fecha de verdad (tipo `date`); `municipality`, el municipio; `locality`, la localidad; `incident_type`, el tipo de incidencia, e `incidents`, el número de incidencias de la fila. Donde no figura la localidad hay `NULL`, «no hay valor»; son 9533 filas. Sabemos seleccionar filas con `WHERE` y una condición con el signo `=`, y unir dos condiciones con `AND` cuando tienen que cumplirse las dos. Sabemos ordenar filas (`ORDER BY`), tomar las primeras (`LIMIT`), contar filas (`count(*)`) y sumar (`sum()`).
 
-## Calentamiento
+**Lo que aún no podemos hacer.** Las preguntas reales son más amplias: «Lena **o** Mieres», «cualquiera de tres tipos», «los días **del** 27 **al** 29 de octubre», «un nombre en el que **aparece** una palabra». Con un solo `=` y `AND` esto no se puede preguntar.
 
-Respondemos nosotros, sin pista; las respuestas están al final de la lección.
-
-**1.** ¿Cuántas filas de la tabla limpia `calls_112` devuelve `WHERE locality IS NULL`, y por qué en la tabla en bruto la misma pregunta daba 0?
-
-:::{dropdown} Respuesta
-9533. En la tabla en bruto los huecos eran un texto vacío `''`, y al pasar a la tabla limpia `NULLIF(localidad, '')` los convirtió en un `NULL` de verdad.
-:::
-
-**2.** ¿Para qué nos hizo falta la función `to_date()`?
-
-:::{dropdown} Respuesta
-En la tabla en bruto la fecha es un texto, y el servidor la compara letra por letra: el día va primero, así que `min` y `max` daban días equivocados. `to_date()` convierte el texto en una fecha de verdad según el patrón `'DD/MM/YYYY'`.
-:::
-
-**3.** El servidor ha respondido con el error `23514`. ¿Qué significa y ha entrado la fila en la tabla?
-
-:::{dropdown} Respuesta
-Se ha incumplido una regla `CHECK`: los códigos que empiezan por `23` son infracciones de reglas de datos. La fila no ha entrado en la tabla, ni entera ni en parte.
-:::
-
-**4.** ¿Podemos fiarnos del orden de las filas de una respuesta sin `ORDER BY`?
-
-:::{dropdown} Respuesta
-No. Sin `ORDER BY` el servidor entrega las filas en el orden que le resulta cómodo, y ese orden puede cambiar.
-:::
+**Lo que haremos hoy.** Aprenderemos a escribir estas condiciones y veremos por qué el valor vacío `NULL` no se puede buscar con `=`.
 
 ## Una hoja nueva
 
-En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva, como en las lecciones anteriores.
+En **Connections** seleccionamos **pajares** y después **SQL ▾ → New SQL script**. Todas las notas de la lección las escribimos en esta hoja, cada una en una línea nueva.
 
 ## «O»: `OR`
 
@@ -153,7 +130,7 @@ Con `IN` no hay trampa: `municipality = 'Lena' AND incident_type IN (…)` se le
 
 ## Un intervalo: `BETWEEN`
 
-Volvemos a la nevada del prólogo: finales de octubre de 2018. Tomamos tres días alrededor del 28 de octubre y preguntamos cuántos registros hubo del 27 al 29 de octubre, ambos incluidos. Para un intervalo existe `BETWEEN … AND …` («entre … y …»):
+Tomamos la gran nevada de finales de octubre de 2018 en Asturias. Tomamos tres días alrededor del 28 de octubre y preguntamos cuántos registros hubo del 27 al 29 de octubre, ambos incluidos. Para un intervalo existe `BETWEEN … AND …` («entre … y …»):
 
 ```sql
 SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
@@ -166,7 +143,7 @@ WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
 - Las fechas las escribimos como año-mes-día: así el servidor las entiende sin ayuda.
 - La palabra `AND` es aquí parte de `BETWEEN`, no el «y» lógico. Solo separa el principio y el final del intervalo.
 
-`BETWEEN` funciona bien porque `incident_date` se guarda como fecha. Si hiciéramos esta pregunta a la tabla en bruto, donde la fecha es texto, el servidor compararía letra por letra, y el intervalo atraparía días que no tienen nada que ver. Por eso guardamos la fecha como fecha.
+`BETWEEN` funciona bien porque `incident_date` se guarda como fecha. Si hiciéramos esta pregunta a la tabla en bruto, donde la fecha es texto, el servidor compararía letra por letra, y el intervalo atraparía días que no tienen nada que ver. Por ejemplo, para el servidor el texto `28/03/2015` está «entre» `27/10/2018` y `29/10/2018`: compara los primeros caracteres, `28` va entre `27` y `29`, y el año, al final de la cadena, casi no participa. Por eso los intervalos de fechas solo se los preguntamos a una tabla en la que la fecha se guarda como fecha.
 
 Hacemos una estimación. Solo el 28 de octubre hay 227 filas en la tabla. Así que en tres días habrá más de 227 filas.
 
@@ -199,13 +176,13 @@ El patrón siempre se compara con el texto completo [4]. Por eso `'%PAJARES%'` s
 
 La última columna muestra que `LIKE` sin `%` ni `_` solo busca la coincidencia exacta, como `=`.
 
-Esta vez no pedimos un recuento, sino las filas mismas, y las ordenamos por fecha con `ORDER BY`.
+Esta vez no pedimos un recuento, sino las filas mismas, y las ordenamos por fecha con `ORDER BY`: las filas quedarán de la fecha más temprana a la más tardía.
 
 ![Fig. 6. La nota con LIKE (1); en la columna locality, PAJARES en todas las filas (2); han llegado 13 filas (3).](../../images/ch03/03-01-06-like-pajares.png)
 
 **13 filas**, todas en Lena, y en todas el nombre está escrito igual: `PAJARES`. En pantalla se ven 11 filas; las otras dos aparecen al desplazarse. El número 13 lo escribe DBeaver en la línea de abajo.
 
-Qué se ve en estas filas. Lo más frecuente son árboles en la carretera. Hay tres registros de `Falta de suministro eléctrico`, es decir, se fue la luz, y uno de ellos, el 3 de noviembre de 2019, con dos incidencias. En la lección 2.2, ese mismo día cayó la fila con más incidencias de toda la tabla: Gijón, 19 incidencias «Caída de árbol». De caída de un conductor o un apoyo en el propio Pajares hay un registro, del 5 de noviembre de 2025.
+Qué se ve en estas filas. Lo más frecuente son árboles en la carretera. Hay tres registros de `Falta de suministro eléctrico`, es decir, se fue la luz, y uno de ellos, el 3 de noviembre de 2019, con dos incidencias. Ese mismo día cayó la fila con más incidencias de toda la tabla: Gijón, 19 incidencias «Caída de árbol». De caída de un conductor o un apoyo en el propio Pajares hay un registro, del 5 de noviembre de 2025.
 
 ## Mayúsculas y minúsculas: `ILIKE`
 
@@ -217,7 +194,7 @@ SELECT count(*) AS n_rows FROM calls_112 WHERE locality LIKE '%pajares%';
 
 ![Fig. 7. LIKE con minúsculas (1): 0 filas (2).](../../images/ch03/03-01-07-like-lower.png)
 
-**0 filas.** No es un error, sino la respuesta honesta a nuestra pregunta: no hay filas en las que ponga `pajares` en minúsculas. Es una trampa silenciosa: la respuesta parece creíble, y si no sabemos cómo están escritos los datos, podemos concluir que en Pajares no pasó nada.
+**0 filas.** No es un error, sino la respuesta honesta a nuestra pregunta: no hay filas en las que ponga `pajares` en minúsculas. Es una trampa silenciosa del mismo tipo que la cadena vacía de la tabla en bruto: allí `IS NULL` respondía honestamente 0, porque en las celdas vacías había un texto de cero letras y no `NULL`. El servidor no se equivoca: responde honestamente a la pregunta que hemos escrito, no a la que queríamos hacer. La respuesta parece creíble, y si no sabemos cómo están escritos los datos, podemos concluir que en Pajares no pasó nada.
 
 PostgreSQL tiene `ILIKE`: lo mismo que `LIKE`, pero sin distinguir mayúsculas y minúsculas [4]:
 
@@ -234,8 +211,7 @@ Si dejamos el ratón quieto sobre la columna de la respuesta, DBeaver muestra un
 - **`Column: n_rows int8`**: el tipo de la columna de la respuesta, `int8`, un número entero de 8 bytes. `count()` siempre devuelve un entero así de grande, por si la tabla es muy grande.
 - **`Read-only: No corresponding table column`**: «solo lectura: esta columna no existe en la tabla». El 13 lo ha calculado el servidor, no lo ha sacado de la tabla, y por eso no se puede corregir en la celda.
 
-`ILIKE` es una comodidad propia de PostgreSQL; la norma SQL no lo tiene [4]. En otras bases de datos, para buscar sin distinguir mayúsculas, primero se pasa todo el texto a minúsculas o a mayúsculas. Cómo se hace lo veremos en la lección 3.2.
-
+`ILIKE` es una comodidad propia de PostgreSQL; la norma SQL no lo tiene [4]. En otras bases de datos, para buscar sin distinguir mayúsculas, primero se pasa todo el texto a minúsculas o a mayúsculas. Cómo se hace lo veremos cuando aprendamos a trabajar con texto dentro de una nota.
 
 ## Un nombre, muchos lugares
 
@@ -321,7 +297,7 @@ Recorremos dos filas como lo hace el servidor. Tomamos la fila del 5 de noviembr
 
 `= NULL` no cogerá ninguna fila. En cambio, `IS NULL` e `IS NOT NULL` dividen la tabla en dos partes sin resto: cada fila cae exactamente en una.
 
-Estimamos con la lección 2.3: la tabla tiene 32 847 filas en total, y en 9533 de ellas la localidad no está anotada. Por lo tanto, la primera nota tiene que devolver 0; la segunda, 9533, y la tercera, todas las demás filas.
+Hacemos una estimación: la tabla tiene 32 847 filas en total, y en 9533 de ellas la localidad no está anotada. Por lo tanto, la primera nota tiene que devolver 0; la segunda, 9533, y la tercera, todas las demás filas.
 
 ![Fig. 10. Las tres notas (1); la respuesta de la tercera: 23 314 (2); en, la configuración inglesa de DBeaver (3).](../../images/ch03/03-01-10-is-not-null.png)
 
@@ -334,186 +310,6 @@ Otro detalle de la figura: el número aparece como `23,314`. Aquí la coma no es
 Guardamos la hoja (`⌘S`) y le cambiamos el nombre: botón derecho en la pestaña de la hoja → **Rename File** → `03_01_filters.sql`.
 
 ![Fig. 11. La hoja guardada con el nombre 03_01_filters (1).](../../images/ch03/03-01-11-saved.png)
-
-
-## Encuentra el error
-
-Las cuatro notas se han ejecutado sin error, pero la respuesta no es la buena. Buscamos por qué.
-
-**5.** Pregunta: «¿cuántas filas hay del 27 al 29 de octubre de 2018?». La tabla en bruto ha respondido 2530, aunque en la tabla limpia esos días hay 324 filas.
-
-```sql
-SELECT count(*) FROM calls_112_raw WHERE fecha BETWEEN '27/10/2018' AND '29/10/2018';
-```
-
-:::{dropdown} Respuesta
-En la tabla en bruto `fecha` es un texto, y `BETWEEN` lo compara letra por letra: entra en el intervalo cualquier texto que, por orden alfabético, quede entre `27/10/2018` y `29/10/2018`, por ejemplo `28/03/2015` (`28` está entre `27` y `29`). Los intervalos de fechas se preguntan solo a la tabla limpia:
-
-```sql
-SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-27' AND '2018-10-29';
-```
-
-324 filas.
-:::
-
-**6.** Pregunta: «¿cuántas filas tienen la localidad anotada y no son de Pajares?». La respuesta es 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE locality NOT IN ('PAJARES', NULL);
-```
-
-:::{dropdown} Respuesta
-En la lista de `NOT IN` hay un `NULL`. Para cada fila el servidor comprueba «distinto de `PAJARES` y distinto de `NULL`», y comparar con `NULL` da «desconocido». «Desconocido» no pasa el `WHERE`, así que no pasa ninguna fila. No escribimos `NULL` en la lista y descartamos los vacíos aparte:
-
-```sql
-SELECT count(*) FROM calls_112 WHERE locality IS NOT NULL AND locality <> 'PAJARES';
-```
-:::
-
-**7.** Pregunta: «¿cuántas llamadas hubo en el pueblo de Villanueva?». La respuesta es 101 filas.
-
-```sql
-SELECT count(*), sum(incidents) FROM calls_112 WHERE locality = 'VILLANUEVA';
-```
-
-:::{dropdown} Respuesta
-En la tabla hay 14 `VILLANUEVA`, en 14 municipios distintos. La nota ha sumado las llamadas de los catorce pueblos. El lugar lo da la pareja «municipio + localidad»; por ejemplo, para Villanueva, en el municipio de Llanes:
-
-```sql
-SELECT count(*), sum(incidents)
-FROM calls_112
-WHERE municipality = 'Llanes' AND locality = 'VILLANUEVA';
-```
-
-22 filas y 22 incidencias. Primero averiguamos qué Villanueva necesitamos y solo después contamos.
-:::
-
-**8.** La misma pregunta que en la lección: tres días alrededor de la nevada. La respuesta es 0.
-
-```sql
-SELECT count(*) FROM calls_112 WHERE incident_date BETWEEN '2018-10-29' AND '2018-10-27';
-```
-
-:::{dropdown} Respuesta
-Los extremos del intervalo están al revés. `BETWEEN a AND b` significa «no menor que `a` y no mayor que `b`», y no hay fechas que no sean anteriores al 29 y no sean posteriores al 27. Primero va el valor menor: `BETWEEN '2018-10-27' AND '2018-10-29'`.
-:::
-
-## Práctica
-
-**9.** ¿Cuántas filas e incidencias de «Falta de suministro eléctrico» hay en Lena en todos los años?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_type = 'Falta de suministro eléctrico';
-```
-
-26 filas y 27 incidencias.
-:::
-
-**10.** ¿Cuántas filas e incidencias hay en Lena del 1 al 5 de noviembre de 2019, ambos incluidos?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_date BETWEEN '2019-11-01' AND '2019-11-05';
-```
-
-2 filas y 3 incidencias.
-:::
-
-**11.** ¿Cuántas localidades distintas de Lena empiezan por la palabra `SAN` seguida de un espacio?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(DISTINCT locality)
-FROM calls_112
-WHERE municipality = 'Lena' AND locality LIKE 'SAN %';
-```
-
-4 localidades. El espacio del patrón importa: sin él, `'SAN%'` también encontraría nombres en los que `SAN` es el principio de una palabra, como `SANTA …`.
-:::
-
-**12.** ¿Cuántos tipos de incidencia distintos contienen la palabra «árbol» si no distinguimos mayúsculas y minúsculas? ¿Y si las distinguimos?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type ILIKE '%árbol%';
-SELECT count(DISTINCT incident_type) FROM calls_112 WHERE incident_type LIKE '%árbol%';
-```
-
-Con `ILIKE`, 3 tipos: «Caída de árbol», «Árbol o rama sobre vía o vehículo» y «Árbol o rama sobre tendido eléctrico». Con `LIKE`, 1: en los otros dos tipos la palabra empieza por `Á` mayúscula.
-:::
-
-**13.** ¿Qué encuentra el patrón `LIKE 'P_JARES'` y cuántas filas devuelve?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) FROM calls_112 WHERE locality LIKE 'P_JARES';
-```
-
-`_` es exactamente un carácter cualquiera, así que el patrón encuentra `PAJARES`, y también encontraría `POJARES` o `PUJARES` si existieran. En la tabla no hay: 13 filas, las mismas que las de Pajares.
-:::
-
-**14.** ¿Cuántas filas de Lena del año 2018 no tienen localidad anotada?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*)
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND locality IS NULL
-  AND incident_date BETWEEN '2018-01-01' AND '2018-12-31';
-```
-
-26 filas.
-:::
-
-**15.** ¿Cuántas filas e incidencias de líneas eléctricas (los dos tipos de la lección) hay en dos municipios juntos, Lena y Mieres? Escribimos la nota sin la trampa de `AND` y `OR`.
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality IN ('Lena', 'Mieres')
-  AND incident_type IN ('Caída de tendido eléctrico o poste',
-                        'Árbol o rama sobre tendido eléctrico');
-```
-
-190 filas y 196 incidencias. `IN` guarda cada lista entre sus propios paréntesis, así que no hay trampa.
-:::
-
-**16.** La condición `NOT (incidents > 1)`: ¿qué filas deja y cuántas son?
-
-:::{dropdown} Respuesta
-```sql
-SELECT count(*) FROM calls_112 WHERE NOT (incidents > 1);
-```
-
-Las filas con exactamente una incidencia: `NOT` convierte «más de una» en «no más de una», y una fila con cero incidencias está prohibida por la regla de la tabla. Son 30 768 filas, las mismas que devuelve `WHERE incidents = 1`.
-:::
-
-## Explícalo con tus palabras
-
-**17.** ¿Por qué, en una nota con `AND` y `OR`, ponemos siempre paréntesis, aunque estemos seguros del orden?
-
-:::{dropdown} Respuesta
-`AND` une con más fuerza que `OR`, y el servidor lo ejecuta primero. Sin paréntesis, la nota a menudo no dice lo que queríamos, y el servidor no avisa. Los paréntesis dejan el orden claro para el servidor y para quien lea la nota después.
-:::
-
-**18.** ¿Por qué `= NULL` no encuentra los valores vacíos y `IS NULL` sí?
-
-:::{dropdown} Respuesta
-Comparar con algo desconocido da «desconocido», y `WHERE` solo deja pasar las filas cuya respuesta es «sí». `IS NULL` no compara dos valores: pregunta por el propio valor, «¿es conocido?», y esa pregunta siempre tiene respuesta «sí» o «no».
-:::
-
-## Lo que hemos entendido
-
-`OR` deja pasar una fila si se cumple al menos una condición; `AND`, solo si se cumplen las dos. `IN (…)` es la forma corta de una cadena de `=` y `OR` sobre una misma columna. `AND` une con más fuerza que `OR` y se aplica primero, como la multiplicación antes que la suma; por eso, cuando en una condición hay `AND` y `OR`, ponemos paréntesis. `BETWEEN … AND …` define un intervalo, y los dos extremos entran en él; con fechas funciona bien solo si la columna guarda fechas. `LIKE` busca según un patrón: `%` es cualquier carácter en cualquier cantidad, y `_`, un carácter; `LIKE` distingue mayúsculas y minúsculas, e `ILIKE`, no. Comparar con `NULL` mediante `=` da «desconocido», y `WHERE` descarta esas filas igual que las filas con «no». El valor vacío lo buscamos solo con `IS NULL` e `IS NOT NULL`.
 
 ## Trucos de programador
 
@@ -547,45 +343,121 @@ El error de `= NULL` es tan frecuente que PostgreSQL tiene un ajuste especial, `
 
 **`= NULL` o `<> NULL` ha devuelto 0.** Es lo esperado: comparar con `NULL` siempre da «desconocido» [3]. Escribimos `IS NULL` o `IS NOT NULL`.
 
+**`BETWEEN` sobre la tabla en bruto devuelve días que no son.** En `calls_112_raw` la fecha es texto, y `BETWEEN` lo compara por los primeros caracteres: en el intervalo `'27/10/2018'`…`'29/10/2018'` entra también `28/03/2015`. Los intervalos de fechas solo se los preguntamos a la tabla limpia `calls_112`.
+
+**`NOT IN` devuelve 0 filas.** En la lista de `NOT IN` hay un `NULL`, por ejemplo `locality NOT IN ('PAJARES', NULL)`. En cada fila el servidor comprueba «distinto de `PAJARES` y distinto de `NULL`», pero comparar con `NULL` da «desconocido», y la fila no pasa. `NULL` no se escribe en la lista: `locality NOT IN ('PAJARES')`. Las filas sin localidad tampoco pasarán esa condición, porque para ellas la comparación da el mismo «desconocido». Si las queremos en la respuesta, las añadimos de forma explícita: `locality NOT IN ('PAJARES') OR locality IS NULL`.
+
+## Lo que hemos entendido
+
+`OR` deja pasar una fila si se cumple al menos una condición; `AND`, solo si se cumplen las dos. `IN (…)` es la forma corta de una cadena de `=` y `OR` sobre una misma columna. `AND` une con más fuerza que `OR` y se aplica primero, como la multiplicación antes que la suma; por eso, cuando en una condición hay `AND` y `OR`, ponemos paréntesis. `BETWEEN … AND …` define un intervalo, y los dos extremos entran en él; con fechas funciona bien solo si la columna guarda fechas. `LIKE` busca según un patrón: `%` es cualquier carácter en cualquier cantidad, y `_`, un carácter; `LIKE` distingue mayúsculas y minúsculas, e `ILIKE`, no. Comparar con `NULL` mediante `=` da «desconocido», y `WHERE` descarta esas filas igual que las filas con «no». El valor vacío lo buscamos solo con `IS NULL` e `IS NOT NULL`. Estas condiciones funcionan en cualquier base de datos SQL y con cualquier dato: solo cambian los nombres de las columnas y los valores.
+
 ## Tres preguntas
 
-**19. ¿Por qué la primera nota sobre Lena ha devuelto 544 filas, si esperábamos decenas?**
+**1. ¿Por qué la primera nota sobre Lena ha devuelto 544 filas, si esperábamos decenas?**
 
 :::{dropdown} Respuesta
+
 `AND` une con más fuerza que `OR`. El servidor ha leído la condición como «(Lena y caída de línea) o árbol sobre los conductores en cualquier sitio», y por eso en la respuesta han entrado los árboles sobre los conductores de toda Asturias. Los paréntesis alrededor de la parte con `OR` corrigen el sentido: 63 filas.
 :::
 
-**20. ¿En qué se diferencian `locality LIKE '%PAJARES%'` y `locality LIKE 'PAJARES'`?**
+**2. ¿En qué se diferencian `locality LIKE '%PAJARES%'` y `locality LIKE 'PAJARES'`?**
 
 :::{dropdown} Respuesta
+
 El primer patrón encuentra `PAJARES` en cualquier lugar del texto: antes y después de la palabra puede haber cualquier carácter. El segundo patrón, sin `%`, solo coincide con un texto que sea entero igual a `PAJARES`, es decir, funciona como `=`. En nuestra tabla los dos devuelven las mismas 13 filas, porque el nombre solo está escrito así. Pero si en algún sitio pusiera, por ejemplo, `PAJARES (LOS)`, solo lo encontraría el primer patrón.
 :::
 
-**21. ¿Por qué `WHERE locality = NULL` ha devuelto 0 filas, y `WHERE locality IS NULL`, 9533?**
+**3. ¿Por qué `WHERE locality = NULL` ha devuelto 0 filas, y `WHERE locality IS NULL`, 9533?**
 
 :::{dropdown} Respuesta
+
 Comparar con `NULL` mediante `=` da «desconocido» en cada fila, y `WHERE` descarta esas filas igual que las filas con respuesta «no». `IS NULL` pregunta si el propio valor es desconocido, y en las 9533 filas sin localidad responde «sí».
 :::
 
-## Ejercicio
+## Calentamiento
 
-**22.** Veamos de dónde han salido las 544 filas de la trampa. Hemos dicho que el servidor leyó la condición como dos partes unidas por `OR`. Contamos cada parte por separado: cuántas filas e incidencias hay de «caída de conductor o apoyo» en Lena y cuántas de «árbol o rama sobre los conductores» en toda Asturias. ¿La suma coincide con 544 y 553?
+Los cinco primeros ejercicios recorren los pasos de la lección en orden con dos municipios vecinos: Mieres y Aller.
+
+**4. ¿Cuántas filas hay de Mieres o de Aller? Lo escribimos con `OR`.**
 
 :::{dropdown} Respuesta
-Las notas:
 
 ```sql
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_type = 'Caída de tendido eléctrico o poste';
-
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE incident_type = 'Árbol o rama sobre tendido eléctrico';
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' OR municipality = 'Aller';
 ```
 
-La primera devolverá 54 filas y 55 incidencias, y la segunda, 490 filas y 498 incidencias. 54 + 490 = 544 filas y 55 + 498 = 553 incidencias: justo la respuesta de la nota sin paréntesis. Las partes no se solapan: cada fila tiene un solo tipo, así que los números se suman sin contar nada dos veces. De las 544 filas, solo 54 son de Lena; las otras 490 vienen de toda Asturias.
+1377 filas. `OR` deja pasar una fila si se cumple al menos una condición.
+:::
+
+**5. Escribimos lo mismo de forma más corta, con `IN`. ¿Cuántas filas salen?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality IN ('Mieres', 'Aller');
+```
+
+Las mismas 1377: `IN` es la forma corta de una cadena de `=` y `OR` sobre una misma columna.
+:::
+
+**6. ¿Cuántas filas hay de Mieres o de Aller en 2019? ¿Qué pasa si olvidamos los paréntesis?**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT count(*) FROM calls_112
+WHERE (municipality = 'Mieres' OR municipality = 'Aller')
+  AND incident_date BETWEEN '2019-01-01' AND '2019-12-31';
+```
+
+140 filas. Sin paréntesis, la respuesta es 1110: `AND` se aplica antes que `OR`, y el servidor lee la condición como «todas las filas de Mieres de todos los años **o** las de Aller de 2019».
+:::
+
+**7. Buscamos las filas de Aller en cuyo nombre de localidad aparece la palabra `PUERTO`, sin preocuparnos de mayúsculas y minúsculas.**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT * FROM calls_112 WHERE municipality = 'Aller' AND locality ILIKE '%puerto%';
+```
+
+Una fila: PUERTO SAN ISIDRO. `ILIKE` no distingue mayúsculas y minúsculas, y `%` significa «cualquier carácter». Con `LIKE '%puerto%'` la respuesta estaría vacía: en los datos los nombres están en mayúsculas.
+:::
+
+**8. ¿En cuántas filas de Mieres no figura la localidad? Lo comprobamos con `= NULL`, `IS NULL` e `IS NOT NULL`.**
+
+:::{dropdown} Respuesta
+
+```sql
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality = NULL;
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NULL;
+SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NOT NULL;
+```
+
+0, 248 y 834. Comparar con `NULL` mediante `=` da «desconocido», y `WHERE` no deja pasar ninguna fila. 248 + 834 = 1082: exactamente todas las filas de Mieres.
+
+Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
+:::
+
+**9. ¿Qué hace `to_date(fecha, 'DD/MM/YYYY')`?**
+
+:::{dropdown} Respuesta
+
+Convierte un texto en una fecha según un patrón: `DD` es el día; `MM`, el mes, y `YYYY`, el año. Del texto `28/10/2018` sale la fecha 2018-10-28, y el servidor la comparará como tiempo.
+:::
+
+**10. ¿Qué hace `NULLIF(localidad, '')`?**
+
+:::{dropdown} Respuesta
+
+Si `localidad` es igual a la cadena vacía `''`, devuelve `NULL`; si no, devuelve el propio valor. Así la cadena vacía pasa a ser un «no hay valor» de verdad.
+:::
+
+**11. ¿Qué prohíben las reglas `NOT NULL` y `CHECK (incidents > 0)` de la columna `incidents`?**
+
+:::{dropdown} Respuesta
+
+`NOT NULL` prohíbe una fila sin número de incidencias, y `CHECK (incidents > 0)`, el cero y los números negativos. El servidor comprueba estas reglas en cada inserción y rechaza la fila que no las cumple.
 :::
 
 ## Fuentes
