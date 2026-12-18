@@ -49,13 +49,3 @@ SELECT NULL = NULL AS null_equals_null,
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality = NULL;
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NULL;
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NOT NULL;
-
--- Task: the two parts of the trap.
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE municipality = 'Lena'
-  AND incident_type = 'Caída de tendido eléctrico o poste';
-
-SELECT count(*) AS n_rows, sum(incidents) AS n_incidents
-FROM calls_112
-WHERE incident_type = 'Árbol o rama sobre tendido eléctrico';

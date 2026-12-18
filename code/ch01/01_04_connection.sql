@@ -10,6 +10,3 @@ SELECT version();
 
 -- A broken note, kept as a comment: the server answers with error 42601 (syntax_error).
 -- SELECT 1 +;
-
--- Task
-SELECT 7 * 24 AS hours_per_week;

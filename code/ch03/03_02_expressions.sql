@@ -57,16 +57,3 @@ ORDER BY locality;
 SELECT count(*) AS n_rows
 FROM calls_112
 WHERE lower(locality) LIKE '%pajares%';
-
--- Task: label Pajares rows by incident type.
-SELECT incident_date,
-       incident_type,
-       CASE
-           WHEN incident_type IN ('Caída de tendido eléctrico o poste',
-                                  'Árbol o rama sobre tendido eléctrico') THEN 'line'
-           WHEN incident_type = 'Falta de suministro eléctrico' THEN 'no power'
-           ELSE 'other'
-       END AS group_name
-FROM calls_112
-WHERE locality = 'PAJARES'
-ORDER BY incident_date;

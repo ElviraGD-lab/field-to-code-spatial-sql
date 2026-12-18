@@ -103,13 +103,3 @@ FROM population
 WHERE municipality = 'Lena'
   AND year IN (1996, 2026)
 ORDER BY year;
-
--- Exercise: men + women = total for Lena, 2026
-SELECT sexo,
-       CAST(replace(total, '.', '') AS integer) AS people
-FROM population_raw
-WHERE municipio = '33033 Lena'
-  AND periodo = '2026'
-ORDER BY sexo;
-
-SELECT 5096 + 5464 AS men_plus_women;

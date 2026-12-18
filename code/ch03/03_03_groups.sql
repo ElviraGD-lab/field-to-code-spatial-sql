@@ -76,11 +76,3 @@ SELECT count(DISTINCT incident_date) AS n_days,
        round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day,
        round(avg(incidents), 2) AS avg_incidents_per_row
 FROM calls_112;
-
--- Task: different municipalities and localities per incident type.
-SELECT incident_type,
-       count(DISTINCT municipality) AS n_municipalities,
-       count(DISTINCT locality) AS n_localities
-FROM calls_112
-GROUP BY incident_type
-ORDER BY n_municipalities DESC;

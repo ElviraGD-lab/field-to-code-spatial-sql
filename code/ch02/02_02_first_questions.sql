@@ -20,8 +20,3 @@ SELECT count(*) FROM calls_112_raw WHERE localidad IS NULL;
 SELECT NULL AS nothing, '' AS empty_text;
 
 SELECT count(*) FROM calls_112_raw WHERE localidad = '';
-
--- Task
-SELECT sum(numero_incidencias) AS n_incidents
-FROM calls_112_raw
-WHERE fecha = '28/10/2018' AND concejo = 'Lena' AND localidad = 'CAMPOMANES';
