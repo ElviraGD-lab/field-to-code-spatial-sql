@@ -50,6 +50,14 @@ project:
             - file: es/ch03/03-03-groups.md
             - file: es/ch03/03-04-population.md
             - file: es/ch03/03-90-practicum.md
+        - title: "4. Tablas relacionadas"
+          children:
+            - file: es/ch04/04-01-joins.md
+            - file: es/ch04/04-02-keys.md
+            - file: es/ch04/04-03-changes.md
+        - title: "5. Consultas más complejas"
+          children:
+            - file: es/ch05/05-01-steps.md
     - title: English
       children:
         - file: en/index.md
@@ -74,6 +82,14 @@ project:
             - file: en/ch03/03-03-groups.md
             - file: en/ch03/03-04-population.md
             - file: en/ch03/03-90-practicum.md
+        - title: "4. Related tables"
+          children:
+            - file: en/ch04/04-01-joins.md
+            - file: en/ch04/04-02-keys.md
+            - file: en/ch04/04-03-changes.md
+        - title: "5. More complex queries"
+          children:
+            - file: en/ch05/05-01-steps.md
     - title: Русский
       children:
         - file: ru/index.md
@@ -98,6 +114,14 @@ project:
             - file: ru/ch03/03-03-groups.md
             - file: ru/ch03/03-04-population.md
             - file: ru/ch03/03-90-practicum.md
+        - title: "4. Связанные таблицы"
+          children:
+            - file: ru/ch04/04-01-joins.md
+            - file: ru/ch04/04-02-keys.md
+            - file: ru/ch04/04-03-changes.md
+        - title: "5. Запросы посложнее"
+          children:
+            - file: ru/ch05/05-01-steps.md
 site:
   template: book-theme
   options:
