@@ -170,7 +170,7 @@ SELECT count(*) FROM calls_112_raw WHERE localidad = '';
 
 ![Fig. 8. Comparison with an empty string (1): 9,533 rows without a locality (2).](../../images/ch02/02-02-08-empty-text.png)
 
-9,533 rows, 29% of the table: for almost one row in three, the place is known only to the level of the municipality. The file itself has exactly as many empty `Localidad` fields, so nothing was lost here either.
+9,533 rows, 29% of the table: for almost one row in three, the place is known only to the level of the municipality.
 
 We compare two answers to what is, in meaning, the same question, "how many rows have no locality":
 
@@ -302,15 +302,19 @@ A second sort key: `ORDER BY numero_incidencias DESC, tipo_incidencia`. When the
 ```sql
 SELECT count(*) FROM calls_112_raw
 WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad IS NULL;
+```
 
+`0`: the `IS NULL` check finds no row. Now the second check:
+
+```sql
 SELECT count(*) FROM calls_112_raw
 WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad = '';
 ```
 
 `IS NULL` gives 0, and `= ''` gives 4. The right answer is 4: the empty cells hold an empty string, not `NULL`.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. Which note checks a loaded table against the data sheet, and what must it return for `calls_112_raw`?**
 

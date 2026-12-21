@@ -154,7 +154,7 @@ And among the first uses of POSTGRES the documentation names several geographic 
 
 ## Possible errors
 
-The server reports errors itself, and any client shows their text. Here are the two that come up most often in the first days.
+Here are the four errors that come up most often in the first days. The server reports the first one itself, and any client shows its text. The other three are silent: the query is correct, but the answer is not the one we expected.
 
 **No such table.** The server says:
 
@@ -254,9 +254,8 @@ A table with one column, `incidents`, and one row holding the number 1. The serv
 
 ## Sources
 
-1. PostgreSQL 18 Documentation, "A Brief History of PostgreSQL" – https://www.postgresql.org/docs/18/history.html
-2. PostgreSQL 18 Documentation, "Architectural Fundamentals" – https://www.postgresql.org/docs/18/tutorial-arch.html
-3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying – https://cs50.harvard.edu/sql/notes/0/
-4. *Introduction to PostGIS*, "Introduction" – https://postgis.net/workshops/postgis-intro/introduction.html
-
+1. PostgreSQL 18 Documentation, "A Brief History of PostgreSQL" – https://www.postgresql.org/docs/18/history.html (checked 20.12.2026).
+2. PostgreSQL 18 Documentation, "Architectural Fundamentals" – https://www.postgresql.org/docs/18/tutorial-arch.html (checked 20.12.2026).
+3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying – https://cs50.harvard.edu/sql/notes/0/ (checked 20.12.2026).
+4. *Introduction to PostGIS*, "Introduction" – https://postgis.net/workshops/postgis-intro/introduction.html (checked 20.12.2026).
 Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» The numbers in the lesson were calculated from this table on 10.12.2026.

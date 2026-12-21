@@ -90,7 +90,7 @@ Three more things.
 
 **`NOT NULL` and `CHECK` are rules the server checks by itself** [2]. `NOT NULL` does not let an empty value in. `CHECK` does not let in a value for which the condition in brackets is false. If someone tries to put in a row without a date or with zero incidents, the server will refuse. A CSV file cannot do this: we can write a word in a column of numbers, or 31 February in a date, and the file says nothing.
 
-**The `text` type is text of any length.** For the raw table the import wizard chose `varchar(50)`, and the longest value, 43 characters, fitted with only 7 to spare. `text` has no limit, and for names it is the usual choice in PostgreSQL.
+**The `text` type is text of any length.** For the raw table the import wizard chose `varchar(50)` after looking only at the start of the file. Our values fitted into those 50 characters, but in a new file any name could be longer. `text` has no limit, and for names it is the usual choice in PostgreSQL.
 
 For now `CREATE TABLE` only builds an empty table: columns and rules, without a single row. `⌘↩`:
 
@@ -228,7 +228,7 @@ We look once more at how DBeaver writes the date: `2012-06-15`. This is the inte
 
 **`relation "calls_112" already exists`, code `42P07`.** The `CREATE TABLE` command was run a second time, and the table already exists [7]. Nothing is broken: the table and the data are in place. There is no need to run this command again.
 
-**The table has 65,694 rows instead of 32,847.** The `INSERT … SELECT` note was run twice. The command `TRUNCATE calls_112;` empties the table but keeps its structure; then we run the move once. Before `TRUNCATE` we check that we are in the right table: the command deletes all its rows.
+**The table has 65,694 rows instead of 32,847.** The `INSERT … SELECT` note was run twice. The command `TRUNCATE calls_112;` empties the table but keeps its structure. The word `truncate` means "cut short": the command deletes all the rows of the table at once, while the table and its columns stay. It cannot be undone. Then we run the move once. Before `TRUNCATE` we check the name of the table: the command deletes all its rows.
 
 **`null value in column "incident_date" of relation "calls_112" violates not-null constraint`, code `23502`.** A row has no value where `NOT NULL` stands [7]. We look for where the empty value came from.
 
@@ -338,10 +338,10 @@ SELECT count(*) AS n_rows, sum(incidents) AS n_incidents, count(locality) AS wit
 FROM calls_lena;
 ```
 
-584 rows, 617 incidents, 399 rows with a locality, 2012-07-02 and 2026-11-08. The rows and the days match the answers to tasks 4 and 5, and the 584 − 399 = 185 rows without a locality now hold a real `NULL`. We will not need the table `calls_lena` again; we can leave it.
+584 rows, 617 incidents, 399 rows with a locality, 2012-07-02 and 2026-11-08. The rows and the days match the answers to tasks 4 and 5, and the 584 − 399 = 185 rows without a locality now hold a real `NULL`. We will not need the table `calls_lena` again. We leave it in the database for now; we will delete it when we learn how to delete tables.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. How do we find the rows of the raw table that have no locality recorded, and why not with `IS NULL`?**
 

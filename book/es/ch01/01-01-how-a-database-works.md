@@ -154,7 +154,7 @@ Y entre los primeros usos de POSTGRES, la documentación nombra varios sistemas 
 
 ## Errores posibles
 
-Los errores los comunica el propio servidor, y cualquier cliente muestra su texto. Estos son dos de los más frecuentes los primeros días.
+Estos son los cuatro errores más frecuentes los primeros días. El primero lo comunica el propio servidor, y cualquier cliente muestra su texto. Los otros tres son silenciosos: la consulta es correcta, pero la respuesta no es la que esperábamos.
 
 **No existe esa tabla.** El servidor dirá:
 
@@ -254,9 +254,8 @@ Una tabla con una columna, `incidents`, y una fila con el número 1. El servidor
 
 ## Fuentes
 
-1. PostgreSQL 18 Documentation, «A Brief History of PostgreSQL» — https://www.postgresql.org/docs/18/history.html
-2. PostgreSQL 18 Documentation, «Architectural Fundamentals» — https://www.postgresql.org/docs/18/tutorial-arch.html
-3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying — https://cs50.harvard.edu/sql/notes/0/
-4. *Introduction to PostGIS*, «Introduction» — https://postgis.net/workshops/postgis-intro/introduction.html
-
+1. PostgreSQL 18 Documentation, «A Brief History of PostgreSQL» — https://www.postgresql.org/docs/18/history.html (consultado el 20.12.2026).
+2. PostgreSQL 18 Documentation, «Architectural Fundamentals» — https://www.postgresql.org/docs/18/tutorial-arch.html (consultado el 20.12.2026).
+3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying — https://cs50.harvard.edu/sql/notes/0/ (consultado el 20.12.2026).
+4. *Introduction to PostGIS*, «Introduction» — https://postgis.net/workshops/postgis-intro/introduction.html (consultado el 20.12.2026).
 Datos: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Los números de la lección se han calculado con esta tabla el 10.12.2026.

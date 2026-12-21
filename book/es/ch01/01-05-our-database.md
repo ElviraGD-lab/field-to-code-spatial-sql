@@ -215,7 +215,7 @@ DBeaver no vigila la base de datos todo el tiempo. Después de un cambio, el ár
 
 En la base de datos `postgres`, con la que empezamos, el esquema `public` estaba vacío. Ahora nuestra base de datos tiene:
 
-- **Tables → `spatial_ref_sys`**: el catálogo de sistemas de coordenadas, con una fila por sistema, 8500 filas en total. La etiqueta `7M` de la derecha es su tamaño en disco, unos 7 megabytes. Debajo de la tabla, DBeaver muestra cómo está organizada: **Columns** (columnas), **Constraints** (reglas que comprueba el servidor), **Indexes** (índices) y más cosas. Todo eso lo veremos con nuestras propias tablas.
+- **Tables → `spatial_ref_sys`**: el catálogo de sistemas de coordenadas, con una fila por sistema, varios miles de filas. La etiqueta `7M` de la derecha es su tamaño en disco, unos 7 megabytes. Debajo de la tabla, DBeaver muestra cómo está organizada: **Columns** (columnas), **Constraints** (reglas que comprueba el servidor), **Indexes** (índices) y más cosas. Todo eso lo veremos con nuestras propias tablas.
 - **Views → `geography_columns` y `geometry_columns`.** Las vistas (Views) son preguntas guardadas. Estas dos las ha guardado el propio PostGIS: responden en qué tablas de la base de datos hay geometría. Todavía no tenemos tablas propias, así que sus respuestas estarán vacías.
 
 Más abajo en el árbol de la base de datos, junto a **Schemas**, está la carpeta **Extensions**. Ahora contiene `postgis`.
@@ -251,13 +251,13 @@ Un error con código no es una avería, sino una respuesta del servidor. Leemos 
 
 ## Dato curioso
 
-En el catálogo `spatial_ref_sys`, la mayoría de los sistemas de coordenadas, 6184 de 8500, están registrados con un número EPSG; otros 2315, con números de ESRI, la empresa que hace ArcGIS. Los números EPSG los mantiene el registro EPSG Geodetic Parameter Dataset, una colección de definiciones de sistemas de coordenadas y de transformaciones entre ellos que mantiene el subcomité de geodesia de IOGP [4]. Con estos números encuentran los sistemas QGIS, GDAL y nuestra base de datos. En nuestra base de datos también está el sistema con el que se trabaja en Asturias:
+En el catálogo `spatial_ref_sys`, la mayoría de los sistemas de coordenadas están registrados con números EPSG, y una parte con números de ESRI, la empresa que hace ArcGIS. Los números EPSG los mantiene el registro EPSG Geodetic Parameter Dataset, una colección de definiciones de sistemas de coordenadas y de transformaciones entre ellos que mantiene el subcomité de geodesia de IOGP [4]. Con estos números encuentran los sistemas QGIS, GDAL y nuestra base de datos. En nuestra base de datos también está el sistema con el que se trabaja en Asturias: Busquemos en el catálogo el sistema en el que trabaja Asturias:
 
-```text
-25830 | ETRS89 / UTM zone 30N
+```sql
+SELECT srid, auth_name, srtext FROM spatial_ref_sys WHERE srid = 25830;
 ```
 
-Al lado están `4326` (WGS 84, los grados con los que trabaja el GPS), `4258` (ETRS89 en grados) y `3857` (el sistema en el que se muestran los mapas web). Hemos comprobado estas filas con una consulta al catálogo de nuestra base de datos. El número 25830 nos lo encontraremos muchas veces: en él estarán las coordenadas de los apoyos y los vanos de nuestra línea.
+El servidor devuelve una fila: el número `25830`, el registro `EPSG` y una descripción larga del sistema que empieza por `PROJCS["ETRS89 / UTM zone 30N"`. De la misma forma se encuentran `4326` (WGS 84, los grados con los que trabaja el GPS), `4258` (ETRS89 en grados) y `3857` (el sistema en el que se muestran los mapas web). El número 25830 nos lo encontraremos muchas veces: en él estarán las coordenadas de los apoyos y los vanos de nuestra línea.
 
 ## Errores posibles
 
@@ -332,15 +332,11 @@ SELECT postgis_full_version();
 La hoja entera se ejecuta con **Execute SQL script** (`⌥X`). La segunda vez no habrá error: en **Output** aparecerá el aviso `extension "postgis" already exists, skipping`, y la segunda nota volverá a mostrar la versión de PostGIS. Así funciona `IF NOT EXISTS`.
 :::
 
-**7. ¿Cuántas filas tiene el catálogo de sistemas de coordenadas que ha traído PostGIS?**
+**7. ¿Qué tabla ha aparecido en el esquema `public` al activar PostGIS y qué contiene?**
 
 :::{dropdown} Respuesta
 
-```sql
-SELECT count(*) FROM spatial_ref_sys;
-```
-
-8500 filas, una por cada sistema de coordenadas. El catálogo aparece en cada base de datos en la que se activa PostGIS.
+`spatial_ref_sys`: el catálogo de sistemas de coordenadas, una fila por cada sistema, varios miles de filas. Se ve en el árbol de DBeaver: **Schemas → public → Tables**. Este catálogo aparece en cada base de datos en la que se activa PostGIS.
 :::
 
 **8. Borramos la base de datos de prácticas. ¿Por qué antes hay que volver a poner la conexión en `pajares`?**
@@ -348,9 +344,9 @@ SELECT count(*) FROM spatial_ref_sys;
 :::{dropdown} Respuesta
 
 El servidor no deja borrar la base de datos a la que estamos conectados: responde `cannot drop the currently open database`. Por eso, con **Edit Connection**, volvemos a escribir `pajares` en el campo **Database**, nos reconectamos y ejecutamos `DROP DATABASE practice;`. Un borrado no se puede deshacer, así que solo lo hacemos con una base de datos de prácticas o vacía.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿Con qué nota le preguntamos al servidor su versión?**
 

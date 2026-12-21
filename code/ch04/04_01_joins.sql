@@ -1,32 +1,94 @@
 -- Lesson 4.1. Joining tables
--- Data: SEPA - 112 Asturias (calls_112, lesson 2.3) and INE table 2886 (population, lesson 3.4).
--- Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) - 112 Asturias. Extraccion de 19/11/2026.
--- Elaboracion propia con datos extraidos del sitio web del INE: www.ine.es
+-- The SQL of the lesson, in the lesson's order (built from the lesson text).
 
--- The script can be run again: the dictionary is dropped and built anew.
-DROP TABLE IF EXISTS municipality_codes;
+-- ===== Section 1
 
--- Join by name only: every call row meets 31 population rows (93 rows here).
-SELECT c.incident_date, c.municipality, c.incidents, p.year, p.population
+SELECT municipality, sum(incidents) AS incidents
+FROM calls_112
+WHERE municipality IN ('Gijón', 'Lena')
+  AND incident_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY municipality;
+
+SELECT municipality, population
+FROM population
+WHERE municipality IN ('Gijón', 'Lena')
+  AND year = 2025;
+
+SELECT round(241 * 1000.0 / 269894, 2) AS gijon_per_1000,
+       round(58 * 1000.0 / 10382, 2) AS lena_per_1000;
+
+-- ===== Section 2
+
+SELECT incident_date, municipality, locality, incident_type, incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_date = '2018-10-28'
+  AND locality = 'CAMPOMANES'
+ORDER BY incident_type;
+
+SELECT municipality, year, population
+FROM population
+WHERE municipality = 'Lena'
+  AND year BETWEEN 2016 AND 2020
+ORDER BY year;
+
+-- ===== Section 3
+
+SELECT c.incident_type, c.incidents, p.year, p.population
 FROM calls_112 c
 JOIN population p ON p.municipality = c.municipality
 WHERE c.municipality = 'Lena'
   AND c.incident_date = '2018-10-28'
+  AND c.locality = 'CAMPOMANES'
+ORDER BY p.year, c.incident_type;
+
+SELECT c.incident_type, c.incidents, p.year, p.population
+FROM calls_112 c
+JOIN population p ON p.municipality = c.municipality
+                 AND p.year = extract(year FROM c.incident_date)
+WHERE c.municipality = 'Lena'
+  AND c.incident_date = '2018-10-28'
   AND c.locality = 'CAMPOMANES';
 
--- The whole table, key = name: 1001052 rows, 1081094 incidents.
+-- ===== Section 4
+
 SELECT count(*), sum(c.incidents)
 FROM calls_112 c
 JOIN population p ON p.municipality = c.municipality;
 
--- Key = name and year: 32292 rows, 34874 incidents.
 SELECT count(*), sum(c.incidents)
 FROM calls_112 c
 JOIN population p
   ON p.municipality = c.municipality
  AND p.year = extract(year FROM c.incident_date);
 
--- Rows without a pair: Franco (El) 365 / 389, Regueras (Las) 190 / 198.
+-- ===== Section 5
+
+SELECT incident_date, municipality, locality, incident_type, incidents
+FROM calls_112
+WHERE municipality = 'Franco (El)'
+  AND incident_date = '2025-01-05';
+
+SELECT c.incident_date, c.locality, c.incidents, p.year, p.population
+FROM calls_112 c
+JOIN population p
+  ON p.municipality = c.municipality
+ AND p.year = extract(year FROM c.incident_date)
+WHERE c.municipality = 'Franco (El)'
+  AND c.incident_date = '2025-01-05';
+
+SELECT c.incident_date, c.locality, c.incidents, p.year, p.population
+FROM calls_112 c
+LEFT JOIN population p
+  ON p.municipality = c.municipality
+ AND p.year = extract(year FROM c.incident_date)
+WHERE c.municipality = 'Franco (El)'
+  AND c.incident_date = '2025-01-05';
+
+SELECT DISTINCT municipality, ine_code
+FROM population
+WHERE municipality ILIKE '%franco%';
+
 SELECT c.municipality, count(*) AS n_rows, sum(c.incidents) AS n_incidents
 FROM calls_112 c
 LEFT JOIN population p
@@ -35,13 +97,13 @@ LEFT JOIN population p
 WHERE p.ine_code IS NULL
 GROUP BY c.municipality;
 
--- Dictionary: name in the 112 data -> INE code.
+-- ===== Section 6
+
 CREATE TABLE municipality_codes (
     name_112 text NOT NULL,
     ine_code text NOT NULL
 );
 
--- Step 1: 76 municipalities with the same name in both tables.
 INSERT INTO municipality_codes (name_112, ine_code)
 SELECT DISTINCT c.municipality, p.ine_code
 FROM calls_112 c
@@ -49,18 +111,24 @@ JOIN population p
   ON p.municipality = c.municipality
  AND p.year = 2026;
 
--- Step 2: two municipalities written differently.
 INSERT INTO municipality_codes (name_112, ine_code)
 VALUES ('Franco (El)', '33023'),
        ('Regueras (Las)', '33054');
 
--- Check: 78, 78, 78.
 SELECT count(*), count(DISTINCT name_112), count(DISTINCT ine_code)
 FROM municipality_codes;
 
-SELECT * FROM municipality_codes WHERE ine_code IN ('33023', '33054', '33033');
+-- ===== Section 7
 
--- Three tables, key = code and year: 32847 rows, 35461 incidents, as in calls_112.
+SELECT c.incident_date, c.locality, c.incidents, p.year, p.population
+FROM calls_112 c
+JOIN municipality_codes m ON m.name_112 = c.municipality
+JOIN population p
+  ON p.ine_code = m.ine_code
+ AND p.year = extract(year FROM c.incident_date)
+WHERE c.municipality = 'Franco (El)'
+  AND c.incident_date = '2025-01-05';
+
 SELECT count(*), sum(c.incidents)
 FROM calls_112 c
 JOIN municipality_codes m ON m.name_112 = c.municipality
@@ -68,7 +136,8 @@ JOIN population p
   ON p.ine_code = m.ine_code
  AND p.year = extract(year FROM c.incident_date);
 
--- Incidents per 1000 inhabitants, 2025.
+-- ===== Section 8
+
 SELECT p.municipality,
        p.population,
        sum(c.incidents) AS incidents,
@@ -81,3 +150,19 @@ JOIN population p
 WHERE c.incident_date BETWEEN '2025-01-01' AND '2025-12-31'
 GROUP BY p.municipality, p.population
 ORDER BY per_1000 DESC;
+
+SELECT incident_type, sum(incidents) AS incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY incident_type
+ORDER BY incidents DESC;
+
+-- ===== Applying it to any data
+
+-- ===== Programmer's tricks
+
+SELECT municipality, year, count(*)
+FROM population
+GROUP BY municipality, year
+HAVING count(*) > 1;

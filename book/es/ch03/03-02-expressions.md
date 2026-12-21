@@ -36,7 +36,7 @@ Vamos palabra por palabra:
 - **`extract(year FROM incident_date)`**: «saca el año de la fecha». Entre paréntesis va primero **qué** sacar (`year`, el año; `month`, el mes, de 1 a 12), después la palabra `FROM` y **de dónde** [1].
 - Este `FROM` no tiene nada que ver con el `FROM calls_112` de más abajo. Igual que el `AND` de dentro de `BETWEEN` no es el «y» lógico: en `BETWEEN 1 AND 5` solo une los dos extremos del intervalo. En SQL las palabras se repiten, y su sentido lo da el sitio que ocupan en la nota.
 - **`AS year`, `AS month`**: los nombres de las columnas nuevas de la respuesta.
-- **`WHERE locality = 'PAJARES'`**: en los datos el nombre está escrito exactamente así, en mayúsculas, de modo que ya no hace falta `LIKE`; basta con `=`.
+- **`WHERE locality = 'PAJARES'`**: en los datos el nombre está escrito exactamente así, en mayúsculas, de modo que ya no hace falta `LIKE`; basta con `=`. El lugar en la tabla del 112 lo da el par «municipio + localidad», porque un mismo nombre puede repetirse en municipios distintos. Pero las 13 filas de `PAJARES` están en Lena, y aquí basta con una condición. Para cualquier otra localidad, primero comprobamos si está en un solo municipio y, si no, nombramos los dos: `WHERE municipality = 'Lena' AND locality = 'PAJARES'`.
 
 Cómo trabaja el servidor con una nota así. Para cada fila de Pajares **calcula** dos valores nuevos. Tomemos la primera fila: la fecha `2016-02-15`. De ella, `extract(year …)` dará 2016, y `extract(month …)`, 2. En la tabla no hay columnas así ni las habrá: el servidor las ha calculado solo para esta respuesta, igual que el nombre `n_rows` que damos a un recuento con `AS` existe solo en la respuesta.
 
@@ -342,7 +342,8 @@ SELECT incident_date,
        extract(year FROM incident_date) AS year,
        extract(month FROM incident_date) AS month
 FROM calls_112
-WHERE locality = 'CAMPOMANES'
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
 ORDER BY incident_date;
 ```
 
@@ -367,10 +368,11 @@ SELECT incident_date,
            ELSE 'Apr-Oct'
        END AS season
 FROM calls_112
-WHERE locality = 'CAMPOMANES';
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
 ```
 
-Los rótulos `Nov-Mar` se pueden contar con la misma condición en `WHERE`: `SELECT count(*) FROM calls_112 WHERE locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);`: 16 filas, justo la mitad.
+Los rótulos `Nov-Mar` se pueden contar con la misma condición en `WHERE`: `SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);`: 16 filas, justo la mitad.
 :::
 
 **7. Para Lena el 12 de noviembre de 2025 hacemos un rótulo del lugar, «municipio / localidad», y en lugar de la localidad vacía escribimos `(not recorded)`. ¿Cuántas filas reciben esta marca?**
@@ -392,13 +394,13 @@ WHERE municipality = 'Lena' AND incident_date = '2025-11-12';
 :::{dropdown} Respuesta
 
 ```sql
-SELECT count(*) FROM calls_112 WHERE lower(locality) = 'campomanes';
+SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND lower(locality) = 'campomanes';
 ```
 
 32, las mismas que en el ejercicio 4. Primero pasamos el texto a minúsculas y luego lo comparamos con un patrón escrito también en minúsculas.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. En una condición hay `AND` y `OR`. ¿Qué aplica primero el servidor y cómo se cambia?**
 

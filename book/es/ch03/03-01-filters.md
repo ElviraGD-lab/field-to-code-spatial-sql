@@ -281,11 +281,21 @@ Ahora contamos las filas de la tabla de tres maneras. Escribimos tres notas y la
 
 ```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality = NULL;
+```
+
+`0`: ninguna fila.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NULL;
+```
+
+9533 filas.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NOT NULL;
 ```
 
-Lo nuevo aquí es `IS NOT NULL`: «el valor es conocido», es decir, la localidad está anotada. `NOT` da la vuelta a la pregunta.
+23 314 filas. Lo nuevo aquí es `IS NOT NULL`: «el valor es conocido», es decir, la localidad está anotada. `NOT` da la vuelta a la pregunta.
 
 Recorremos dos filas como lo hace el servidor. Tomamos la fila del 5 de noviembre de 2025 de Pajares y cualquier fila en la que la localidad no esté anotada:
 
@@ -430,14 +440,24 @@ Una fila: PUERTO SAN ISIDRO. `ILIKE` no distingue mayúsculas y minúsculas, y `
 
 ```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality = NULL;
+```
+
+0 filas.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NULL;
+```
+
+248 filas.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NOT NULL;
 ```
 
 0, 248 y 834. Comparar con `NULL` mediante `=` da «desconocido», y `WHERE` no deja pasar ninguna fila. 248 + 834 = 1082: exactamente todas las filas de Mieres.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿Qué hace `to_date(fecha, 'DD/MM/YYYY')`?**
 

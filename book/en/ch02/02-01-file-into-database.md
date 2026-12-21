@@ -87,7 +87,7 @@ The names stay Spanish: this is a raw table, where everything is as in the file,
 - `numero_incidencias` is `integer`: a whole number. DBeaver recognised it correctly.
 - `fecha` is text, not a date. We leave it that way: why a date stored as text "lies" is something we will see, and fix, when we build the clean table.
 
-DBeaver chose the length 50 after looking at the lines at the start of the file: how many it looks at is set by the import setting **Sample rows count** [3]. We checked the whole file: the longest value in it is in the `Localidad` column, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, 43 characters. It fits, so the load will go through, but there are only 7 characters to spare. PostgreSQL has the type `text` for text with no length limit. We will use it when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
+DBeaver chose the length 50 after looking at the lines at the start of the file: how many it looks at is set by the import setting **Sample rows count** [3]. So DBeaver does not know whether a value longer than 50 characters comes later in the file. If one does, the load stops with an error. Our file has no such values, so the load will go through without errors. But with another file we cannot count on that. PostgreSQL has the type `text` for text with no length limit. We will use it when we build the clean table with our own command. In the **Customise…** window of our DBeaver we could not change the type, so we leave it alone for now.
 
 **We look at how DBeaver will read the data.** The **Preview data** button shows the first rows:
 
@@ -181,7 +181,7 @@ Why does a Spanish file use a semicolon as its delimiter and not a comma, as the
 
 **The check returns two equal numbers: 32,847 and 32,847.** We wrote `count(numero_incidencias)` instead of `sum(numero_incidencias)`. `count` counts the rows that have a value; it does not add the values up. Only `sum` gives the sum.
 
-**The check returns twice as much: 65,694 rows and 70,922 incidents.** We loaded the file into the same table a second time. The wizard does not replace the old rows but adds new ones, and the check against the data sheet shows at once that there are twice as many rows. Such a table is emptied and the file is loaded once; we will see how to do that with a command when we learn to change the data in tables.
+**The check returns twice as much: 65,694 rows and 70,922 incidents.** We loaded the file into the same table a second time. The wizard does not replace the old rows but adds new ones, and the check against the data sheet shows at once that there are twice as many rows. Such a table is emptied and the file is loaded once; we will see how to do that with a command when we build our own table of calls.
 
 ## What we understood
 
@@ -250,10 +250,10 @@ We open the table `towers_practice` on the **Data** tab and compare its first ro
 
 :::{dropdown} Answer
 
-`⌘S`, then right-click the sheet tab → **Rename File** → for example `02_01_towers_check.sql`. The lesson number at the start of the name keeps the files in the **Scripts** folder in order. We will not need the table `towers_practice` again; we can leave it, it does no harm.
+`⌘S`, then right-click the sheet tab → **Rename File** → for example `02_01_towers_check.sql`. The lesson number at the start of the name keeps the files in the **Scripts** folder in order. We will not need the table `towers_practice` again. We leave it in the database for now; we will delete it when we learn how to delete tables.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. Why does the note `CREATE EXTENSION IF NOT EXISTS postgis;` contain the words `IF NOT EXISTS`?**
 
@@ -281,3 +281,4 @@ The computer (**Host**, ours is `localhost`), the door (**Port**, `5432`), the d
 1. The book's data sheet, `data/README.md` in the repository – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Data: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» These are calls to 112 and processed incidents, not verified damage.
 2. Cisco, "Resolve Excel CSV Delimiter and Quotation Issues": in countries where the comma is the decimal sign, Excel separates CSV fields with a semicolon by default – https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (checked 14.12.2026).
 3. DBeaver Documentation, "Data import" (CSV settings: **Sample rows count**, how many rows are read to guess the length and type of columns) – https://dbeaver.com/docs/dbeaver/Data-import/ (checked 17.12.2026).
+4. File `data/towers.csv` (towers of the 400 kV line, warm-up) – the book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md (checked 20.12.2026). Licence ODbL 1.0. «© OpenStreetMap contributors»; «Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC-BY 4.0 scne.es»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».

@@ -281,11 +281,21 @@ Now we count the rows of the table in three ways. We write three notes and run t
 
 ```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality = NULL;
+```
+
+`0`: not a single row.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NULL;
+```
+
+9,533 rows.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NOT NULL;
 ```
 
-The new thing here is `IS NOT NULL`: "the value is known", that is, the locality is recorded. `NOT` turns the question round.
+23,314 rows. The new thing here is `IS NOT NULL`: "the value is known", that is, the locality is recorded. `NOT` turns the question round.
 
 We go through two rows the way the server does. We take the row of 5 November 2025 from Pajares and any row where the locality is not recorded:
 
@@ -430,14 +440,24 @@ One row: PUERTO SAN ISIDRO. `ILIKE` does not tell capital and small letters apar
 
 ```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality = NULL;
+```
+
+0 rows.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NULL;
+```
+
+248 rows.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NOT NULL;
 ```
 
 0, 248 and 834. A comparison with `NULL` using `=` gives "unknown", and `WHERE` lets no row through. 248 + 834 = 1,082: exactly all the rows of Mieres.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. What does `to_date(fecha, 'DD/MM/YYYY')` do?**
 

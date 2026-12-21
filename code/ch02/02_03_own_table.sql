@@ -39,6 +39,6 @@ FROM calls_112;
 -- CHECK, error 23514:
 -- INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
 -- VALUES ('2018-10-28', 'Lena', NULL, 'Caída de árbol', 0);
--- NOT NULL, error 23502 (task):
+-- NOT NULL, error 23502:
 -- INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
 -- VALUES (NULL, 'Lena', NULL, 'Caída de árbol', 1);

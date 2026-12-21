@@ -15,6 +15,8 @@ psql -d pajares -f code/chNN/NN_MM_slug.sql
 - **File paths.** `COPY` reads a file on the server's computer: replace `/Users/<name>/` with the real path (lesson 3.4 explains it for Mac, Windows and Linux).
 - **Running again.** The scripts that build tables (`02_03_own_table.sql`, `03_04_population.sql`) start with `DROP TABLE IF EXISTS` and can be run again; `04_03_changes.sql` and `05_01_steps.sql` can be run again too. `04_02_keys.sql` adds keys and links and is run once, after `04_01_joins.sql`; after it, `04_01_joins.sql` cannot be run again as it is, because `calls_112` refers to `municipality_codes` (error 2BP01 on `DROP TABLE`). The other scripts only ask questions.
 - **Statements that fail on purpose.** Some lessons run a statement to show that the server refuses it (a duplicate key, a missing reference). In the scripts these statements are commented out, with the expected error code.
+- **Warm-up tasks.** The scripts hold the SQL of the lesson itself; the warm-up tasks and their answers are on the lesson page.
+- **Practice tables.** The warm-ups of lessons 2.1, 2.3 and 3.4 leave practice tables (`towers_practice`, `calls_lena`, `population_women`); `04_02_keys.sql` drops them if they exist.
 
 ## Script names in the lessons
 
@@ -35,5 +37,6 @@ In DBeaver each lesson saves its sheet under a short name. The repository keeps 
 | 4.2 | `04_02_keys.sql` | `ch04/04_02_keys.sql` |
 | 4.3 | `04_03_changes.sql` | `ch04/04_03_changes.sql` |
 | 5.1 | `05_01_steps.sql` | `ch05/05_01_steps.sql` |
+| 5.2 | `05_02_windows.sql` | `ch05/05_02_windows.sql` |
 
 Commands that load files into the database (`ogr2ogr`, `raster2pgsql`) are given in the lessons for Mac, Windows and Linux. Scripts are added together with their lessons.

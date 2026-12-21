@@ -70,9 +70,24 @@ GROUP BY incident_date
 HAVING count(*) >= 150
 ORDER BY incident_date;
 
+-- Calendar days from the first day of the table to the last: one date minus another gives days.
+SELECT max(incident_date) - min(incident_date) + 1 AS calendar_days
+FROM calls_112;
+
 -- No GROUP BY: the whole table is one group.
 SELECT count(DISTINCT incident_date) AS n_days,
        count(*) AS n_rows,
        round(count(*) * 1.0 / count(DISTINCT incident_date), 1) AS rows_per_day,
        round(avg(incidents), 2) AS avg_incidents_per_row
 FROM calls_112;
+
+-- Applying it to any data: WHERE, GROUP BY, HAVING and ORDER BY in one note.
+-- Municipalities with calls on more than 50 different days in 2025.
+SELECT municipality,
+       count(DISTINCT incident_date) AS n_days,
+       sum(incidents) AS incidents
+FROM calls_112
+WHERE incident_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY municipality
+HAVING count(DISTINCT incident_date) > 50
+ORDER BY n_days DESC;

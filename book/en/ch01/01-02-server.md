@@ -220,4 +220,4 @@ With the word `AND`: `WHERE incident_date = '2018-10-28' AND municipality = 'Len
 2. PostgreSQL, "Linux downloads (Ubuntu)" – https://www.postgresql.org/download/linux/ubuntu/ (checked 12.12.2026).
 3. PostGIS, "Installing PostGIS on Windows" and "Installing PostGIS on Ubuntu" – https://postgis.net/documentation/getting_started/install_windows/ ; https://postgis.net/documentation/getting_started/install_ubuntu/ (checked 12.12.2026).
 4. PostgreSQL Wiki, "Logo" – https://wiki.postgresql.org/wiki/Logo (checked 12.12.2026).
-5. *Introduction to PostGIS*, "Installation" – https://postgis.net/workshops/postgis-intro/installation.html
+5. *Introduction to PostGIS*, "Installation" – https://postgis.net/workshops/postgis-intro/installation.html (checked 20.12.2026).

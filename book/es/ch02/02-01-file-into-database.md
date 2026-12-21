@@ -87,7 +87,7 @@ Los nombres siguen en español: es una tabla en bruto, todo está como en el arc
 - `numero_incidencias` es `integer`: un número entero. DBeaver lo ha reconocido bien.
 - `fecha` es texto, no fecha. La dejamos así: por qué una fecha guardada como texto «miente» lo veremos, y lo corregiremos, cuando construyamos la tabla limpia.
 
-La longitud 50 la ha elegido DBeaver mirando las líneas del principio del archivo: cuántas mirar lo fija el ajuste de importación **Sample rows count** [3]. Nosotros hemos revisado el archivo entero: el valor más largo está en la columna `Localidad`, `BARCENA (LA) (SAMTA EULALIA DE LAS DORIGAS)`, con 43 caracteres. Cabe y la carga funcionará, pero el margen es de solo 7 caracteres. PostgreSQL tiene para el texto el tipo `text`, sin límite de longitud. Lo pondremos cuando construyamos la tabla limpia con nuestro propio comando. En la ventana **Customise…** de nuestro DBeaver no hemos conseguido cambiar el tipo, así que por ahora no lo tocamos.
+La longitud 50 la ha elegido DBeaver mirando las líneas del principio del archivo: cuántas mirar lo fija el ajuste de importación **Sample rows count** [3]. Es decir, DBeaver no sabe si más adelante en el archivo hay un valor de más de 50 caracteres. Si lo hay, la carga se corta con un error. En nuestro archivo no hay valores así: la carga funcionará sin errores. Pero con otro archivo no podemos contar con ello. PostgreSQL tiene para el texto el tipo `text`, sin límite de longitud. Lo pondremos cuando construyamos la tabla limpia con nuestro propio comando. En la ventana **Customise…** de nuestro DBeaver no hemos conseguido cambiar el tipo, así que por ahora no lo tocamos.
 
 **Miramos cómo leerá DBeaver los datos.** El botón **Preview data** muestra las primeras filas:
 
@@ -181,7 +181,7 @@ Si hay que repetir la carga (ha llegado un archivo nuevo con el mismo formato), 
 
 **La comprobación devuelve dos números iguales: 32 847 y 32 847.** En lugar de `sum(numero_incidencias)` hemos escrito `count(numero_incidencias)`. `count` cuenta las filas que tienen valor, no suma los valores. La suma solo la da `sum`.
 
-**La comprobación devuelve el doble: 65 694 filas y 70 922 incidencias.** Hemos cargado el archivo en la misma tabla por segunda vez. El asistente no sustituye las filas antiguas, sino que añade otras nuevas, y la comprobación con la ficha enseguida muestra que hay el doble de filas. Una tabla así se vacía y el archivo se carga una sola vez; cómo se hace con un comando lo veremos cuando aprendamos a cambiar los datos de las tablas.
+**La comprobación devuelve el doble: 65 694 filas y 70 922 incidencias.** Hemos cargado el archivo en la misma tabla por segunda vez. El asistente no sustituye las filas antiguas, sino que añade otras nuevas, y la comprobación con la ficha enseguida muestra que hay el doble de filas. Una tabla así se vacía y el archivo se carga una sola vez; cómo se hace con un comando lo veremos cuando construyamos nuestra propia tabla de llamadas.
 
 ## Lo que hemos entendido
 
@@ -250,10 +250,10 @@ Abrimos la tabla `towers_practice` en la pestaña **Data** y comparamos su prime
 
 :::{dropdown} Respuesta
 
-`⌘S`, luego botón derecho en la pestaña de la hoja → **Rename File** → por ejemplo `02_01_towers_check.sql`. El número de lección al principio del nombre mantiene en orden los archivos de la carpeta **Scripts**. La tabla `towers_practice` no la volveremos a necesitar; se puede dejar, no molesta.
+`⌘S`, luego botón derecho en la pestaña de la hoja → **Rename File** → por ejemplo `02_01_towers_check.sql`. El número de lección al principio del nombre mantiene en orden los archivos de la carpeta **Scripts**. La tabla `towers_practice` no la volveremos a necesitar. La dejamos de momento en la base de datos; la borraremos cuando aprendamos a borrar tablas.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿Para qué sirven las palabras `IF NOT EXISTS` en la nota `CREATE EXTENSION IF NOT EXISTS postgis;`?**
 
@@ -281,3 +281,4 @@ El ordenador (**Host**, en nuestro caso `localhost`), la puerta (**Port**, `5432
 1. Ficha de los datos del libro, `data/README.md` en el repositorio — https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. Datos: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Son llamadas al 112 e incidencias atendidas, no daños comprobados.
 2. Cisco, «Resolve Excel CSV Delimiter and Quotation Issues»: en los países donde la coma es el separador decimal, Excel separa por defecto los campos del CSV con punto y coma — https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-release-12211cx/223104-resolve-excel-csv-delimiter-and.pdf (consultado el 14.12.2026).
 3. DBeaver Documentation, «Data import» (ajustes de CSV: **Sample rows count**, cuántas filas se miran para adivinar la longitud y el tipo de las columnas) — https://dbeaver.com/docs/dbeaver/Data-import/ (consultado el 17.12.2026).
+4. Archivo `data/towers.csv` (apoyos de la línea de 400 kV, calentamiento) — ficha de los datos del libro, `data/README.md` — https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md (consultado el 20.12.2026). Licencia ODbL 1.0. «© OpenStreetMap contributors»; «Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC-BY 4.0 scne.es»; «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es».

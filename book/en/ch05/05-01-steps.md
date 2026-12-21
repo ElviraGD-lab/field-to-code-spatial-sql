@@ -1,122 +1,133 @@
 ---
 title: "Lesson 5.1. A query in steps"
-site:
-  hide_footer_links: true
 ---
+
+A row of the calls table is not a day but one case. So the question "how many incidents are there per day on average" cannot be answered with one note: first we need an intermediate table of day totals, and then a question to it. Today we learn to build such steps, to create days that are not in the table, and to find what is not in the table at all.
 
 ## What we already know
 
-**What we already have.** The calls table: one row is a day, a municipality, a locality and a type together. So a municipality can have several rows on one day. We can pick, count, sort into piles, join, and replace an empty value with our own (`coalesce`).
+**Where we are in the book.** Chapter 4 gave our database its structure: the tables are linked by keys, they join without losses, and we change data safely. Now chapter 5 begins: harder queries. The span record sheet that the whole book leads to cannot be put together with one simple note. First we have to count one thing (for example, the calls on storm days), then another (the forest nearby), and then bring everything together into one row. This is work in several steps. And the record sheet also needs the days when nothing happened: without them any "on average" comes out wrong. Today we learn both.
 
-**What we cannot do yet.** Answer the question "how many incidents does Lena have per day on average?". The same question can be asked about any municipality, any year and the whole of Asturias.
+**What we already have.** In the calls table `calls_112` one row is a day, a municipality, a locality and an incident type together, plus the number of incidents. So a municipality can have several rows on one day: different localities, different types. We can pick rows, count them and add them up, sort them into piles (`GROUP BY`), join tables (including the left join, which keeps rows without a match) and replace an empty value with our own (`coalesce`).
 
-**What we do today.** We learn to answer questions that take two steps: first an intermediate table, then a question to it.
+**What we cannot do yet.** Answer a question that takes two steps. For example: how many incidents does Lena have per day on average?
 
-## The wrong picture 1: "a row is a day"
+**What we do today and why.** We learn to get an intermediate table first and then ask a question of it. We learn to build a calendar so as to count the days without calls. And we learn to find what is not in the table: a municipality without a single call. We will need all of this when we put the span record sheet together.
 
-We take a real week of Lena, from Monday 8 to Sunday 14 December 2025. Here are all its rows in the calls table:
+We write the notes in DBeaver on a new sheet for the `pajares` database (**SQL ▾ → New SQL script**). One note is one grey block and one press of `⌘↩`. Today the notes are long, so there is an important rule: **we leave no blank lines inside a note**. By a blank line DBeaver decides that the note has ended, and it will send the server only its beginning. Between notes we do leave a blank line. All the notes of the lesson only read data; they change nothing.
 
-| day | locality | type | incidents |
-|---|---|---|---|
-| 8 December | MUÑÓN FONDERO | Árbol o rama sobre vía o vehículo | 1 |
-| 8 December | MUÑÓN FONDERO | Caída de árbol | 1 |
-| 9 December | CAMPAS (LAS) (FELGUERAS) | Caída de árbol | 1 |
-| 9 December | CAMPOMANES | Caída de tendido eléctrico o poste | 1 |
-| 9 December | MUÑÓN FONDERO | Árbol o rama sobre vía o vehículo | 1 |
-| 9 December | MUÑÓN FONDERO | Caída de árbol | 1 |
-| 9 December | (empty) | Árbol o rama sobre vía o vehículo | 1 |
-| 9 December | (empty) | Caída de árbol | 1 |
+## 1. How many incidents does Lena have per day on average?
 
-If we take the average over the rows, we get 8 incidents over 8 rows, that is, 1. But a row is not a day. On 8 December there were 2 incidents, on 9 December 6. The average per day with calls is (2 + 6) / 2 = 4. That is quite a different number.
+The question seems simple. We take 2025. We know the average function `avg`, so we apply it to the number of incidents:
 
-**First the rows must be added up by day, and only then do we take the average of the day totals.** It is a total of totals.
+```sql
+SELECT count(*), sum(incidents), round(avg(incidents), 2)
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_date BETWEEN '2025-01-01' AND '2025-12-31';
+```
 
-## The wrong picture 2: "the table has all the days"
+`55` rows, `58` incidents, an average of `1.05`.
 
-The same week has seven days, but the table has only two: 8 and 9 December. Nothing is written in the call log about a quiet day. So 4 is the average only per day **when someone called**. The average per **any** day of the week is 8 incidents over 7 days, that is, 1.14.
+**First thought:** on average Lena has 1.05 incidents a day.
 
-Both numbers are correct, but they answer different questions. To work out the second, we need days that are not in the table. We have to create them ourselves: we need a calendar.
+We stop and ask ourselves: the average **of what** have we worked out? `avg` added up the incidents of all the rows and divided by the number of rows. So 1.05 is the average **per row**. And is a row a day? We check on a real week of Lena: from Monday 8 to Sunday 14 December 2025.
 
-## Concept 1. An intermediate table
+```sql
+SELECT incident_date, locality, incident_type, incidents
+FROM calls_112
+WHERE municipality = 'Lena'
+  AND incident_date BETWEEN '2025-12-08' AND '2025-12-14'
+ORDER BY incident_date, locality, incident_type;
+```
 
-**In short:** an intermediate table is the answer of one note, to which we ask the next question.
+Eight rows, each with one incident:
 
-First we write the total of each day on a separate sheet of paper, then we work out the average and the maximum from that sheet. In SQL such a sheet can be put right inside another note, in place of a table. This is a **subquery**: a note in brackets inside a note.
+| incident_date | locality | incident_type |
+|---|---|---|
+| 2025-12-08 | MUÑÓN FONDERO | Árbol o rama sobre vía o vehículo |
+| 2025-12-08 | MUÑÓN FONDERO | Caída de árbol |
+| 2025-12-09 | CAMPAS (LAS) (FELGUERAS) | Caída de árbol |
+| 2025-12-09 | CAMPOMANES | Caída de tendido eléctrico o poste |
+| 2025-12-09 | MUÑÓN FONDERO | Árbol o rama sobre vía o vehículo |
+| 2025-12-09 | MUÑÓN FONDERO | Caída de árbol |
+| 2025-12-09 | [NULL] | Árbol o rama sobre vía o vehículo |
+| 2025-12-09 | [NULL] | Caída de árbol |
 
-## Concept 2. A name for the intermediate table
+The average over the rows here is 8 incidents over 8 rows, that is, 1. But we look at the days: on 8 December there were 2 incidents, on 9 December 6. A row is not a day but one case: a day, a locality and a type together. A hard day has many rows, an easy day few, and the average over rows mixes them into a mush.
 
-**In short:** an intermediate table can be given a name at the start of a note and then used like an ordinary table.
+We compare this with school. To find out how many fails a class gets per day on average, it is wrong to divide the fails by the number of entries in the register: one entry in the register is one mark. First we add up the fails of each day, and then take the average over the days.
 
-Subqueries inside subqueries quickly become unreadable. It is easier to say first "let `days` be the totals by day", and then calmly ask a question of `days`. This is the word `WITH`. The name lives only inside this note; no such table appears in the database.
+It is the same for us. First we add up the rows of each day: 8 December, 2; 9 December, 6. Then we take the average of these totals: (2 + 6) / 2 = 4. That is quite a different number from 1.
 
-## Concept 3. A calendar
+**Rule.** If the question is about days and the rows are about cases, we first add up the rows by day, and only then take the average of the day totals. It is a total of totals.
 
-**In short:** if the data lack what we are asking about (quiet days), we have to create it.
+## 2. A total of totals: a note inside a note
 
-The function `generate_series` creates a series by itself: all the days from 1 January to 31 December, or all the numbers from 1 to 12. It is a wall calendar with every day on it.
-
-## Concept 4. Empty means zero
-
-**In short:** we join the calendar with the day totals so that all the calendar days stay, and days without calls get a total of zero.
-
-The calendar is the main table here, so we use a left join: days without a match stay, but with an empty total. We ask ourselves what "empty" means for such a day. There were no calls, so it means zero. `coalesce(total, 0)` puts in this zero. Without it the average would skip the empty days and once again count only the days with calls.
-
-## Concept 5. Is there at least one row
-
-**In short:** `EXISTS` checks whether a row has at least one match in another table. `NOT EXISTS` checks that it has none.
-
-The question "which municipalities had not a single call in a year?" is not a count but a check of "yes or no". Lena has hundreds of calls, but for this question only one thing matters: is there at least one or not.
-
-## Writing it in SQL
-
-How we run the notes: one note is one grey block and one press of `⌘↩`. The notes are long, so **we leave no blank lines inside a note**. By a blank line DBeaver decides that the note has ended. All the notes of the lesson only read data.
-
-**Step 1. Day totals for the whole of Asturias:**
+We know how to do the first step: adding up the rows by day is making piles by date.
 
 ```sql
 SELECT incident_date, sum(incidents) AS day_total
 FROM calls_112
-GROUP BY incident_date
-ORDER BY day_total DESC
-LIMIT 5;
+WHERE municipality = 'Lena'
+  AND incident_date BETWEEN '2025-12-08' AND '2025-12-14'
+GROUP BY incident_date;
 ```
 
-The five hardest days. First is `2019-11-03`, with `423` incidents. The day of the heavy snowfall, 28 October 2018, is only fifth: `259`.
+Two rows: `2025-12-08`, `2`; `2025-12-09`, `6`. This is an intermediate table: one row is one day.
 
-**Step 2. The average of the day totals, with a subquery:**
+The second step is the average over this table. But it is not in the database; it is the answer of a note. How do we ask a question of an answer?
+
+We recall the main thing we learnt about databases at the very start of the book: the server always answers with a table. And since the answer is a table, it can be put right in the place of a table in another note, in brackets. This gives a note inside a note, a **subquery** (in Spanish, subconsulta).
+
+**In short:** a subquery is a note in brackets whose answer another note uses as a table.
 
 ```sql
-SELECT round(avg(day_total), 2) AS avg_per_day,
-       count(*) AS days_with_calls
+SELECT round(avg(day_total), 2) AS avg_per_day
 FROM (
     SELECT incident_date, sum(incidents) AS day_total
     FROM calls_112
+    WHERE municipality = 'Lena'
+      AND incident_date BETWEEN '2025-12-08' AND '2025-12-14'
     GROUP BY incident_date
 ) AS days;
 ```
 
-The note in brackets is the sheet of totals, one row per day. `AS days` is its name. The outer note works out the average over the days.
+- The note in brackets is the very one we have just run: the totals by day.
+- `AS days` is a name for its answer. Now the outer note sees it as a table `days` with the columns `incident_date` and `day_total`.
+- `SELECT round(avg(day_total), 2) FROM (…) AS days` is the average, now over the days.
 
-`7.85` and `4515`: on a day with calls there were 7.85 incidents on average, and there were 4,515 such days.
+The server first runs the inner note, then the outer one:
 
-**Step 3. The hardest day, with `WITH`:**
+| step | what the server does | what comes out |
+|---|---|---|
+| 1 | the note in brackets | the table `days`: 2 rows, 2 and 6 |
+| 2 | the outer note | the average over the table `days`: 4 |
+
+The answer is `4.00`, as we worked out by hand.
+
+Now the same for the whole of 2025. We change only the dates:
 
 ```sql
-WITH days AS (
+SELECT count(*) AS days_with_calls,
+       sum(day_total) AS incidents,
+       round(avg(day_total), 2) AS avg_per_call_day
+FROM (
     SELECT incident_date, sum(incidents) AS day_total
     FROM calls_112
+    WHERE municipality = 'Lena'
+      AND incident_date BETWEEN '2025-01-01' AND '2025-12-31'
     GROUP BY incident_date
-)
-SELECT incident_date, day_total
-FROM days
-WHERE day_total = (SELECT max(day_total) FROM days);
+) AS days;
 ```
 
-First we give the sheet of totals a name, then we ask: which days have a total equal to the largest?
+`30`, `58`, `1.93`. In 2025 Lena had 30 days with calls and 58 incidents, and on such a day there were 1.93 incidents on average. Not 1.05, as the average over rows gave.
 
-`2019-11-03`, `423`. If several days had the largest total, the note would show them all.
+## 3. How do we make a long note readable?
 
-**Step 4. Lena, 2025, days with calls:**
+A subquery works, but it is awkward to read: we start at the top, while the meaning is in the middle, in the brackets. If there are three or four steps, brackets inside brackets become unreadable.
+
+It is easier to name the intermediate table first, and then calmly ask a question of it. Like a physics problem: first we write "Given", and then we solve. For this there is the word `WITH`: "with the table `lena_days`, which is like this, do the following".
 
 ```sql
 WITH lena_days AS (
@@ -132,22 +143,84 @@ SELECT count(*) AS days_with_calls,
 FROM lena_days;
 ```
 
-`30`, `58`, `1.93`: on a day when someone called there were 1.93 incidents. But this is the average over only 30 days.
+- `WITH lena_days AS (…)`: "let `lena_days` be Lena's totals by day".
+- Then comes an ordinary note to `lena_days`, as to a table.
 
-**Step 5. The calendar of 2025:**
+**In short:** `WITH` gives a name to an intermediate table, and the note reads from top to bottom, step by step.
+
+The answer is the same: `30`, `58`, `1.93`. The note does the same thing, but it reads from top to bottom, like a sentence. The name `lena_days` lives only inside this note: no such table appears in the database.
+
+## 4. How many incidents are there on an average day of any kind?
+
+We go back to our week. We worked out 4 incidents per day on average. But we ask ourselves: per **what** day? The week has seven days, but the table has only two, 8 and 9 December. The other five days have not a single row in the table. This is not a mistake: nothing is written in the call log about a quiet day.
+
+So 4 is the average only per day **when someone called**. And if we are asked how many incidents there are on an ordinary day of the week, the answer is different: 8 incidents over 7 days, that is, 1.14. Both numbers are correct, but they answer different questions:
+
+| question | we divide by | answer |
+|---|---|---|
+| how many on a day when someone called? | 2 days with calls | 4 |
+| how many on any day of the week? | 7 days | 1.14 |
+
+For the server to work out the second number, it needs days that are not in the table. Where do we get them? We create them ourselves. The function `generate_series` produces a series of values from a start to an end with a given step. It is like a wall calendar with every day on it, even the quietest. We create the calendar of our week:
 
 ```sql
-SELECT count(*)
-FROM generate_series('2025-01-01'::date, '2025-12-31'::date, interval '1 day') AS g;
+SELECT g::date AS day
+FROM generate_series('2025-12-08'::date, '2025-12-14'::date, interval '1 day') AS g;
 ```
 
 - `generate_series(start, end, step)` is a series from the start to the end.
-- `::date` is the short form of `CAST(… AS date)`: "read the text as a date".
+- `'2025-12-08'::date` means "read this text as a date". The two colons are the short form of `CAST(… AS date)`, which turns a value into another type.
 - `interval '1 day'` is a step of one day.
+- `AS g` is the name of the series. For dates `generate_series` produces a date with a time (midnight), so we write `g::date` to keep only the date.
 
-`365`. The calendar has every day of the year.
+Seven rows: from 8 to 14 December.
 
-**Step 6. The calendar and the calls together:**
+Now we join the calendar with the day totals. The calendar is the main table here: all seven days must stay in the answer, even those that have no match in the totals. This is a job for the left join: the calendar on the left, the totals on the right.
+
+```sql
+WITH week_days AS (
+    SELECT incident_date, sum(incidents) AS day_total
+    FROM calls_112
+    WHERE municipality = 'Lena'
+      AND incident_date BETWEEN '2025-12-08' AND '2025-12-14'
+    GROUP BY incident_date
+),
+calendar AS (
+    SELECT g::date AS day
+    FROM generate_series('2025-12-08'::date, '2025-12-14'::date, interval '1 day') AS g
+)
+SELECT c.day, wd.day_total
+FROM calendar c
+LEFT JOIN week_days wd ON wd.incident_date = c.day
+ORDER BY c.day;
+```
+
+Two intermediate tables are written after one `WITH`, separated by a comma: the day totals of the week and the calendar.
+
+Seven rows. 8 December has `2`, 9 December `6`, and the other five days `[NULL]`.
+
+We ask ourselves what `[NULL]` means for such a day. An empty value means "unknown". But here we know everything: there were no calls, so there were zero incidents. If we leave the empty value, `avg` simply skips it and again works out the average over only two days. So we turn the empty value into zero with the function `coalesce`: it takes the first value that is not empty.
+
+```sql
+WITH week_days AS (
+    SELECT incident_date, sum(incidents) AS day_total
+    FROM calls_112
+    WHERE municipality = 'Lena'
+      AND incident_date BETWEEN '2025-12-08' AND '2025-12-14'
+    GROUP BY incident_date
+),
+calendar AS (
+    SELECT g::date AS day
+    FROM generate_series('2025-12-08'::date, '2025-12-14'::date, interval '1 day') AS g
+)
+SELECT round(avg(coalesce(wd.day_total, 0)), 2) AS avg_per_day
+FROM calendar c
+LEFT JOIN week_days wd ON wd.incident_date = c.day;
+```
+
+`1.14`: 8 incidents over 7 days, as we worked out by hand.
+
+Now the whole of 2025. The note is the same; we change the dates and add counts of days:
 
 ```sql
 WITH lena_days AS (
@@ -169,15 +242,82 @@ FROM calendar c
 LEFT JOIN lena_days ld ON ld.incident_date = c.day;
 ```
 
-- Two intermediate answers, separated by a comma: Lena's day totals and the calendar.
-- `g::date`: for dates, `generate_series` returns a date with a time, midnight, and we turn it back into a date.
-- `LEFT JOIN` keeps all the days of the calendar.
-- `count(ld.incident_date)` does not count empty values, so it gives the days with calls.
-- `coalesce(…, 0)` turns an empty total into zero.
+- `count(*)` counts all the rows of the calendar: all the days of the year.
+- `count(ld.incident_date)` does not count empty values, so it gives only the days with calls.
+- Their difference is the days without calls.
 
-`365`, `30`, `335`, `0.16`. On an ordinary day of 2025 Lena had 0.16 incidents, that is, about once in six days. On a day with calls, 1.93. A report always says which average it uses.
+`365`, `30`, `335`, `0.16`. On an ordinary day of 2025 Lena had 0.16 incidents, that is, about one incident in six days. And on a day when someone called, 1.93.
 
-**Step 7. Municipalities without calls in 2025:**
+**Rule.** If the data record only events and the question is about every day, we need a calendar: `generate_series`, a left join and `coalesce(…, 0)`. And a report always says which average it uses: per day with events or per any day.
+
+## 5. Which day was the hardest in the whole of Asturias?
+
+The same approach works for another question. First the day totals for the whole of Asturias, then which day has the largest total. We look at the five hardest days:
+
+```sql
+SELECT incident_date, sum(incidents) AS day_total
+FROM calls_112
+GROUP BY incident_date
+ORDER BY day_total DESC
+LIMIT 5;
+```
+
+First is `2019-11-03`, with `423` incidents. The day of the heavy snowfall, 28 October 2018, with which this book begins, is only fifth: `259`.
+
+**First thought:** to find the hardest day, `LIMIT 1` is enough.
+
+But we ask ourselves: what if two days have the largest total at once? `LIMIT 1` will show one of them, whichever comes up, and we will not even learn about the second. The honest question is: "which days have a total equal to the largest?" This again takes two steps: first find the largest total, then pick the days with that total.
+
+```sql
+WITH days AS (
+    SELECT incident_date, sum(incidents) AS day_total
+    FROM calls_112
+    GROUP BY incident_date
+)
+SELECT incident_date, day_total
+FROM days
+WHERE day_total = (SELECT max(day_total) FROM days);
+```
+
+- `days` is the totals for all the days of the whole of Asturias.
+- `(SELECT max(day_total) FROM days)` is a subquery that returns one number: the largest total. It can be put right into the condition, where a number is usually written.
+
+`2019-11-03`, `423`. There is one such day. If there were several, the note would show them all.
+
+And the average per day with calls for the whole of Asturias is the same total of totals:
+
+```sql
+WITH days AS (
+    SELECT incident_date, sum(incidents) AS day_total
+    FROM calls_112
+    GROUP BY incident_date
+)
+SELECT round(avg(day_total), 2) AS avg_per_day,
+       count(*) AS days_with_calls
+FROM days;
+```
+
+`7.85` and `4515`: on a day with calls the whole of Asturias had 7.85 incidents on average, and the table has 4,515 such days.
+
+## 6. Who had not a single call in a year?
+
+The last question: which municipalities went through 2025 without a single call?
+
+**First thought:** sort the 2025 calls by municipality, count them and find the zeros.
+
+We check. How many different municipalities are there among the 2025 calls?
+
+```sql
+SELECT count(DISTINCT municipality)
+FROM calls_112
+WHERE incident_date BETWEEN '2025-01-01' AND '2025-12-31';
+```
+
+`77`, but there are 78 municipalities. So there is one without calls. But in the piles we will not see a zero: a municipality without calls has not a single row, and a pile is made of rows. It simply will not be in the answer. This is the same trouble as with the quiet days: the table lacks what we are asking about.
+
+Imagine the register being taken in class. To find out who is absent, it is not enough to look at those who came: the absent ones are not among them. We need the full class list, and for each pupil on it we ask: "Here?"
+
+It is the same for us. We have to start with the full list of municipalities, the dictionary, and for each one check: does it have at least one call in 2025? This is a question not of "how many" but of "is there or not". For it there is the word `EXISTS`, and for the opposite, `NOT EXISTS`:
 
 ```sql
 SELECT m.name_112
@@ -190,17 +330,26 @@ WHERE NOT EXISTS (
 );
 ```
 
-- For each municipality of the dictionary the subquery looks for its 2025 calls.
-- `NOT EXISTS` is true if not a single one was found.
-- `SELECT 1`: what the subquery selects does not matter; only whether there are rows counts.
+- The outer note goes through the municipalities of the dictionary: this is our class list.
+- For each one the subquery looks for its 2025 calls. The condition `c.municipality = m.name_112` links the subquery to the municipality that the outer note is checking at the moment.
+- `NOT EXISTS` is true if the subquery found not a single row.
+- `SELECT 1`: what exactly the subquery selects does not matter; the server looks only at whether there are rows.
 
-`Degaña`.
+**In short:** `EXISTS` answers the question "is there at least one row?", `NOT EXISTS` "is there not a single row?".
+
+`Degaña`. In 2025 not a single call about trees and power lines came from there.
+
+**Rule.** A question of "is there at least one or not?" is solved with `EXISTS` and `NOT EXISTS`, starting from the full list, not from the table of events.
 
 ## Applying it to any data
 
-Every time the data record only events, while the question is about every interval (day, hour, month), we ask ourselves: does the table have the quiet intervals? If not, we build a calendar, join it with `LEFT JOIN` and put in `coalesce(…, 0)`.
+Every time the data record only events and the question is asked about every interval (day, hour, month), we ask ourselves:
 
-`generate_series` also builds a series of ordinary numbers. For example, all 12 months:
+1. **What does one row mean?** If a row is a case and the question is about intervals, we first add up the rows by interval.
+2. **Does the table have the quiet intervals?** If not, we build a calendar, join it with a left join and put in `coalesce(…, 0)`.
+3. **Does the answer take several steps?** We name each step with `WITH` and ask a question of the last one.
+
+`generate_series` also builds a series of ordinary numbers. For example, all 12 months of the year:
 
 ```sql
 WITH lena_months AS (
@@ -217,17 +366,18 @@ LEFT JOIN lena_months lm ON lm.month = g.month
 ORDER BY g.month;
 ```
 
-`AS g(month)` is the name of the series and of its column.
+- `extract(month FROM incident_date)::int` is the month number from the date, as a whole number.
+- `generate_series(1, 12) AS g(month)` is a series of numbers from 1 to 12; `g` is the name of the series, `month` the name of its column.
 
-12 rows: 6, 4, 5, 5, 2, 1, 1, **0**, 4, 3, 13, 14. August without calls can be seen only thanks to the calendar.
+12 rows: 6, 4, 5, 5, 2, 1, 1, **0**, 4, 3, 13, 14. August without calls can be seen only thanks to the calendar. Without it the answer would have 11 rows, and the gap would be easy to miss.
 
 ## We save the sheet
 
-`⌘S` → **Rename File** → `05_01_steps.sql`.
+`⌘S` → right-click the tab → **Rename File** → `05_01_steps.sql`.
 
 ## Programmer's tricks
 
-A total can be worked out only over the rows that fit a condition, with the word `FILTER`:
+A total can be worked out only over the rows that fit a condition, with the word `FILTER`. This way one note gives several different counts at once:
 
 ```sql
 WITH lena_days AS (
@@ -247,19 +397,21 @@ FROM calendar c
 LEFT JOIN lena_days ld ON ld.incident_date = c.day;
 ```
 
-`335` days without calls and `6` days with three incidents or more. One note can work out any number of such totals.
+`335` days without calls and `6` days with three incidents or more.
 
 ## Worth knowing
 
-The hardest day of the series, 3 November 2019, coincided with Storm Amelie, the first deep low with its own name in the 2019–2020 season [2]. It formed on 2 November over the North Atlantic by "explosive cyclogenesis": the pressure at its centre fell very fast [2]. On 3 November Asturias had a red warning for coastal phenomena, and at Asturias airport a gust of wind reached 130 km/h [2]. Our table says not a word about the weather, but this day was found with one note using `WITH`.
+The hardest day of the series, 3 November 2019, coincided with Storm Amelie, the first named storm of the 2019–2020 season [2]. The low formed on 2 November over the North Atlantic by "explosive cyclogenesis": the pressure at its centre fell very fast [2]. On 3 November Asturias had a red warning for coastal phenomena, and at Asturias airport a gust of wind reached 130 km/h [2]. Our table says not a word about the weather, but this day was found with one note using `WITH`.
 
 ## Possible errors
 
-**The average "per day" came out too large.** It was worked out only over the days with calls. We need a calendar, `LEFT JOIN` and `coalesce(…, 0)`.
+**The average "per day" came out too small, about one.** It was worked out over rows, not over days. First we add up the rows by day, then take the average of the totals.
+
+**The average "per day" came out too large.** It was worked out only over the days with calls. We need a calendar, a left join and `coalesce(…, 0)`.
 
 **`syntax error at end of input`, code `42601`.** A blank line was left inside the note, and DBeaver sent the server only its beginning. We remove the blank lines inside the note.
 
-**`more than one row returned by a subquery used as an expression`, code `21000`.** After `=` the subquery returned several rows, while one number was expected. Inside there must be an aggregate function without `GROUP BY`.
+**`more than one row returned by a subquery used as an expression`, code `21000`.** The subquery after `=` returned several rows, while one number was expected. Inside there must be an aggregate function (`max`, `sum`) without `GROUP BY`.
 
 **`subquery in FROM must have an alias`.** This is how older versions of PostgreSQL and other databases answer if a subquery has no name. We add `AS name`.
 
@@ -267,11 +419,14 @@ The hardest day of the series, 3 November 2019, coincided with Storm Amelie, the
 
 ## What we understood
 
-A table row is not always what we are asking about. If the question is about days and the rows are about cases, we first need an intermediate table of day totals, and then a question to it.
-- A subquery puts an intermediate table inside a note.
-- `WITH` gives it a name, and the note reads like a sentence.
-- If the data have no quiet intervals, `generate_series` creates them. Together with `LEFT JOIN` and `coalesce(…, 0)` it gives the average over every day, not only over the days with events.
-- `EXISTS` and `NOT EXISTS` answer the question "is there at least one or not".
+A table row is not always what we are asking about. We saw this on a real week of Lena: 8 rows, 8 incidents, but two days, with 2 and with 6 incidents, and five quiet days that are not in the table at all.
+
+- If the question is about days and the rows are about cases, we first need an intermediate table of day totals, and then a question to it.
+- A subquery puts an intermediate table inside a note, and `WITH` gives it a name, so the note reads from top to bottom.
+- If the data have no quiet intervals, `generate_series` creates them. Together with a left join and `coalesce(…, 0)` it gives the average over every day, not only over the days with events.
+- `EXISTS` and `NOT EXISTS` answer the question "is there at least one row or not". We start from the full list, because what is missing cannot be seen in a table of events.
+
+Step by step like this, we will also put together the span record sheet: each step its own intermediate table under its own name.
 
 ## Three questions
 
@@ -279,7 +434,7 @@ A table row is not always what we are asking about. If the question is about day
 
 :::{dropdown} Answer
 
-A row is not a day but one case: a day, a locality and a type together. First the rows are added up by day, then the average of the day totals is taken.
+A row is not a day but one case: a day, a locality and a type together. In the week of 8–14 December 2025 Lena had 8 rows with one incident each, but 8 December had 2 incidents and 9 December 6. First the rows are added up by day, then the average of the day totals is taken.
 :::
 
 **2. How do 1.93 and 0.16 for Lena in 2025 differ?**
@@ -289,11 +444,11 @@ A row is not a day but one case: a day, a locality and a type together. First th
 1.93 is the average over only the 30 days with calls. 0.16 is over all 365 days: the calendar gives every day, and days without calls get zero.
 :::
 
-**3. Why does `NOT EXISTS` suit the question "who had not a single call", rather than a count?**
+**3. Why can a municipality without calls not be found by sorting the calls into piles?**
 
 :::{dropdown} Answer
 
-It is a question of "yes or no", not "how many". `NOT EXISTS` is true if the subquery found not a single row. And the rows do not multiply.
+It has not a single call row, and a pile is made of rows, so it is simply not in the answer. We have to start with the full list of municipalities and for each one check with `NOT EXISTS` whether it has at least one call.
 :::
 
 ## Warm-up
@@ -396,9 +551,9 @@ WHERE NOT EXISTS (
 ```
 
 `Yernes y Tameza`.
+:::
 
 The last three tasks are on what we learnt earlier.
-:::
 
 **9. How many rows would a note that corrects `MOREDA` in Aller change? We change nothing.**
 
@@ -447,4 +602,4 @@ Three types with 3 incidents each ("Árbol o rama sobre vía o vehículo", "Caí
 
 1. PostgreSQL 18 Documentation, 7.2.1.3. Subqueries; 7.8. WITH Queries; 9.24. Subquery Expressions; 9.26. Set Returning Functions; 4.2.7. Aggregate Expressions (FILTER) – https://www.postgresql.org/docs/18/ (checked 19.12.2026).
 2. AEMET, "Borrasca Amelie": formed on 2 November 2019 by explosive cyclogenesis; on 3 November a red warning for coastal phenomena in Asturias; a gust of 130 km/h at Asturias airport – https://repositorio.aemet.es/bitstream/20.500.11765/17022/1/Borrasca_Amelie.pdf (checked 19.12.2026).
-3. The book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md. All the numbers in the lesson come from queries to the database on 19.12.2026.
+3. The book's data sheet, `data/README.md` – https://github.com/ElviraGD-lab/field-to-code-spatial-sql/blob/main/data/README.md (checked 20.12.2026). «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» All the numbers in the lesson come from queries to the database.

@@ -36,7 +36,7 @@ We go through it word by word:
 - **`extract(year FROM incident_date)`** takes the year out of the date. Inside the brackets comes first **what** to take (`year` for the year, `month` for the month, from 1 to 12), then the word `FROM`, then **where from** [1].
 - This `FROM` has nothing to do with `FROM calls_112` below. In the same way, the `AND` inside `BETWEEN` is not the logical "and": in `BETWEEN 1 AND 5` it only joins the two ends of the range. Words in SQL repeat, and their place in the note gives them their meaning.
 - **`AS year`, `AS month`** are the names of the new answer columns.
-- **`WHERE locality = 'PAJARES'`**: in the data the name is written exactly like this, in capitals, so we no longer need `LIKE`; `=` is enough.
+- **`WHERE locality = 'PAJARES'`**: in the data the name is written exactly like this, in capitals, so we no longer need `LIKE`; `=` is enough. A place in the 112 table is given by the pair "municipality + locality", because the same name can appear in different municipalities. But all 13 `PAJARES` rows are in Lena, so here one condition is enough. For any other locality we first check whether it is in only one municipality, and if not, we name both: `WHERE municipality = 'Lena' AND locality = 'PAJARES'`.
 
 How the server works with such a note. For each Pajares row it **calculates** two new values. We take the first row: the date `2016-02-15`. From it `extract(year …)` gives 2016, and `extract(month …)` gives 2. The table has no such columns and will not get them: the server calculated them only for this answer, just as the name `n_rows` that we give a count with `AS` exists only in the answer.
 
@@ -342,7 +342,8 @@ SELECT incident_date,
        extract(year FROM incident_date) AS year,
        extract(month FROM incident_date) AS month
 FROM calls_112
-WHERE locality = 'CAMPOMANES'
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
 ORDER BY incident_date;
 ```
 
@@ -367,10 +368,11 @@ SELECT incident_date,
            ELSE 'Apr-Oct'
        END AS season
 FROM calls_112
-WHERE locality = 'CAMPOMANES';
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
 ```
 
-We can count the `Nov-Mar` labels with the same condition in `WHERE`: `SELECT count(*) FROM calls_112 WHERE locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);` – 16 rows, exactly half.
+We can count the `Nov-Mar` labels with the same condition in `WHERE`: `SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);` – 16 rows, exactly half.
 :::
 
 **7. For Lena on 12 November 2025 we make a place label, "municipality / locality", and write `(not recorded)` in place of an empty locality. How many rows get this mark?**
@@ -392,13 +394,13 @@ WHERE municipality = 'Lena' AND incident_date = '2025-11-12';
 :::{dropdown} Answer
 
 ```sql
-SELECT count(*) FROM calls_112 WHERE lower(locality) = 'campomanes';
+SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND lower(locality) = 'campomanes';
 ```
 
 32 – as many as in task 4. First we bring the text to small letters, then compare it with a pattern also written in small letters.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. A condition has both `AND` and `OR`. Which does the server apply first, and how do we change that?**
 

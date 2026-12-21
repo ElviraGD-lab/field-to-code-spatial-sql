@@ -12,15 +12,9 @@ Los servicios de estadística, los ministerios y las empresas publican tablas pa
 
 **Lo que haremos hoy.** Meteremos en la base de datos una tabla ajena, hecha para personas, encontraremos nosotros mismos sus trampas y construiremos a partir de ella una tabla limpia de la que podamos fiarnos.
 
-## Lo que ya hicimos y qué cambia hoy
+## En qué se diferencia este archivo del de las llamadas
 
-Ya hemos llevado una vez un archivo a la base de datos: la tabla de llamadas al 112 sobre árboles y líneas eléctricas.
-
-**Cómo fue.** El archivo `sepa_112_trees_powerlines_2012_2026.csv` venía con una ficha de los datos. La ficha decía de antemano todo lo necesario: el separador es el punto y coma, la codificación es UTF-8 y la primera línea tiene los nombres de las columnas. También traía los números de control: 32 847 filas y 35 461 incidencias. Cargamos el archivo con el asistente **Import Data** de DBeaver. El archivo lo leyó el propio DBeaver, y también eligió él los tipos de las columnas, mirando las primeras líneas. Salió la tabla en bruto `calls_112_raw`, con todo como en el archivo. Después la comprobamos con la ficha mediante la nota `SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;`. Luego construimos la tabla limpia `calls_112`: la fecha se guarda como fecha, y la cadena vacía se ha sustituido por `NULL`.
-
-Todo salió casi sin problemas por dos razones. La primera, que el archivo ya estaba organizado como una tabla para una base de datos: una fila es un suceso, los números son enteros sencillos, no hay filas de totales y en cada celda hay un solo valor. La segunda, que teníamos la ficha: alguien había descrito el archivo y calculado los números de control de antemano.
-
-**Qué cambia hoy.** Lo más frecuente es que el archivo llegue de otra organización, hecho para personas y sin ficha. Hoy tenemos justo un archivo así.
+Lo más frecuente es que el archivo llegue de otra organización, hecho para personas y sin ficha. Hoy tenemos justo un archivo así.
 
 | | Llamadas al 112 | Población del INE |
 |---|---|---|
@@ -35,22 +29,6 @@ Todo salió casi sin problemas por dos razones. La primera, que el archivo ya es
 | Número de control | de la ficha | del propio archivo: el total de la provincia |
 
 El orden de trabajo es el mismo: archivo → tabla en bruto → revisión → tabla limpia → comprobación. Pero hoy cada paso es más difícil, y para cada uno hace falta una herramienta nueva.
-
-**Para qué queremos la población.** El número de llamadas, por sí solo, no dice si es mucho o poco para un lugar concreto. Para comparar lugares de forma justa hay que tener en cuenta su tamaño, y para eso hace falta una segunda tabla: cuánta gente vive en cada municipio. Unir dos tablas es un tema grande aparte. Primero, la segunda tabla tiene que llegar a la base de datos, y tenemos que poder fiarnos de ella.
-
-## Qué vamos a aprender
-
-El objetivo de la lección:
-
-**tomar una tabla publicada sin ficha, cargarla en la base de datos sin pérdidas, encontrar nosotros mismos sus trampas y construir una tabla limpia de la que podamos fiarnos.**
-
-Después de la lección sabremos:
-- cargar un CSV con la orden SQL `COPY`. Esta orden se puede guardar en la hoja y repetir en cualquier programa que se conecte a PostgreSQL;
-- guardar primero los datos ajenos como texto, sin adivinar nada, y solo después convertirlos en números;
-- revisar una tabla desconocida con resúmenes y encontrar en ella filas de totales, desgloses de los mismos datos, valores vacíos y números con un formato ajeno;
-- convertir un texto en cualquier tipo con `CAST` sin caer en la trampa en la que no hay error, pero el número está mal;
-- cortar un texto en partes con las funciones `split_part`, `substr` y `replace`;
-- comprobar el resultado cuando no hay ficha: la suma de las partes tiene que coincidir con el total que da la propia fuente.
 
 ## Una tabla para personas y una tabla para la base de datos
 
@@ -164,7 +142,7 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Aquí DBeaver solo entrega la nota. El archivo lo abre el propio servidor, así que la ruta se escribe **desde el punto de vista del servidor** [1]. Nuestro servidor funciona en el mismo Mac que DBeaver, así que la ruta es la misma que en Finder. Si el servidor está en otro ordenador, el archivo tiene que estar allí. Si no se puede poner allí, se usa otra forma: el programa cliente lee el archivo en su propio ordenador y envía las filas al servidor. En DBeaver así funciona el asistente **Import Data**.
 
-**En Windows y Linux** la ruta también se escribe desde el punto de vista del servidor, pero hay una diferencia. Allí el servidor no trabaja en nuestro nombre, sino con una cuenta de servicio: en Windows suele ser NETWORK SERVICE; en Linux, el usuario `postgres` [7]. Así lo dice la documentación; en Windows y Linux no lo hemos comprobado. Las carpetas del usuario le están cerradas, y `COPY` responderá con el error `could not open file … for reading: Permission denied`. Por eso dejamos el archivo donde puede mirar cualquier usuario del ordenador: en Windows, en la carpeta `C:\Users\Public`; en Linux, en `/tmp`. En la ruta de Windows escribimos barras normales: así el servidor entiende la ruta sin caracteres especiales.
+**En Windows y Linux** la ruta también se escribe desde el punto de vista del servidor, pero hay una diferencia. Allí el servidor no trabaja en nuestro nombre, sino con una cuenta de servicio aparte [7]. Las carpetas del usuario le están cerradas, y `COPY` responderá con el error `could not open file … for reading: Permission denied`. Por eso dejamos el archivo donde puede mirar cualquier usuario del ordenador: en Windows, en la carpeta `C:\Users\Public`; en Linux, en `/tmp`. En la ruta de Windows escribimos barras normales: así el servidor entiende la ruta sin caracteres especiales.
 
 ```sql
 COPY population_raw
@@ -472,17 +450,19 @@ Ahora los años aparecen como `1,996` y `2,026`, con el icono `123` y alineados 
 SELECT sum(population) AS sum_of_municipalities
 FROM population
 WHERE year = 2026;
+```
 
+![Fig. 15. La suma de los 78 municipios en 2026 (1): 1 021 412 (2).](../../images/ch03/03-04-15-sum.png)
+
+La primera nota suma la población de los municipios en 2026. La segunda muestra la fila del total que calculó el propio INE:
+
+```sql
 SELECT total AS province_total
 FROM population_raw
 WHERE municipio = '33 Asturias'
   AND sexo = 'Total'
   AND periodo = '2026';
 ```
-
-Son dos notas. Cada una se ejecuta por separado: ponemos el cursor en ella y pulsamos `⌘↩`.
-
-![Fig. 15. La suma de los 78 municipios en 2026 (1): 1 021 412 (2).](../../images/ch03/03-04-15-sum.png)
 
 ![Fig. 16. La fila de total del INE en 2026 (1): el texto 1.021.412 (2).](../../images/ch03/03-04-16-province.png)
 
@@ -516,12 +496,6 @@ ORDER BY year;
 
 En la pestaña **Properties** se ve la estructura de la tabla que definimos con la orden `CREATE TABLE`: `ine_code` y `municipality` son `text`, y `year` y `population`, `int4`. `int4` es otro nombre del mismo `integer`, un número entero de 4 bytes. En la columna **Not Null**, la marca `[v]` aparece en tres columnas, y en `population` está vacía: así lo hemos pensado. En el árbol, junto a `population`, se ve también la tabla en bruto `population_raw`.
 
-## Guardamos la hoja
-
-Guardamos la hoja (`⌘S`). Después, botón derecho en la pestaña de la hoja → **Rename File**, con el nombre nuevo `03_04_population.sql`. Es el script de la lección: la carga y la limpieza de la tabla de población.
-
-![Fig. 20. La hoja guardada con el nombre 03_04_population (1).](../../images/ch03/03-04-20-saved.png)
-
 ## Con cualquier otro dato
 
 Cada paso de esta lección se repite con cualquier tabla ajena:
@@ -538,6 +512,12 @@ Cada paso de esta lección se repite con cualquier tabla ajena:
 | comprobación | ¿con qué comprobar si no hay ficha? | el total de la propia fuente: suma de las partes = total |
 
 En otras tablas, las trampas son otras. En una exportación de un banco, la fecha puede estar escrita como texto en su propio orden. En un informe de un ministerio aparecen filas «Total de la región». En una tabla de estadística, en lugar de un número puede haber un signo de «no hay datos». La forma de buscarlas es la misma: primero texto, después revisión con resúmenes, después conversión y después comprobación.
+
+## Guardamos la hoja
+
+Guardamos la hoja (`⌘S`). Después, botón derecho en la pestaña de la hoja → **Rename File**, con el nombre nuevo `03_04_population.sql`. Es el script de la lección: la carga y la limpieza de la tabla de población.
+
+![Fig. 20. La hoja guardada con el nombre 03_04_population (1).](../../images/ch03/03-04-20-saved.png)
 
 ## Trucos de programador
 
@@ -616,6 +596,11 @@ Los cinco primeros ejercicios recorren los pasos de la lección en orden con otr
 
 ```sql
 SELECT count(*) FROM population_raw WHERE sexo = 'Mujeres';
+```
+
+2449 filas. Ahora solo los municipios:
+
+```sql
 SELECT count(*) FROM population_raw
 WHERE sexo = 'Mujeres' AND length(split_part(municipio, ' ', 1)) = 5;
 ```
@@ -660,7 +645,11 @@ CREATE TABLE population_women (
     year         integer NOT NULL,
     women        integer CHECK (women >= 0)
 );
+```
 
+`Updated Rows 0`: la tabla se crea vacía. Pasamos a ella las filas:
+
+```sql
 INSERT INTO population_women (ine_code, municipality, year, women)
 SELECT split_part(municipio, ' ', 1),
        substr(municipio, 7),
@@ -680,15 +669,19 @@ WHERE sexo = 'Mujeres'
 
 ```sql
 SELECT sum(women) FROM population_women WHERE year = 2026;
+```
 
+533 591. Ahora el total de la provincia en la tabla en bruto:
+
+```sql
 SELECT total FROM population_raw
 WHERE municipio = '33 Asturias' AND sexo = 'Mujeres' AND periodo = '2026';
 ```
 
-533 591 y `533.591`: la suma de las partes coincide con el total que da la propia fuente. La tabla `population_women` no la volveremos a necesitar; se puede dejar.
+533 591 y `533.591`: la suma de las partes coincide con el total que da la propia fuente. La tabla `population_women` no la volveremos a necesitar. La dejamos de momento en la base de datos; la borraremos cuando aprendamos a borrar tablas.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿En qué se diferencia `HAVING` de `WHERE`?**
 
@@ -719,4 +712,4 @@ El número de valores distintos de la columna: cuántos municipios distintos apa
 4. PostgreSQL 18 Documentation, 9.4. String Functions and Operators: `split_part`, `substr`, `replace`, `length` — https://www.postgresql.org/docs/18/functions-string.html (consultado el 16.12.2026).
 5. INE, «¿Sabías que...?» sobre las series de Cifras oficiales de población: las series empiezan en 1996, con cifras a 1 de mayo; la primera actualización con el nuevo sistema es la revisión a 1 de enero de 1998 — https://www.ine.es/uc/fmEOECZQ (consultado el 16.12.2026).
 6. INE, «Asturias: Población por municipios y sexo» (tabla 2886), Cifras oficiales de población de los municipios españoles: Revisión del Padrón Municipal — https://www.ine.es/jaxiT3/Tabla.htm?t=2886 (consultado el 16.12.2026). Licencia CC BY 4.0; atribución en caso de elaboración: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» — https://www.ine.es/dyngs/AYU/es/index.htm?cid=125 (consultado el 16.12.2026).
-7. EDB, «Installation command line options»: si no se indica `--serviceaccount`, el servicio del servidor en Windows funciona con la cuenta NetworkService — https://www.enterprisedb.com/docs/epas/latest/installing/windows/installing_advanced_server_with_the_interactive_installer/invoking_the_graphical_installer_from_the_command_line/reference_command_line_options ; PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: el servidor se ejecuta con un usuario aparte, normalmente `postgres` — https://www.postgresql.org/docs/18/postgres-user.html (consultado el 17.12.2026).
+7. PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: el servidor se ejecuta con una cuenta aparte, no en nombre de una persona — https://www.postgresql.org/docs/18/postgres-user.html (consultado el 20.12.2026).

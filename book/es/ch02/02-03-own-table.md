@@ -90,7 +90,7 @@ Tres cosas más.
 
 **`NOT NULL` y `CHECK` son reglas que el servidor comprueba él solo** [2]. `NOT NULL` no deja pasar un valor vacío. `CHECK` no deja pasar un valor para el que la condición entre paréntesis sea falsa. Si alguien intenta meter una fila sin fecha o con cero incidencias, el servidor la rechazará. Un archivo CSV no sabe hacer esto: en una columna de números se puede escribir una palabra, y en una fecha, el 31 de febrero, y el archivo no dirá nada.
 
-**El tipo `text` es texto de cualquier longitud.** Para la tabla en bruto, el asistente de importación eligió `varchar(50)`, y el valor más largo, de 43 caracteres, cupo con un margen de solo 7 caracteres. `text` no tiene límite, y para nombres es la elección habitual en PostgreSQL.
+**El tipo `text` es texto de cualquier longitud.** Para la tabla en bruto, el asistente de importación eligió `varchar(50)` mirando solo el principio del archivo. Nuestros valores cupieron en esos 50 caracteres, pero en un archivo nuevo cualquier nombre puede ser más largo. `text` no tiene límite, y para nombres es la elección habitual en PostgreSQL.
 
 De momento, `CREATE TABLE` solo construye una tabla vacía: columnas y reglas, sin una sola fila. `⌘↩`:
 
@@ -228,7 +228,7 @@ Miremos otra vez cómo escribe DBeaver la fecha: `2012-06-15`. Es la forma de la
 
 **`relation "calls_112" already exists`, código `42P07`.** La orden `CREATE TABLE` se ha ejecutado una segunda vez, y la tabla ya existe [7]. No se ha roto nada: la tabla y los datos están en su sitio. No hace falta ejecutar esta orden otra vez.
 
-**La tabla tiene 65 694 filas en lugar de 32 847.** La nota `INSERT … SELECT` se ha ejecutado dos veces. La tabla se puede vaciar conservando su estructura con la orden `TRUNCATE calls_112;`, y después se hace el traspaso una sola vez. Antes de `TRUNCATE` comprobamos que estamos en la tabla correcta: la orden borra todas sus filas.
+**La tabla tiene 65 694 filas en lugar de 32 847.** La nota `INSERT … SELECT` se ha ejecutado dos veces. La tabla se puede vaciar conservando su estructura con la orden `TRUNCATE calls_112;`. La palabra inglesa `truncate` significa «recortar»: la orden borra de una vez todas las filas de la tabla, y la tabla y sus columnas se quedan. No se puede deshacer. Después hacemos el traspaso una sola vez. Antes de `TRUNCATE` comprobamos el nombre de la tabla: la orden borra todas sus filas.
 
 **`null value in column "incident_date" of relation "calls_112" violates not-null constraint`, código `23502`.** Una fila no tiene valor donde hay `NOT NULL` [7]. Buscamos de dónde ha salido el valor vacío.
 
@@ -338,10 +338,10 @@ SELECT count(*) AS n_rows, sum(incidents) AS n_incidents, count(locality) AS wit
 FROM calls_lena;
 ```
 
-584 filas, 617 incidencias, 399 filas con localidad, 2012-07-02 y 2026-11-08. Las filas y los días coinciden con las respuestas de los ejercicios 4 y 5, y las 584 − 399 = 185 filas sin localidad guardan ahora un `NULL` de verdad. La tabla `calls_lena` no la volveremos a necesitar; se puede dejar.
+584 filas, 617 incidencias, 399 filas con localidad, 2012-07-02 y 2026-11-08. Las filas y los días coinciden con las respuestas de los ejercicios 4 y 5, y las 584 − 399 = 185 filas sin localidad guardan ahora un `NULL` de verdad. La tabla `calls_lena` no la volveremos a necesitar. La dejamos de momento en la base de datos; la borraremos cuando aprendamos a borrar tablas.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿Cómo encontramos en la tabla en bruto las filas en las que no figura la localidad, y por qué no con `IS NULL`?**
 

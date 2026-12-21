@@ -58,6 +58,7 @@ project:
         - title: "5. Consultas más complejas"
           children:
             - file: es/ch05/05-01-steps.md
+            - file: es/ch05/05-02-windows.md
     - title: English
       children:
         - file: en/index.md
@@ -90,6 +91,7 @@ project:
         - title: "5. More complex queries"
           children:
             - file: en/ch05/05-01-steps.md
+            - file: en/ch05/05-02-windows.md
     - title: Русский
       children:
         - file: ru/index.md
@@ -122,6 +124,7 @@ project:
         - title: "5. Запросы посложнее"
           children:
             - file: ru/ch05/05-01-steps.md
+            - file: ru/ch05/05-02-windows.md
 site:
   template: book-theme
   options:

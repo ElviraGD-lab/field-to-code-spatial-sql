@@ -1,19 +1,67 @@
 -- Lesson 4.2. How a database is built: keys
--- Run once, after 04_01_joins.sql. The script changes how the tables are built,
--- not their rows. After it, 04_01_joins.sql cannot be run again as it is:
--- calls_112 refers to municipality_codes (error 2BP01 on DROP TABLE).
+-- The SQL of the lesson, in the lesson's order (built from the lesson text).
 
--- Primary key of the dictionary: one row per 112 name.
+-- ===== Section 1
+
+CREATE TABLE codes_test (
+    name_112 text NOT NULL,
+    ine_code text NOT NULL
+);
+
+INSERT INTO codes_test (name_112, ine_code)
+SELECT name_112, ine_code
+FROM municipality_codes;
+
+INSERT INTO codes_test (name_112, ine_code)
+SELECT name_112, ine_code
+FROM municipality_codes;
+
+SELECT count(*), count(DISTINCT name_112), count(DISTINCT ine_code)
+FROM codes_test;
+
+SELECT c.incident_type, c.incidents, t.ine_code
+FROM calls_112 c
+JOIN codes_test t ON t.name_112 = c.municipality
+WHERE c.municipality = 'Lena'
+  AND c.incident_date = '2018-10-28'
+  AND c.locality = 'CAMPOMANES'
+ORDER BY c.incident_type;
+
+DROP TABLE codes_test;
+
+DROP TABLE IF EXISTS towers_practice, calls_lena, population_women;
+
+-- ===== Section 2
+
 ALTER TABLE municipality_codes ADD PRIMARY KEY (name_112);
--- Refused, error 23505 (Lena is already there):
--- INSERT INTO municipality_codes (name_112, ine_code) VALUES ('Lena', '33033');
 
--- One INE code, one 112 name.
+-- Fails on purpose: error 23505.
+-- INSERT INTO municipality_codes (name_112, ine_code)
+-- VALUES ('Lena', '33033');
+
+-- ===== Section 3
+
 ALTER TABLE municipality_codes ADD UNIQUE (ine_code);
--- Refused, error 23505 (code 33033 is already there):
--- INSERT INTO municipality_codes (name_112, ine_code) VALUES ('Lena (Asturias)', '33033');
 
--- Population: one row per municipality and year. Check first: 0 rows.
+-- Fails on purpose: error 23505.
+-- INSERT INTO municipality_codes (name_112, ine_code)
+-- VALUES ('Lena (Asturias)', '33033');
+
+-- ===== Section 4
+
+SELECT count(*)
+FROM population
+WHERE ine_code = '33033';
+
+SELECT count(*)
+FROM population
+WHERE year = 2025;
+
+SELECT count(*)
+FROM population
+WHERE ine_code = '33033'
+  AND year = 2025;
+
 SELECT ine_code, year, count(*)
 FROM population
 GROUP BY ine_code, year
@@ -21,7 +69,14 @@ HAVING count(*) > 1;
 
 ALTER TABLE population ADD PRIMARY KEY (ine_code, year);
 
--- Reference table: every municipality once.
+-- ===== Section 5
+
+-- Fails on purpose: error 42830.
+-- ALTER TABLE municipality_codes
+--     ADD FOREIGN KEY (ine_code) REFERENCES population (ine_code);
+
+-- ===== Section 6
+
 CREATE TABLE municipalities (
     ine_code text PRIMARY KEY,
     name     text NOT NULL
@@ -32,7 +87,6 @@ SELECT ine_code, municipality
 FROM population
 WHERE year = 2026;
 
--- Foreign keys.
 ALTER TABLE population
     ADD FOREIGN KEY (ine_code) REFERENCES municipalities (ine_code);
 
@@ -42,13 +96,22 @@ ALTER TABLE municipality_codes
 ALTER TABLE calls_112
     ADD FOREIGN KEY (municipality) REFERENCES municipality_codes (name_112);
 
--- Refused, error 23503 (Lenna is not in the dictionary):
+-- Fails on purpose: error 23503.
 -- INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
 -- VALUES ('2025-12-01', 'Lenna', 'CAMPOMANES', 'Caída de árbol', 1);
 
--- A call row: day, municipality, locality and type. Locality can be NULL, so no primary key:
--- ALTER TABLE calls_112 ADD PRIMARY KEY (incident_date, municipality, locality, incident_type);  -- error 23502
--- Check first: 0 rows (GROUP BY puts empty localities in one pile).
+-- ===== Section 7
+
+-- Fails on purpose: error 23502.
+-- ALTER TABLE calls_112
+--     ADD PRIMARY KEY (incident_date, municipality, locality, incident_type);
+
+SELECT count(*)
+FROM calls_112
+WHERE locality IS NULL;
+
+SELECT NULL = NULL;
+
 SELECT incident_date, municipality, locality, incident_type, count(*)
 FROM calls_112
 GROUP BY incident_date, municipality, locality, incident_type
@@ -57,14 +120,19 @@ HAVING count(*) > 1;
 ALTER TABLE calls_112
     ADD UNIQUE NULLS NOT DISTINCT (incident_date, municipality, locality, incident_type);
 
--- The rows did not change: 32847 | 35461, 2418, 78, 78.
-SELECT count(*), sum(incidents) FROM calls_112;
-SELECT count(*) FROM population;
-SELECT count(*) FROM municipality_codes;
-SELECT count(*) FROM municipalities;
+-- Fails on purpose: error 23505.
+-- INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+-- VALUES ('2018-10-28', 'Lena', 'CAMPOMANES', 'Caída de árbol', 2);
 
--- A rule with its own name: the number of inhabitants is never negative.
-ALTER TABLE population
-    ADD CONSTRAINT population_not_negative CHECK (population >= 0);
--- Refused, error 23514:
--- INSERT INTO population (ine_code, municipality, year, population) VALUES ('33033', 'Lena', 2030, -5);
+-- Fails on purpose: error 23505.
+-- INSERT INTO calls_112 (incident_date, municipality, locality, incident_type, incidents)
+-- VALUES ('2025-01-05', 'Franco (El)', NULL, 'Árbol o rama sobre vía o vehículo', 1);
+
+-- ===== Section 8
+
+-- ===== Applying it to any data
+
+-- ===== Programmer's tricks
+
+ALTER TABLE municipalities
+    ADD CONSTRAINT ine_code_five_chars CHECK (length(ine_code) = 5);

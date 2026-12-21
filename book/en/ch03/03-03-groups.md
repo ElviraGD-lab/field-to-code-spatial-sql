@@ -12,25 +12,6 @@ A database table can hold thousands or millions of rows, but a person needs a sh
 
 **What we do today.** We learn to sort rows into groups with a single note and to work out a total for each group.
 
-## What we will learn
-
-The task this lesson solves comes up in any work with data:
-
-| Data | Question |
-|---|---|
-| a shop's sales | how much of each product was sold in a month? |
-| hospital patients | how many patients are in each ward, and what is the average length of stay? |
-| sensors on a bridge | what is the average and the highest reading of each sensor over a day? |
-| 112 calls | how many calls of each type, in each month, on each day? |
-
-In every case the question has the same form: **sort the rows by some feature and work out a total for each pile**. In SQL this is solved with one technique, and after the lesson we will be able to:
-
-- fold many rows into one number with the aggregate functions `count`, `sum`, `avg`, `min`, `max`;
-- count not all rows but different values: `count(DISTINCT …)`;
-- sort rows into groups with `GROUP BY`, by a column or by a calculated value;
-- pick groups by their totals with `HAVING`, and understand how this differs from `WHERE`;
-- know the order in which the server runs such a note, and avoid the traps: a column without a total, a total in `WHERE`, integer division, `NULL` in totals.
-
 ## First without a computer: a total and a group
 
 Imagine a small table of six rows. Let it be a log of calls over two days:
@@ -293,6 +274,15 @@ One note can have both: first `WHERE` picks the rows, then the piles are made fr
 
 ## The whole table as one pile
 
+First, a simple question: how many calendar days passed from the first day of the table to the last? We cannot count that in our heads. But our date is a real date, and one date can be subtracted from another: the result is the number of days between them. We ask the server:
+
+```sql
+SELECT max(incident_date) - min(incident_date) + 1 AS calendar_days
+FROM calls_112;
+```
+
+`max(incident_date) - min(incident_date)` is the number of days from 15 June 2012 to 19 November 2026. `+ 1` counts the first day too. The answer is `5271` calendar days. We will need this number in a moment.
+
 If we do not write `GROUP BY`, the server treats the whole table as one pile, and the answer has one row:
 
 ```sql
@@ -308,40 +298,34 @@ FROM calls_112;
 - `avg(incidents)` is the average number of incidents per row. `avg` divides with a fractional part by itself [2].
 - `round(value, 1)` rounds to one digit after the point. Unlike integer division, `round` really rounds; if the digit is exactly half way, it rounds away from zero [5].
 
-**Prediction.** From 15 June 2012 to 19 November 2026 there are 5,271 calendar days. Will `n_days` match that number?
+**Prediction.** Will `n_days` match the number of calendar days, 5,271?
 
 ![Fig. 8. The whole table as one pile (1); one row of answer (2).](../../images/ch03/03-03-08-avg.png)
 
 **4,515 days** with at least one call, **`7.3` rows per day with calls** on average, and **`1.08` incidents per row**. An average always answers the question "what per what": rows per day, incidents per row. "An average of `7.3`" means nothing without it.
 
-The prediction did not match, and that matters. `n_days` is 4,515, not 5271: the server counts only the days that are in the table, and a day without a single call never gets into the table. There are 756 such days. So `7.3` is rows **per day with calls**. Per calendar day it would be less: 32,847 rows over 5,271 days, `6.2`. How to add the empty days to the answer we will see when we learn to build a calendar with a query.
+The prediction did not match, and that matters. `n_days` is 4,515, not 5,271: the server counts only the days that are in the table, and a day without a single call never gets into the table. There are 5,271 − 4,515 = 756 such days. So `7.3` is rows **per day with calls**. Per calendar day it would be less: 32,847 rows over 5,271 days: the server used as a calculator (`SELECT round(32847 * 1.0 / 5271, 1);`) gives `6.2`. How to add the empty days to the answer we will see when we learn to build a calendar with a query.
 
 And one more property of the average: one large value pulls it up. The record of 306 rows in a day is far above `7.3`, and there are few such days. So the average does not tell us what an "ordinary" day was like. For that there is another measure, the median: the value in the middle when all the days are put in order.
 
 ## Applying it to any data
 
-The technique is the same on any data. Suppose a shop's database has a table `sales` with the columns `product`, `sale_date`, `amount`:
+The technique is the same for any table. Each time we ask ourselves three questions: by which feature we sort the rows into piles, which total we compute in each pile, and whether we then need to select piles by their total. Let us put it all into one note on our data: in which municipalities were there calls on more than 50 different days in 2025?
 
 ```sql
--- How much of each product was sold, and the average sale.
-SELECT product,
-       count(*) AS n_sales,
-       sum(amount) AS total_amount,
-       round(avg(amount), 2) AS avg_amount
-FROM sales
-GROUP BY product
-ORDER BY total_amount DESC;
-
--- Products that sold on more than 20 different days in 2026.
-SELECT product,
-       count(DISTINCT sale_date) AS n_days
-FROM sales
-WHERE sale_date BETWEEN '2026-01-01' AND '2026-12-31'
-GROUP BY product
-HAVING count(DISTINCT sale_date) > 20;
+SELECT municipality,
+       count(DISTINCT incident_date) AS n_days,
+       sum(incidents) AS incidents
+FROM calls_112
+WHERE incident_date BETWEEN '2025-01-01' AND '2025-12-31'
+GROUP BY municipality
+HAVING count(DISTINCT incident_date) > 50
+ORDER BY n_days DESC;
 ```
 
-The second note puts everything together: `WHERE` picks the 2026 sales, `GROUP BY` sorts them by product, and `HAVING` keeps only the products that sold on more than 20 different days. The table and the columns change; the order of work stays the same.
+`WHERE` selects the rows of 2025, `GROUP BY` sorts them by municipality, `count(DISTINCT incident_date)` counts the different days in each pile, `HAVING` keeps the piles with more than 50 such days, and `ORDER BY` puts first the municipalities with the most days.
+
+9 rows. First comes Oviedo: `104` days and `227` incidents; second, Gijón: `98` days and `241` incidents. With another table and other columns, the order of work stays the same.
 
 ## We save the sheet
 
@@ -381,7 +365,7 @@ The sum of an empty set in SQL is not zero but `NULL`, and the PostgreSQL docume
 
 ## What we understood
 
-Aggregate functions (`count`, `sum`, `avg`, `min`, `max`) fold many rows into one value and skip `NULL`. `count(*)` counts rows, `count(column)` rows with a value, and `count(DISTINCT column)` different values. `GROUP BY` sorts rows into piles by a column or by a calculated value, and the totals are calculated for each pile; `SELECT` may then contain only the grouping key and totals. Without `GROUP BY` the whole table is one pile. The server runs a note in the order `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, so `WHERE` picks rows before grouping, and `HAVING` picks piles after it. A whole number divided by a whole number gives a whole number with the fractional part thrown away; multiplying by `1.0` makes the division exact, and `round` rounds. On our data: a month from November to March gets 3,562 rows, and one from April to October 2,147, and all 11 days with 150 rows or more fell in the months from October to February. The same method – sorting into piles and a total for each – answers questions about any data: sales, patients, sensors.
+Aggregate functions (`count`, `sum`, `avg`, `min`, `max`) fold many rows into one value and skip `NULL`. `count(*)` counts rows, `count(column)` rows with a value, and `count(DISTINCT column)` different values. `GROUP BY` sorts rows into piles by a column or by a calculated value, and the totals are calculated for each pile; `SELECT` may then contain only the grouping key and totals. Without `GROUP BY` the whole table is one pile. The server runs a note in the order `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT`, so `WHERE` picks rows before grouping, and `HAVING` picks piles after it. A whole number divided by a whole number gives a whole number with the fractional part thrown away; multiplying by `1.0` makes the division exact, and `round` rounds. On our data: a month from November to March gets 3,562 rows, and one from April to October 2,147, and all 11 days with 150 rows or more fell in the months from October to February. The same method – sorting into piles and a total for each – answers such questions in any table: by which feature to sort, which total to compute, which piles to keep.
 
 ## Three questions
 
@@ -484,9 +468,9 @@ WHERE municipality = 'Aller';
 ```
 
 197 days with calls, `1.5` rows per day with calls, `1.04` incidents per row. `* 1.0` makes the division exact, not whole-number. We name the average in full: "rows per day with calls".
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. How do we get the year out of a date as a number?**
 

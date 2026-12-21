@@ -170,7 +170,7 @@ SELECT count(*) FROM calls_112_raw WHERE localidad = '';
 
 ![Fig. 8. Comparación con la cadena vacía (1): 9533 filas sin localidad (2).](../../images/ch02/02-02-08-empty-text.png)
 
-Son 9533 filas, el 29 % de la tabla: en casi una de cada tres filas, el lugar solo se conoce con la precisión del municipio. En el propio archivo hay el mismo número de campos `Localidad` vacíos, así que aquí tampoco se ha perdido nada.
+Son 9533 filas, el 29 % de la tabla: en casi una de cada tres filas, el lugar solo se conoce con la precisión del municipio.
 
 Comparamos las dos respuestas a una misma pregunta, «cuántas filas no tienen localidad»:
 
@@ -302,15 +302,19 @@ Una segunda clave de ordenación: `ORDER BY numero_incidencias DESC, tipo_incide
 ```sql
 SELECT count(*) FROM calls_112_raw
 WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad IS NULL;
+```
 
+`0`: la comprobación `IS NULL` no encuentra ninguna fila. Ahora la segunda comprobación:
+
+```sql
 SELECT count(*) FROM calls_112_raw
 WHERE fecha = '03/11/2019' AND concejo = 'Siero' AND localidad = '';
 ```
 
 `IS NULL` da 0 y `= ''` da 4. La respuesta correcta es 4: en las celdas vacías hay una cadena vacía, no `NULL`.
+:::
 
 Los tres últimos ejercicios son sobre lo que hemos visto antes y que nos servirá en cada trabajo futuro.
-:::
 
 **9. ¿Con qué nota comprobamos la tabla cargada con la ficha de los datos, y qué tiene que devolver para `calls_112_raw`?**
 

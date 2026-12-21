@@ -41,6 +41,16 @@ ORDER BY incident_date;
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality LIKE '%pajares%';
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality ILIKE '%pajares%';
 
+-- One name, many places: the same locality name in several municipalities.
+SELECT count(DISTINCT municipality) AS n_municipalities
+FROM calls_112
+WHERE locality = 'VILLANUEVA';
+
+-- A place is the pair municipality + locality.
+SELECT count(*) AS n_rows
+FROM calls_112
+WHERE municipality = 'Lena' AND locality = 'PAJARES';
+
 -- Comparing with NULL gives NULL (unknown); IS NULL gives true or false.
 SELECT NULL = NULL AS null_equals_null,
        'PAJARES' = NULL AS text_equals_null,

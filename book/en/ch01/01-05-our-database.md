@@ -215,7 +215,7 @@ DBeaver does not watch the database all the time. After changes we refresh the t
 
 In the `postgres` database we started with, the `public` schema was empty. Now our database has:
 
-- **Tables → `spatial_ref_sys`**: the reference table of coordinate systems, one row per system, 8,500 rows in all. The `7M` label on the right is its size on disk, about 7 megabytes. Under the table DBeaver shows how it is built: **Columns**, **Constraints** (rules the server checks), **Indexes** (tables of contents) and more. We will go through all of this on our own tables.
+- **Tables → `spatial_ref_sys`**: the reference table of coordinate systems, one row per system, several thousand rows. The `7M` label on the right is its size on disk, about 7 megabytes. Under the table DBeaver shows how it is built: **Columns**, **Constraints** (rules the server checks), **Indexes** (tables of contents) and more. We will go through all of this on our own tables.
 - **Views → `geography_columns` and `geometry_columns`.** Views are saved questions. PostGIS saved these two itself: they answer which tables in the database hold geometry. We have no tables of our own yet, so their answers will be empty.
 
 Lower down in the database tree, next to **Schemas**, there is the **Extensions** folder. It now holds `postgis`.
@@ -251,13 +251,13 @@ An error with a code is not a disaster but an answer from the server. We read th
 
 ## Worth knowing
 
-In the `spatial_ref_sys` reference table, most coordinate systems, 6,184 of the 8,500, are listed under an EPSG number; another 2,315 are under ESRI numbers, from the company that makes ArcGIS. The EPSG numbers are kept by the EPSG Geodetic Parameter Dataset, a collection of definitions of coordinate systems and of the transformations between them, maintained by the geodesy subcommittee of IOGP [4]. QGIS, GDAL and our database all find systems by these numbers. Our database also has the system Asturias works in:
+In the `spatial_ref_sys` reference table, most coordinate systems are listed under EPSG numbers, and some under ESRI numbers, from the company that makes ArcGIS. The EPSG numbers are kept by the EPSG Geodetic Parameter Dataset, a collection of definitions of coordinate systems and of the transformations between them, maintained by the geodesy subcommittee of IOGP [4]. QGIS, GDAL and our database all find systems by these numbers. Our database also has the system Asturias works in: Let us find the system Asturias works in:
 
-```text
-25830 | ETRS89 / UTM zone 30N
+```sql
+SELECT srid, auth_name, srtext FROM spatial_ref_sys WHERE srid = 25830;
 ```
 
-Next to it are `4326` (WGS 84, the degrees GPS works in), `4258` (ETRS89 in degrees) and `3857` (the system web maps are shown in). We checked these rows with a query to the reference table in our database. We will meet the number 25830 many times: the coordinates of the towers and spans of our line will be in it.
+The server returns one row: the number `25830`, the registry `EPSG` and a long description of the system that begins with `PROJCS["ETRS89 / UTM zone 30N"`. In the same way we can find `4326` (WGS 84, the degrees GPS works in), `4258` (ETRS89 in degrees) and `3857` (the system web maps are shown in). We will meet the number 25830 many times: the coordinates of the towers and spans of our line will be in it.
 
 ## Possible errors
 
@@ -332,15 +332,11 @@ SELECT postgis_full_version();
 The whole sheet runs with **Execute SQL script** (`⌥X`). The second time there is no error: the notice `extension "postgis" already exists, skipping` appears in **Output**, and the second note shows the PostGIS version again. That is how `IF NOT EXISTS` works.
 :::
 
-**7. How many rows are in the catalogue of coordinate systems that PostGIS brought?**
+**7. Which table appeared in the `public` schema after PostGIS was switched on, and what does it hold?**
 
 :::{dropdown} Answer
 
-```sql
-SELECT count(*) FROM spatial_ref_sys;
-```
-
-8,500 rows, one for each coordinate system. The catalogue appears in every database where PostGIS is switched on.
+`spatial_ref_sys`: the catalogue of coordinate systems, one row for each system, several thousand rows. It can be seen in the DBeaver tree: **Schemas → public → Tables**. This catalogue appears in every database where PostGIS is switched on.
 :::
 
 **8. We delete the practice database. Why do we first have to move the connection back to `pajares`?**
@@ -348,9 +344,9 @@ SELECT count(*) FROM spatial_ref_sys;
 :::{dropdown} Answer
 
 The server does not let us delete the database we are connected to: it answers `cannot drop the currently open database`. So with **Edit Connection** we put `pajares` back into the **Database** field, reconnect and run `DROP DATABASE practice;`. A deletion cannot be undone, so we do this only with a practice database or an empty one.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. Which note asks the server for its version?**
 

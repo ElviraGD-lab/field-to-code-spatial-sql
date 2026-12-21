@@ -12,15 +12,9 @@ Statistics offices, ministries and companies publish tables for people to read. 
 
 **What we do today.** We bring into the database someone else's table, made for people, find its traps ourselves and build from it a clean table we can trust.
 
-## What we have done before, and what is different today
+## How this file differs from the calls file
 
-We have already brought a file into the database once: the table of 112 calls about trees and power lines.
-
-**How it went.** The file `sepa_112_trees_powerlines_2012_2026.csv` came with a data sheet. It told us everything we needed in advance: the delimiter is a semicolon, the encoding is UTF-8, the column names are in the first line. It also gave the check numbers: 32,847 rows and 35,461 incidents. We loaded the file with the **Import Data** wizard in DBeaver. DBeaver read the file itself and chose the column types itself, from the first lines. The result was the raw table `calls_112_raw`, where everything is as in the file. Then we checked it against the data sheet with the note `SELECT count(*), sum(numero_incidencias) FROM calls_112_raw;`. After that we built the clean table `calls_112`: the date is stored as a date, and the empty string is replaced by `NULL`.
-
-It all went almost smoothly for two reasons. First, the file was already built like a table for a database: one line is one event, the numbers are plain whole numbers, there are no total rows, and each cell has one value. Second, we had a data sheet: someone had described the file and counted the check numbers in advance.
-
-**What is different today.** More often a file comes from another organisation, is made for people, and has no data sheet. Today we have exactly such a file.
+More often a file comes from another organisation, is made for people, and has no data sheet. Today we have exactly such a file.
 
 | | 112 calls | INE population |
 |---|---|---|
@@ -35,22 +29,6 @@ It all went almost smoothly for two reasons. First, the file was already built l
 | Check number | from the data sheet | from the file itself: the province total |
 
 The order of work is the same: file → raw table → inspection → clean table → check. But each step is harder today, and each needs a new tool.
-
-**Why we need the population.** The number of calls on its own does not say whether it is a lot or a little for a given place. To compare places fairly, we must take their size into account, and for that we need a second table: how many people live in each municipality. Joining two tables is a big topic of its own. First the second table has to get into the database, and it has to be trustworthy.
-
-## What we will learn
-
-The task of the lesson:
-
-**take a published table without a data sheet, load it into the database without losses, find its traps ourselves and build a clean table we can trust.**
-
-After the lesson we will be able to:
-- load a CSV with the SQL command `COPY`. This command can be kept on the sheet and repeated in any program that connects to PostgreSQL;
-- first keep someone else's data as text, guessing nothing, and only then turn them into numbers;
-- inspect an unfamiliar table with totals and find in it total rows, slices of the same data, empty values and numbers in a foreign format;
-- turn text into any type with `CAST`, and not fall into the trap where there is no error but the number is wrong;
-- cut text into pieces with the functions `split_part`, `substr` and `replace`;
-- check the result when there is no data sheet: the sum of the parts must match the total that the source itself gave.
 
 ## A table for people and a table for a database
 
@@ -164,7 +142,7 @@ server   --- "COPY 7347"                           --->  DBeaver
 
 Here DBeaver only passes on the note. The server opens the file itself, so the path is written **from the server's point of view** [1]. Our server runs on the same Mac as DBeaver, so the path is the same as in Finder. If the server is on another computer, the file must be there. If it cannot be put there, another way is used: the client program reads the file on its own computer and sends the lines to the server. In DBeaver this is how the **Import Data** wizard works.
 
-**On Windows and Linux** the path is also written from the server's point of view, but there is one difference. There the server does not run as us but under a service account: on Windows it is usually NETWORK SERVICE; on Linux, the user `postgres` [7]. This is what the documentation says; we have not checked it on Windows or Linux. The user's folders are closed to it, and `COPY` answers with the error `could not open file … for reading: Permission denied`. So we put the file where any user of the computer can look: on Windows, in the folder `C:\Users\Public`; on Linux, in `/tmp`. In a Windows path we write forward slashes: that way the server understands the path without special characters.
+**On Windows and Linux** the path is also written from the server's point of view, but there is one difference. There the server does not run as us but under a separate service account [7]. The user's folders are closed to it, and `COPY` answers with the error `could not open file … for reading: Permission denied`. So we put the file where any user of the computer can look: on Windows, in the folder `C:\Users\Public`; on Linux, in `/tmp`. In a Windows path we write forward slashes: that way the server understands the path without special characters.
 
 ```sql
 COPY population_raw
@@ -472,17 +450,19 @@ The years are now shown as `1,996` and `2,026`, with the `123` icon and aligned 
 SELECT sum(population) AS sum_of_municipalities
 FROM population
 WHERE year = 2026;
+```
 
+![Fig. 15. The sum of the 78 municipalities for 2026 (1): 1,021,412 (2).](../../images/ch03/03-04-15-sum.png)
+
+The first note adds up the population of the municipalities for 2026. The second shows the total row that INE calculated itself:
+
+```sql
 SELECT total AS province_total
 FROM population_raw
 WHERE municipio = '33 Asturias'
   AND sexo = 'Total'
   AND periodo = '2026';
 ```
-
-These are two notes. We run each one separately: put the cursor in it and press `⌘↩`.
-
-![Fig. 15. The sum of the 78 municipalities for 2026 (1): 1,021,412 (2).](../../images/ch03/03-04-15-sum.png)
 
 ![Fig. 16. INE's total row for 2026 (1): the text 1.021.412 (2).](../../images/ch03/03-04-16-province.png)
 
@@ -516,12 +496,6 @@ ORDER BY year;
 
 The **Properties** tab shows the structure of the table that we set with the `CREATE TABLE` command: `ine_code` and `municipality` are `text`, `year` and `population` are `int4`. `int4` is another name for the same `integer`, a 4-byte whole number. In the **Not Null** column the mark `[v]` stands by three columns, and by `population` it is empty: as intended. In the tree, next to `population`, we can also see the raw table `population_raw`.
 
-## We save the sheet
-
-We save the sheet (`⌘S`). Then we right-click the sheet tab → **Rename File**, with the new name `03_04_population.sql`. This is the study script of the lesson: loading and cleaning the population table.
-
-![Fig. 20. The sheet saved under the name 03_04_population (1).](../../images/ch03/03-04-20-saved.png)
-
 ## Applying it to any data
 
 Every step of this lesson repeats with any table from someone else:
@@ -538,6 +512,12 @@ Every step of this lesson repeats with any table from someone else:
 | check | what can we check against without a data sheet? | a total from the source itself: sum of the parts = total |
 
 Other tables have other traps. In a bank export a date may be written as text in its own order. A ministry report may have rows saying "Total for the region". A statistics table may have a "no data" sign in place of a number. The way to find them is the same: text first, then inspection with totals, then conversion, then the check.
+
+## We save the sheet
+
+We save the sheet (`⌘S`). Then we right-click the sheet tab → **Rename File**, with the new name `03_04_population.sql`. This is the study script of the lesson: loading and cleaning the population table.
+
+![Fig. 20. The sheet saved under the name 03_04_population (1).](../../images/ch03/03-04-20-saved.png)
 
 ## Programmer's tricks
 
@@ -616,6 +596,11 @@ The first five tasks go through the steps of the lesson in order on another slic
 
 ```sql
 SELECT count(*) FROM population_raw WHERE sexo = 'Mujeres';
+```
+
+2,449 rows. Now only the municipalities:
+
+```sql
 SELECT count(*) FROM population_raw
 WHERE sexo = 'Mujeres' AND length(split_part(municipio, ' ', 1)) = 5;
 ```
@@ -660,7 +645,11 @@ CREATE TABLE population_women (
     year         integer NOT NULL,
     women        integer CHECK (women >= 0)
 );
+```
 
+`Updated Rows 0`: the table is created empty. We move the rows into it:
+
+```sql
 INSERT INTO population_women (ine_code, municipality, year, women)
 SELECT split_part(municipio, ' ', 1),
        substr(municipio, 7),
@@ -680,15 +669,19 @@ WHERE sexo = 'Mujeres'
 
 ```sql
 SELECT sum(women) FROM population_women WHERE year = 2026;
+```
 
+533,591. Now the province total from the raw table:
+
+```sql
 SELECT total FROM population_raw
 WHERE municipio = '33 Asturias' AND sexo = 'Mujeres' AND periodo = '2026';
 ```
 
-533,591 and `533.591`: the sum of the parts matches the total that the source itself gave. We will not need the table `population_women` again; we can leave it.
+533,591 and `533.591`: the sum of the parts matches the total that the source itself gave. We will not need the table `population_women` again. We leave it in the database for now; we will delete it when we learn how to delete tables.
+:::
 
 The last three tasks are on what we covered earlier and will need in all our future work.
-:::
 
 **9. How is `HAVING` different from `WHERE`?**
 
@@ -719,4 +712,4 @@ The number of different values in the column: how many different municipalities 
 4. PostgreSQL 18 Documentation, 9.4. String Functions and Operators: `split_part`, `substr`, `replace`, `length` – https://www.postgresql.org/docs/18/functions-string.html (checked 16.12.2026).
 5. INE, "¿Sabías que...?" on the Cifras oficiales de población series: the series start in 1996, with figures as of 1 May; the first update under the new system was the revision as of 1 January 1998 – https://www.ine.es/uc/fmEOECZQ (checked 16.12.2026).
 6. INE, "Asturias: Población por municipios y sexo" (table 2886), Cifras oficiales de población de los municipios españoles: Revisión del Padrón Municipal – https://www.ine.es/jaxiT3/Tabla.htm?t=2886 (checked 16.12.2026). Licence CC BY 4.0; attribution for processed data: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» – https://www.ine.es/dyngs/AYU/es/index.htm?cid=125 (checked 16.12.2026).
-7. EDB, "Installation command line options": without `--serviceaccount`, the server service on Windows runs under the NetworkService account – https://www.enterprisedb.com/docs/epas/latest/installing/windows/installing_advanced_server_with_the_interactive_installer/invoking_the_graphical_installer_from_the_command_line/reference_command_line_options ; PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: the server is run under a separate user, usually `postgres` – https://www.postgresql.org/docs/18/postgres-user.html (checked 17.12.2026).
+7. PostgreSQL 18 Documentation, 18.1. The PostgreSQL User Account: the server is run under a separate account, not as a person – https://www.postgresql.org/docs/18/postgres-user.html (checked 20.12.2026).

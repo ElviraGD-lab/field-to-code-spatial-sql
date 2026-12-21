@@ -10,56 +10,56 @@ We answer without hints and without going back to the lessons: that is how memor
 
 ## Questions
 
-**1.** What are a server, a client and a query? One sentence for each.
+**1. What are a server, a client and a query? One sentence for each.**
 
 :::{dropdown} Answer
 
 The server is the program that stores the data, looks after it and answers questions (for us, PostgreSQL). The client is the window through which we write questions and read answers (DBeaver, QGIS, a script). The query is the question itself, written in SQL.
 :::
 
-**2.** What is port 5432, and what happens if another PostgreSQL is already running on the computer?
+**2. What is port 5432, and what happens if another PostgreSQL is already running on the computer?**
 
 :::{dropdown} Answer
 
 The port is the number of the door at which the server waits for clients; for PostgreSQL it is usually 5432. Only one server can work at one door: on a Mac the new server will not start, and on Linux it takes the next door, 5433, which must then be given in the connection.
 :::
 
-**3.** Why does the project need its own database if the server has the database `postgres`?
+**3. Why does the project need its own database if the server has the database `postgres`?**
 
 :::{dropdown} Answer
 
 `postgres` is the server's front office: we go into it while we have no database of our own. Project data lives in its own database, with its own tables and extensions.
 :::
 
-**4.** How do we check the encoding of the database, and which answer do we need?
+**4. How do we check the encoding of the database, and which answer do we need?**
 
 :::{dropdown} Answer
 
 `SHOW server_encoding;`: we expect `UTF8`. Only then are letters like `Ó` and `ñ` counted and compared correctly.
 :::
 
-**5.** Why do we write `IF NOT EXISTS` in the commands that prepare the database?
+**5. Why do we write `IF NOT EXISTS` in the commands that prepare the database?**
 
 :::{dropdown} Answer
 
 So that repeating the command does no harm: "create it if it does not exist yet". The sheet can be run again and again without stopping on an error.
 :::
 
-**6.** Why do we check two numbers after loading a file, and not one?
+**6. Why do we check two numbers after loading a file, and not one?**
 
 :::{dropdown} Answer
 
 The number of rows checks that all rows arrived, and the sum, that the values went into the right columns. One number can match even when the load is wrong, for example with the wrong delimiter.
 :::
 
-**7.** How is `NULL` different from an empty text `''`, and how do we find each of them?
+**7. How is `NULL` different from an empty text `''`, and how do we find each of them?**
 
 :::{dropdown} Answer
 
 `NULL`: there is no value. `''`: there is a value, a text of zero characters. `NULL` is found with `IS NULL`, the empty text with `= ''`.
 :::
 
-**8.** Why does a date stored as text sort wrongly?
+**8. Why does a date stored as text sort wrongly?**
 
 :::{dropdown} Answer
 
@@ -70,7 +70,7 @@ Text is compared character by character from left to right. In the form `DD/MM/Y
 
 The raw table is `calls_112_raw`; the clean one, `calls_112`.
 
-**9.** How many rows does the municipality of Oviedo have in the raw table, and how many incidents do they add up to?
+**9. How many rows does the municipality of Oviedo have in the raw table, and how many incidents do they add up to?**
 
 :::{dropdown} Answer
 
@@ -83,7 +83,7 @@ WHERE concejo = 'Oviedo';
 2,143 rows, 2,356 incidents.
 :::
 
-**10.** How many rows of Oviedo in the raw table have no locality recorded?
+**10. How many rows of Oviedo in the raw table have no locality recorded?**
 
 :::{dropdown} Answer
 
@@ -94,7 +94,7 @@ SELECT count(*) FROM calls_112_raw WHERE concejo = 'Oviedo' AND localidad = '';
 331 rows.
 :::
 
-**11.** The same question in the clean table. Does the answer match?
+**11. The same question in the clean table. Does the answer match?**
 
 :::{dropdown} Answer
 
@@ -105,7 +105,7 @@ SELECT count(*) FROM calls_112 WHERE municipality = 'Oviedo' AND locality IS NUL
 331: it matches. When the rows were copied, the empty texts became `NULL`, and no row was lost.
 :::
 
-**12.** What are the first and the last day of calls in Oviedo?
+**12. What are the first and the last day of calls in Oviedo?**
 
 :::{dropdown} Answer
 
@@ -118,7 +118,7 @@ WHERE municipality = 'Oviedo';
 2013-01-25 and 2026-11-19.
 :::
 
-**13.** What does this note show? How many incidents are in the first row?
+**13. What does this note show? How many incidents are in the first row?**
 
 ```sql
 SELECT * FROM calls_112
@@ -132,7 +132,7 @@ LIMIT 5;
 The five rows of Oviedo with the most incidents; with equal numbers, by date. The first row has 8 incidents; there are two such rows: 2019-12-21 and 2023-11-04.
 :::
 
-**14.** How many rows does Oviedo have for 3 November 2019?
+**14. How many rows does Oviedo have for 3 November 2019?**
 
 :::{dropdown} Answer
 
@@ -144,7 +144,7 @@ WHERE municipality = 'Oviedo' AND incident_date = '2019-11-03';
 11 rows.
 :::
 
-**15.** How many incidents were there in Oviedo on 3 November 2019?
+**15. How many incidents were there in Oviedo on 3 November 2019?**
 
 :::{dropdown} Answer
 
@@ -155,7 +155,7 @@ SELECT sum(incidents) FROM calls_112 WHERE municipality = 'Oviedo' AND incident_
 18 incidents in 11 rows. We add up incidents with `sum` and count rows with `count(*)`.
 :::
 
-**16.** How many rows and how many incidents does the clean table have in total? In one note.
+**16. How many rows and how many incidents does the clean table have in total? In one note.**
 
 :::{dropdown} Answer
 
