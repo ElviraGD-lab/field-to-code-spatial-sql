@@ -154,7 +154,7 @@ PostgreSQL вырос из университетского проекта. Си
 
 ## Возможные ошибки
 
-Ошибки сообщает сам сервер, и любой клиент показывает их текст. Вот две, которые встречаются в первые дни чаще всего.
+Вот четыре ошибки, которые встречаются в первые дни чаще всего. Первую сообщает сам сервер, и любой клиент покажет её текст. Три другие молчат: запрос верный, а ответ не тот, что мы ждали.
 
 **Нет такой таблицы.** Сервер скажет:
 
@@ -254,9 +254,8 @@ WHERE incident_date = '2018-10-28'
 
 ## Источники
 
-1. PostgreSQL 18 Documentation, «A Brief History of PostgreSQL» — https://www.postgresql.org/docs/18/history.html
-2. PostgreSQL 18 Documentation, «Architectural Fundamentals» — https://www.postgresql.org/docs/18/tutorial-arch.html
-3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying — https://cs50.harvard.edu/sql/notes/0/
-4. *Introduction to PostGIS*, «Introduction» — https://postgis.net/workshops/postgis-intro/introduction.html
-
+1. PostgreSQL 18 Documentation, «A Brief History of PostgreSQL» — https://www.postgresql.org/docs/18/history.html (проверено 20.12.2026).
+2. PostgreSQL 18 Documentation, «Architectural Fundamentals» — https://www.postgresql.org/docs/18/tutorial-arch.html (проверено 20.12.2026).
+3. Harvard, CS50's Introduction to Databases with SQL, Lecture 0: Querying — https://cs50.harvard.edu/sql/notes/0/ (проверено 20.12.2026).
+4. *Introduction to PostGIS*, «Introduction» — https://postgis.net/workshops/postgis-intro/introduction.html (проверено 20.12.2026).
 Данные: «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» Числа урока посчитаны по этой таблице 10.12.2026.

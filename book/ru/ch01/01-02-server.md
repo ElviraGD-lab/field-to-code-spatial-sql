@@ -221,4 +221,4 @@ PostgreSQL — сам сервер: он хранит данные и отвеч
 2. PostgreSQL, «Linux downloads (Ubuntu)» — https://www.postgresql.org/download/linux/ubuntu/ (проверено 12.12.2026).
 3. PostGIS, «Installing PostGIS on Windows» и «Installing PostGIS on Ubuntu» — https://postgis.net/documentation/getting_started/install_windows/ ; https://postgis.net/documentation/getting_started/install_ubuntu/ (проверено 12.12.2026).
 4. PostgreSQL Wiki, «Logo» — https://wiki.postgresql.org/wiki/Logo (проверено 12.12.2026).
-5. *Introduction to PostGIS*, «Installation» — https://postgis.net/workshops/postgis-intro/installation.html
+5. *Introduction to PostGIS*, «Installation» — https://postgis.net/workshops/postgis-intro/installation.html (проверено 20.12.2026).

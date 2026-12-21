@@ -36,7 +36,7 @@ ORDER BY incident_date;
 - **`extract(year FROM incident_date)`** — «достань год из даты». В скобках сначала стоит, **что** достать (`year` — год, `month` — месяц, от 1 до 12), потом слово `FROM` и **откуда** [1].
 - Это `FROM` не имеет отношения к `FROM calls_112` ниже. Так же `AND` внутри `BETWEEN` — не логическое «и»: в `BETWEEN 1 AND 5` оно только соединяет два края промежутка. Слова в SQL повторяются, и смысл им задаёт место в записке.
 - **`AS year`, `AS month`** — имена новых столбцов ответа.
-- **`WHERE locality = 'PAJARES'`** — название записано в данных ровно так, большими буквами, поэтому `LIKE` больше не нужен, хватает `=`.
+- **`WHERE locality = 'PAJARES'`** — название записано в данных ровно так, большими буквами, поэтому `LIKE` больше не нужен, хватает `=`. Место в таблице 112 задаёт пара «муниципалитет + населённый пункт», потому что одно название может повторяться в разных муниципалитетах. Но все 13 строк `PAJARES` лежат в Lena, и здесь одного условия хватает. Для любого другого пункта сначала проверяем, в одном ли он муниципалитете, а если нет — называем оба: `WHERE municipality = 'Lena' AND locality = 'PAJARES'`.
 
 Как сервер работает с такой запиской. Для каждой строки Pajares он **вычисляет** два новых значения. Возьмём первую строку: дата `2016-02-15`. Из неё `extract(year …)` даст 2016, а `extract(month …)` даст 2. В таблице таких столбцов нет и не появится: сервер вычислил их только для этого ответа, так же как имя `n_rows`, которое мы даём счёту через `AS`, существует только в ответе.
 
@@ -342,7 +342,8 @@ SELECT incident_date,
        extract(year FROM incident_date) AS year,
        extract(month FROM incident_date) AS month
 FROM calls_112
-WHERE locality = 'CAMPOMANES'
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES'
 ORDER BY incident_date;
 ```
 
@@ -367,10 +368,11 @@ SELECT incident_date,
            ELSE 'Apr-Oct'
        END AS season
 FROM calls_112
-WHERE locality = 'CAMPOMANES';
+WHERE municipality = 'Lena'
+  AND locality = 'CAMPOMANES';
 ```
 
-Сосчитать подписи `Nov-Mar` можно тем же условием в `WHERE`: `SELECT count(*) FROM calls_112 WHERE locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);` — 16 строк, ровно половина.
+Сосчитать подписи `Nov-Mar` можно тем же условием в `WHERE`: `SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND locality = 'CAMPOMANES' AND extract(month FROM incident_date) IN (11, 12, 1, 2, 3);` — 16 строк, ровно половина.
 :::
 
 **7. Для Lena за 12 ноября 2025 года составим подпись места «муниципалитет / пункт», а вместо пустого пункта напишем `(not recorded)`. Сколько строк получат эту пометку?**
@@ -392,13 +394,13 @@ WHERE municipality = 'Lena' AND incident_date = '2025-11-12';
 :::{dropdown} Ответ
 
 ```sql
-SELECT count(*) FROM calls_112 WHERE lower(locality) = 'campomanes';
+SELECT count(*) FROM calls_112 WHERE municipality = 'Lena' AND lower(locality) = 'campomanes';
 ```
 
 32 — столько же, сколько в задании 4. Сначала приводим текст к строчным буквам, потом сравниваем с образцом, тоже написанным строчными.
+:::
 
 Три последних задания — на то, что мы прошли раньше и что пригодится в каждой будущей работе.
-:::
 
 **9. В условии есть и `AND`, и `OR`. Что сервер выполнит первым и как это изменить?**
 

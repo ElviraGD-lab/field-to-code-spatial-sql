@@ -281,11 +281,21 @@ SELECT NULL = NULL AS null_equals_null,
 
 ```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality = NULL;
+```
+
+`0`: ни одной строки.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NULL;
+```
+
+9533 строки.
+
+```sql
 SELECT count(*) AS n_rows FROM calls_112 WHERE locality IS NOT NULL;
 ```
 
-Новое здесь — `IS NOT NULL`: «значение известно», то есть населённый пункт записан. `NOT` переворачивает вопрос.
+23 314 строк. Новое здесь — `IS NOT NULL`: «значение известно», то есть населённый пункт записан. `NOT` переворачивает вопрос.
 
 Пройдём по двум строкам, как это делает сервер. Возьмём строку 5 ноября 2025 года из Pajares и любую строку, где населённый пункт не записан:
 
@@ -430,14 +440,24 @@ SELECT * FROM calls_112 WHERE municipality = 'Aller' AND locality ILIKE '%puerto
 
 ```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality = NULL;
+```
+
+0 строк.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NULL;
+```
+
+248 строк.
+
+```sql
 SELECT count(*) FROM calls_112 WHERE municipality = 'Mieres' AND locality IS NOT NULL;
 ```
 
 0, 248 и 834. Сравнение с `NULL` через `=` даёт «неизвестно», и `WHERE` не пропускает ни одной строки. 248 + 834 = 1082: ровно все строки Mieres.
+:::
 
 Три последних задания — на то, что мы прошли раньше и что пригодится в каждой будущей работе.
-:::
 
 **9. Что делает `to_date(fecha, 'DD/MM/YYYY')`?**
 
