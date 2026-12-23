@@ -1,7 +1,5 @@
 ---
 title: "Lección 5.2. Funciones de ventana"
-site:
-  hide_footer_links: true
 ---
 
 `GROUP BY` junta un montón de filas en una sola fila con su total, y las propias filas desaparecen de la respuesta. Una función de ventana calcula el mismo total, pero deja cada fila en su sitio y pone el total a su lado. Así sabremos qué parte del año aporta un día, qué puesto ocupa un día entre los días del año, cuál es la diferencia con el año anterior, cuál es la suma acumulada y cómo es un día normal.

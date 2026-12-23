@@ -1,7 +1,5 @@
 ---
 title: "Lesson 5.2. Window functions"
-site:
-  hide_footer_links: true
 ---
 
 `GROUP BY` folds a pile of rows into one row with a total, and the rows themselves disappear from the answer. A window function works out the same total but leaves every row in place and puts the total next to it. This way we find the share of a day in its year, the place of a day among the days of the year, the difference from the year before, the running total and the ordinary day.
