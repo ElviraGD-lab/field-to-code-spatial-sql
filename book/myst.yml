@@ -59,6 +59,11 @@ project:
           children:
             - file: es/ch05/05-01-steps.md
             - file: es/ch05/05-02-windows.md
+            - file: es/ch05/05-03-views-indexes.md
+            - file: es/ch05/05-90-practicum.md
+        - title: "6. Geometría y coordenadas"
+          children:
+            - file: es/ch06/06-01-points.md
     - title: English
       children:
         - file: en/index.md
@@ -92,6 +97,11 @@ project:
           children:
             - file: en/ch05/05-01-steps.md
             - file: en/ch05/05-02-windows.md
+            - file: en/ch05/05-03-views-indexes.md
+            - file: en/ch05/05-90-practicum.md
+        - title: "6. Geometry and coordinates"
+          children:
+            - file: en/ch06/06-01-points.md
     - title: Русский
       children:
         - file: ru/index.md
@@ -125,6 +135,11 @@ project:
           children:
             - file: ru/ch05/05-01-steps.md
             - file: ru/ch05/05-02-windows.md
+            - file: ru/ch05/05-03-views-indexes.md
+            - file: ru/ch05/05-90-practicum.md
+        - title: "6. Геометрия и координаты"
+          children:
+            - file: ru/ch06/06-01-points.md
 site:
   template: book-theme
   options:

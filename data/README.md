@@ -10,6 +10,7 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 |---|---|---|---|---|---|
 | 112 Asturias incidents related to trees and power lines, by day, municipality (concejo), locality and type, 15 June 2012 – 19 November 2026 (32,847 rows, 35,461 incidents) | Servicio de Emergencias del Principado de Asturias (SEPA), extraction of 19 November 2026, released on request (access to public information) | reuse allowed with the attribution «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» and without distorting the meaning of the data: these are calls to 112 and incidents handled, not verified damage | 2026-11-24 | 1– | checked |
 | Population of the municipalities of Asturias by sex, 1996–2026 (INE table 2886, «Asturias: Población por municipios y sexo», Padrón municipal; 1 January of each year, 1 May for 1996; no figures for 1997) | Instituto Nacional de Estadística (INE), https://www.ine.es/jaxiT3/Tabla.htm?t=2886 | CC BY 4.0; attribution for derived data: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» | 2026-12-16 | 3– | checked |
+| Fire hotspots detected by VIIRS on Suomi NPP over Spain, 2025 (NASA FIRMS, yearly country file; 30,751 detections; one row is a pixel of about 375 m in one overpass) | NASA FIRMS, https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/2025/viirs-snpp_2025_Spain.csv | open data; acknowledgement: «We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Land, Atmosphere Near real-time Capability for Earth observations (LANCE) (https://earthdata.nasa.gov/lance) and NASA's Earth Science Data and Information System (ESDIS).» | 2026-12-23 | 6– | checked |
 | Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC-BY 4.0 scne.es»; ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 9– | checked |
 
 ## Files in this folder
@@ -41,6 +42,23 @@ How to read it: these are calls to 112 and incidents handled, not verified damag
 | `Total` | inhabitants, with a dot as thousands separator (`1.476`); empty for 1997 |
 
 Checks: 78 municipalities plus the province row; sum of the municipalities = province total in every year with figures (2026: 1,021,412).
+
+
+### `viirs-snpp_2025_Spain.csv` — fire hotspots over Spain, 2025 (part II; not stored here)
+
+The reader downloads this file from NASA FIRMS, as lesson 6.1 shows: https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/2025/viirs-snpp_2025_Spain.csv. The copy used for the numbers of the lessons was downloaded on 23 December 2026: 2,407,569 bytes, 30,751 rows and a header row, comma-separated, SHA-256 `5d0fdaf6fb9cfe64240c6bcf9e9ddc005daba0f4ab91f753488ff6e823ed439f` (the file on the server was last changed on 10 October 2026). If NASA updates the file, the numbers can differ slightly; the SHA-256 tells whether a copy is the same.
+
+| Column | Meaning |
+|---|---|
+| `latitude`, `longitude` | centre of the nominal 375 m fire pixel, degrees, WGS 84 (EPSG:4326) |
+| `acq_date`, `acq_time` | date and time (UTC, `HHMM`) of the satellite overpass |
+| `confidence` | `l` low, `n` nominal, `h` high |
+| `frp` | fire radiative power of the pixel, MW |
+| `daynight` | `D` day, `N` night |
+| `type` | inferred hot spot type: `0` presumed vegetation fire, `2` other static land source, `3` offshore (all rows of this file: 27,444 / 3,292 / 15) |
+| other columns | `bright_ti4`, `bright_ti5`, `scan`, `track`, `satellite`, `instrument`, `version` (all rows: `2`, standard processing) |
+
+Attribution in every product made with these data: the FIRMS acknowledgement above.
 
 
 ### `towers.csv` — towers of the 400 kV line (part III)
