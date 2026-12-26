@@ -11,6 +11,8 @@ Status of each entry: **checked** (source, licence and file verified) or **to ch
 | 112 Asturias incidents related to trees and power lines, by day, municipality (concejo), locality and type, 15 June 2012 – 19 November 2026 (32,847 rows, 35,461 incidents) | Servicio de Emergencias del Principado de Asturias (SEPA), extraction of 19 November 2026, released on request (access to public information) | reuse allowed with the attribution «Fuente: Servicio de Emergencias del Principado de Asturias (SEPA) – 112 Asturias. Extracción de 19/11/2026.» and without distorting the meaning of the data: these are calls to 112 and incidents handled, not verified damage | 2026-11-24 | 1– | checked |
 | Population of the municipalities of Asturias by sex, 1996–2026 (INE table 2886, «Asturias: Población por municipios y sexo», Padrón municipal; 1 January of each year, 1 May for 1996; no figures for 1997) | Instituto Nacional de Estadística (INE), https://www.ine.es/jaxiT3/Tabla.htm?t=2886 | CC BY 4.0; attribution for derived data: «Elaboración propia con datos extraídos del sitio web del INE: www.ine.es» | 2026-12-16 | 3– | checked |
 | Fire hotspots detected by VIIRS on Suomi NPP over Spain, 2025 (NASA FIRMS, yearly country file; 30,751 detections; one row is a pixel of about 375 m in one overpass) | NASA FIRMS, https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/2025/viirs-snpp_2025_Spain.csv | open data; acknowledgement: «We acknowledge the use of data and/or imagery from NASA's Fire Information for Resource Management System (FIRMS) (https://earthdata.nasa.gov/firms), part of NASA's Land, Atmosphere Near real-time Capability for Earth observations (LANCE) (https://earthdata.nasa.gov/lance) and NASA's Earth Science Data and Information System (ESDIS).» | 2026-12-23 | 6– | checked |
+| Municipal boundaries of Spain (IGN, Base de Datos de Líneas Límite Jurisdiccionales, BDLJE), GeoPackage «Límites y Unidades Administrativas Actuales», version 26/11/2026 | CNIG download centre, https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos | CC BY 4.0; attribution «BDLJE CC-BY 4.0 ign.es»; for derived work «Obra derivada de BDLJE CC-BY 4.0 ign.es» | 2026-12-24 | 6– | checked |
+| Forest map of Spain 1:25,000 (MFE25), Principado de Asturias, shapefile `MFE_12` (33,726 forest patches) | MITECO, https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/biodiversidad/mfe_asturias.html | free use with attribution «© Ministerio para la Transición Ecológica y el Reto Demográfico» | 2026-12 | 6– | checked |
 | Towers, spans and sections of the 400 kV line at the Pajares pass (33 towers, 34 spans, 5 sections) | Pajares project: OpenStreetMap topology, positions checked on PNOA orthophoto and LiDAR | contains information from OpenStreetMap, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); tower heights derived from PNOA LiDAR, «Obra derivada de LiDAR-PNOA-cob3 2022-2025 CC-BY 4.0 scne.es»; ground elevations and slopes derived from MDT02, «Obra derivada de MDT02-cob2 2015-2021 CC-BY 4.0 scne.es» | 2026-10-17 | 9– | checked |
 
 ## Files in this folder
@@ -59,6 +61,20 @@ The reader downloads this file from NASA FIRMS, as lesson 6.1 shows: https://fir
 | other columns | `bright_ti4`, `bright_ti5`, `scan`, `track`, `satellite`, `instrument`, `version` (all rows: `2`, standard processing) |
 
 Attribution in every product made with these data: the FIRMS acknowledgement above.
+
+
+### `lineas_limite.gpkg` — municipal boundaries of Spain (part II; not stored here)
+
+The reader downloads this file from the CNIG download centre, as lesson 6.2 shows (product «Límites municipales, provinciales y autonómicos», file «Límites y Unidades Administrativas Actuales», GeoPackage). It is too large for this repository. The copy used for the numbers of the lessons is version 26/11/2026, downloaded on 24 December 2026: 255,348,736 bytes, SHA-256 `0778ec6b395eb8232ac0173a85dc39f15f52857369ec75ee476d665e155396bb`. It holds 17 layers; the book loads `recintos_municipales_inspire_peninbal_etrs89` (8,132 municipalities of the Peninsula and the Balearic Islands, ETRS89 geographic, EPSG:4258) into the table `municipalities_ign`; a warm-up uses `recintos_municipales_inspire_canarias_wgs84` (88 municipalities, EPSG:4326). Columns used: `nameunit` (name), `natcode` (national code), `codnut2` (region, Asturias `ES12`), `codnut3` (province, León `ES413`). CNIG gives an uncertainty of about 40 m for the boundary lines. Lesson 6.3 adds the working column `geom_25830`.
+
+Attribution in every product made with these data: «Obra derivada de BDLJE CC-BY 4.0 ign.es».
+
+
+### `mfe_principadodeasturias/` — forest map of Asturias, MFE25 (part II; not stored here)
+
+The reader downloads `mfe_principadodeasturias.zip` (about 85 MB) by hand in a browser from the MITECO page above; the server does not give the file to download scripts. The archive holds the shapefile `MFE_12` (33,726 polygons, ETRS89 / UTM zone 30N; the `.prj` has no EPSG number, GDAL recognises 25830). The copy used for the numbers of the lessons: `MFE_12.shp` SHA-256 `79130930ec84166b2781a840574c46ea78ce9494158ee82964dcf1f457753875`, `MFE_12.dbf` SHA-256 `62346c1a4f10d46e25e243fadf7c360b1164148cedf4717df0a7b9ae4731dc7f` (files dated September 2022). Lesson 6.2 loads it into the table `forest_mfe25` with `ogr2ogr … -lco GEOMETRY_NAME=geom -lco PRECISION=NO`: without `PRECISION=NO` the load stops on the column `Shape_Area` (numeric field overflow). 15 of the polygons are not valid geometries; the book deals with them later.
+
+Attribution in every product made with these data: «© Ministerio para la Transición Ecológica y el Reto Demográfico».
 
 
 ### `towers.csv` — towers of the 400 kV line (part III)

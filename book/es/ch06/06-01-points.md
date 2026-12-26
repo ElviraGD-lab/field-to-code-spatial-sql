@@ -1,7 +1,5 @@
 ---
 title: "Lección 6.1. Puntos a partir de coordenadas"
-site:
-  hide_footer_links: true
 ---
 
 Hasta ahora, un lugar en nuestra base de datos era solo un nombre: el municipio de Lena, la localidad de CAMPOMANES. El servidor no sabía dónde está eso en la Tierra y no podía responder qué hay cerca y qué hay lejos. Hoy llegan a la base de datos los primeros datos con coordenadas: los puntos donde un satélite ha visto calor. Aprenderemos a convertir dos números, la latitud y la longitud, en un punto que el servidor entiende como un lugar, y veremos por primera vez nuestros datos en un mapa.

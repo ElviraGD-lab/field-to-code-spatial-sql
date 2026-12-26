@@ -1,7 +1,5 @@
 ---
 title: "Lesson 6.1. Points from coordinates"
-site:
-  hide_footer_links: true
 ---
 
 Until now a place in our database has been only a name: the municipality of Lena, the locality CAMPOMANES. The server did not know where this is on the Earth and could not say what is near and what is far. Today the first data with coordinates come into the database: points where a satellite saw heat. We learn to turn two numbers, latitude and longitude, into a point that the server understands as a place, and for the first time we see our data on a map.

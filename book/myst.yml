@@ -64,6 +64,11 @@ project:
         - title: "6. Geometría y coordenadas"
           children:
             - file: es/ch06/06-01-points.md
+            - file: es/ch06/06-02-layers.md
+            - file: es/ch06/06-03-measurements.md
+        - title: "7. Preguntas sobre el lugar"
+          children:
+            - file: es/ch07/07-01-where-things-are.md
     - title: English
       children:
         - file: en/index.md
@@ -102,6 +107,11 @@ project:
         - title: "6. Geometry and coordinates"
           children:
             - file: en/ch06/06-01-points.md
+            - file: en/ch06/06-02-layers.md
+            - file: en/ch06/06-03-measurements.md
+        - title: "7. Questions about place"
+          children:
+            - file: en/ch07/07-01-where-things-are.md
     - title: Русский
       children:
         - file: ru/index.md
@@ -140,6 +150,11 @@ project:
         - title: "6. Геометрия и координаты"
           children:
             - file: ru/ch06/06-01-points.md
+            - file: ru/ch06/06-02-layers.md
+            - file: ru/ch06/06-03-measurements.md
+        - title: "7. Вопросы о месте"
+          children:
+            - file: ru/ch07/07-01-where-things-are.md
 site:
   template: book-theme
   options:
